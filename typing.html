@@ -1,0 +1,4487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>문학 타자 연습</title>
+  <!-- Google Fonts: 본문용 Noto Sans KR & 문학 지문용 Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js (타자기 효과음 및 콤보·아이템 사운드) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif']
+          },
+          colors: {
+            paper: '#F7F5F0',
+            ink: '#1E2421',
+            sage: {
+              DEFAULT: '#2D6A4F',
+              dark: '#1B4332',
+              light: '#E6F2EC'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1E2421;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .char-correct {
+      color: #2D6A4F;
+    }
+    .char-wrong {
+      color: #DC2626;
+      background-color: #FEE2E2;
+      border-radius: 4px;
+    }
+    .char-current {
+      background-color: #D8F3DC;
+      border-bottom: 2px solid #2D6A4F;
+      border-radius: 3px;
+    }
+    .char-pending {
+      color: #78716C;
+    }
+    /* 자판 다음 글쇠 강조 */
+    .key-target {
+      background-color: #2D6A4F !important;
+      color: #FFFFFF !important;
+      border-color: #1B4332 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(45, 106, 79, 0.35);
+    }
+    .key-target span {
+      color: #FFFFFF !important;
+    }
+    .key-shift-target {
+      background-color: #1D4ED8 !important;
+      color: #FFFFFF !important;
+      border-color: #1E3A8A !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.35);
+    }
+    .key-shift-target span {
+      color: #FFFFFF !important;
+    }
+    /* ㄹ, ㅓ 기준 돌기 표시 */
+    .bump-key {
+      position: relative;
+    }
+    .bump-key::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 2.5px;
+      border-radius: 999px;
+      background-color: #2D6A4F;
+      opacity: 0.75;
+    }
+    .key-target.bump-key::after {
+      background-color: #FFFFFF;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.14s ease-out;
+    }
+
+    /* 실시간 대결 방해 효과: 문장 흔들림 */
+    @keyframes shakeText {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-0.6deg); }
+      40% { transform: translateX(6px) rotate(0.6deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake-attack {
+      animation: shakeText 0.35s infinite;
+    }
+
+    /* 콤보 불꽃 배지 팝 */
+    @keyframes comboPulse {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-combo {
+      animation: comboPulse 0.28s ease-out;
+    }
+
+    /* 연속 오타 벌칙: 달팽이가 문장 앞을 느릿느릿 기어가는 애니메이션 */
+    @keyframes snailCrawl {
+      0% { left: -12%; transform: scaleX(1); }
+      50% { left: 45%; transform: scaleX(1) translateY(-2px); }
+      100% { left: 105%; transform: scaleX(1); }
+    }
+    .animate-snail-crawl {
+      animation: snailCrawl 4.5s linear forwards;
+    }
+
+    /* 무오타 보상: 황금 붓 피버 테두리 글로우 */
+    @keyframes feverGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 0 18px rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.9), 0 0 28px rgba(251, 191, 36, 0.85); }
+    }
+    .fever-box-glow {
+      border-color: #F59E0B !important;
+      background-color: #FFFBEB !important;
+      animation: feverGlow 1.1s infinite;
+    }
+
+    /* 큰 팝업 보상/벌칙 배너 연출 */
+    @keyframes bannerPopFade {
+      0% { transform: translateY(-8px) scale(0.92); opacity: 0; }
+      15% { transform: translateY(0) scale(1.03); opacity: 1; }
+      85% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-6px) scale(0.96); opacity: 0; }
+    }
+    .animate-event-popup {
+      animation: bannerPopFade 2.6s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- =================================================================== -->
+  <!-- 상단 헤더: 제목 및 연습 영역·작품 선택 바 (크롬북 가로 한 줄 배치) -->
+  <!-- =================================================================== -->
+  <header class="bg-white border-b border-stone-200 px-3 sm:px-6 py-2.5 shadow-2xs">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 좌측 타이틀 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-sage text-white flex items-center justify-center font-serif font-bold text-base shadow-xs">
+          국
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-ink tracking-tight leading-tight">
+            문학 타자 연습
+          </h1>
+          <p class="text-[11px] text-stone-500 hidden sm:block">
+            자리·낱말부터 한 줄씩 음미하는 현대시, 3쪽을 넘기며 읽는 단편 소설까지 자유롭게 연습해요
+          </p>
+        </div>
+      </div>
+
+      <!-- 우측 연습 영역 선택 탭 & 작품 드롭다운 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <nav id="stageTabs" class="flex items-center bg-paper p-1 rounded-xl border border-stone-200 gap-1" aria-label="연습 영역 선택">
+          <button type="button" data-stage="prep" class="stage-tab px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            자리·낱말 연습
+          </button>
+          <button type="button" data-stage="poem" class="stage-tab px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            현대시 연습
+          </button>
+          <button type="button" data-stage="novel" class="stage-tab px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            단편 소설 연습
+          </button>
+          <button type="button" data-stage="battle" class="stage-tab px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            ⚔️ 실시간 타자 대결
+          </button>
+        </nav>
+
+        <select id="itemSelect" aria-label="세부 항목 또는 작품 선택" class="bg-white border border-stone-300 text-ink text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sage cursor-pointer">
+          <!-- JS에서 동적으로 채움 -->
+        </select>
+
+        <button type="button" id="openHallOfFameBtn" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold shadow-xs flex items-center gap-1 transition cursor-pointer">
+          <span>🏆 명예의 전당</span>
+        </button>
+
+        <button type="button" id="toggleSoundBtn" class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-paper hover:bg-stone-200/70 text-xs font-semibold text-stone-700 transition cursor-pointer">
+          🔊 효과음 켜짐
+        </button>
+
+        <button type="button" id="toggleKeyboardBtn" class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-paper hover:bg-stone-200/70 text-xs font-semibold text-stone-700 transition cursor-pointer">
+          자판 숨기기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- 메인 콘텐츠: 크롬북 16:9 가로 분할 (좌측 9칸 연습+자판 / 우측 3칸 기록) -->
+  <!-- =================================================================== -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-2.5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+    <!-- 좌측 영역 (9칸): 타자 연습 카드 + 자리 안내 자판 -->
+    <div class="lg:col-span-9 flex flex-col gap-2.5 justify-between">
+
+      <!-- 1. 타자 연습 메인 카드 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs flex-1 flex flex-col justify-between min-h-[235px]">
+        <!-- 카드 상단 정보 바 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-100">
+          <div class="flex items-center gap-2">
+            <span id="badgeCategory" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-light text-sage">
+              자리·낱말 연습
+            </span>
+            <h2 id="workTitle" class="text-sm sm:text-base font-extrabold text-ink">
+              가운데 줄 기본 자리
+            </h2>
+            <span id="workAuthor" class="text-xs font-medium text-stone-500"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="stepCounter" class="text-xs font-bold text-stone-500 bg-paper px-2.5 py-1 rounded-lg border border-stone-200">
+              1 / 25
+            </span>
+          </div>
+        </div>
+
+        <!-- [모드 A] 개개 자모음 자리 연습 화면 -->
+        <div id="jamoModeArea" class="my-auto py-3 flex flex-col items-center justify-center gap-3">
+          <p class="text-xs sm:text-sm text-stone-500 text-center">
+            한/영 키 상태와 관계없이 아래 가운데 글쇠를 키보드에서 정확히 눌러 보세요.
+          </p>
+
+          <div class="flex items-center justify-center gap-4 sm:gap-6">
+            <!-- 이전 자모 -->
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] text-stone-400 mb-1">이전</span>
+              <div id="prevJamoBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-paper border border-stone-200 flex items-center justify-center text-lg sm:text-xl font-bold text-stone-400">
+                -
+              </div>
+            </div>
+
+            <!-- 현재 누를 자모 -->
+            <div class="flex flex-col items-center">
+              <span class="text-xs font-bold text-sage mb-1">지금 누를 글쇠</span>
+              <div id="currentJamoBox" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-sage-light border-2 border-sage flex flex-col items-center justify-center shadow-sm animate-pop">
+                <span id="currentJamoChar" class="text-4xl sm:text-5xl font-extrabold text-sage leading-none">ㅁ</span>
+                <span id="currentJamoSub" class="text-[11px] font-bold text-sage-dark mt-1 hidden">Shift 조합</span>
+              </div>
+            </div>
+
+            <!-- 다음 자모 -->
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] text-stone-400 mb-1">다음</span>
+              <div id="nextJamoBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-paper border border-stone-200 flex items-center justify-center text-lg sm:text-xl font-bold text-stone-500">
+                ㄴ
+              </div>
+            </div>
+          </div>
+
+          <div id="jamoFeedback" class="h-5 text-xs font-bold text-sage text-center">
+            준비되면 첫 번째 글쇠를 눌러 시작하세요!
+          </div>
+        </div>
+
+        <!-- [모드 B] 국어 교과서 핵심 용어 낱말 연습 화면 -->
+        <div id="wordModeArea" class="hidden my-auto py-2 flex flex-col items-center justify-center gap-3">
+          <div class="text-center max-w-xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-1.5">
+              <span>뜻풀이</span>
+              <span id="wordMeaningText" class="font-normal text-stone-700">실제 속마음과 반대로 표현하여 뜻을 강조하는 표현법</span>
+            </div>
+            <div class="flex items-center justify-center">
+              <div id="wordTargetDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-widest text-ink py-1">
+                반어
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full max-w-md flex flex-col items-center gap-1.5">
+            <input
+              type="text"
+              id="wordInput"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="위 낱말을 입력하고 Space 또는 Enter를 누르세요"
+              class="w-full text-center text-xl sm:text-2xl font-bold px-4 py-2 rounded-xl border-2 border-sage/60 bg-paper focus:bg-white focus:border-sage focus:outline-none transition"
+            />
+            <p id="wordFeedback" class="text-xs font-semibold text-stone-500 h-4">
+              한글 자판 상태에서 낱말을 입력한 뒤 띄어쓰기(Space)를 누르면 넘어갑니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- [모드 C] 현대시 · 단편 소설 · 자유 연습 화면 -->
+        <div id="textModeArea" class="hidden my-auto py-1.5 flex flex-col justify-center gap-2.5">
+          <!-- 현재 칠 문장 (글자별 정오 색상 표시) -->
+          <div class="bg-paper rounded-xl border border-stone-200/90 px-4 py-3">
+            <div id="targetLineDisplay" class="font-serif text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide break-keep select-none">
+              <!-- JS로 글자 단위 span 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 학생 입력창 -->
+          <div class="relative">
+            <input
+              type="text"
+              id="textInput"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="위 문장을 그대로 따라 치고 줄 끝에 도달하거나 Enter를 누르세요"
+              class="w-full font-serif text-lg sm:text-2xl px-4 py-2.5 rounded-xl border-2 border-sage/60 bg-white focus:border-sage focus:outline-none shadow-2xs transition"
+            />
+          </div>
+
+          <!-- 다음 줄 미리보기 -->
+          <div class="flex items-center justify-between gap-2 px-1 text-xs text-stone-500">
+            <div class="truncate">
+              <span class="font-bold text-stone-400 mr-1.5">다음 줄:</span>
+              <span id="nextLinePreview" class="font-serif text-stone-600">하늘을 우러러</span>
+            </div>
+            <span class="shrink-0 text-[11px] text-stone-400">줄을 다 입력하면 Enter ↵</span>
+          </div>
+        </div>
+
+        <!-- [모드 D] 단편 소설 연습 화면 (한 페이지 3줄 배치 · 3쪽 넘김 필사) -->
+        <div id="novelModeArea" class="hidden my-auto py-1 flex flex-col justify-between gap-2">
+          <!-- 쪽수 표시 및 장면 소제목 바 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2">
+              <div id="novelPageTabs" class="flex items-center gap-1">
+                <!-- JS로 1쪽 · 2쪽 · 3쪽 배지 렌더링 -->
+              </div>
+              <span id="novelPageSubtitle" class="text-xs font-extrabold text-sage-dark">
+                1쪽 · 개울가의 첫 만남
+              </span>
+            </div>
+            <span id="novelNextHint" class="text-[11px] font-semibold text-stone-400">
+              한 줄을 마칠 때마다 Enter ↵ 를 눌러 다음 줄로 이동하세요
+            </span>
+          </div>
+
+          <!-- 책 페이지 본문 영역 (3줄 동시 표시 + 줄별 바로 아래 입력) -->
+          <div id="novelPageContainer" class="bg-[#FCFBF7] rounded-2xl border border-stone-300/80 px-3.5 py-2.5 shadow-inner flex flex-col gap-2">
+            <!-- JS로 현재 쪽의 3줄 지문과 입력칸 렌더링 -->
+          </div>
+        </div>
+
+        <!-- [모드 E] 실시간 타자 대결 화면 (방 만들기 · 코드 입장 · 대기실 · 실시간 레이스) -->
+        <div id="battleModeArea" class="hidden my-auto py-1 flex flex-col justify-between gap-2.5">
+          <!-- E-1. 대결 로비 (방 만들기 / 코드로 입장하기) -->
+          <div id="battleLobbyView" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- 왼쪽: 방 만들기 -->
+            <div class="bg-paper rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sage text-white">방장 / 선생님</span>
+                  <h3 class="text-sm font-extrabold text-ink">새 대결방 만들기</h3>
+                </div>
+                <p class="text-xs text-stone-500 mb-3">
+                  대결할 작품을 고르면 4자리 입장 코드가 발급됩니다.
+                </p>
+
+                <div class="flex flex-col gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label for="hostNameInput" class="block text-[11px] font-bold text-stone-600 mb-1">학번 · 이름 (또는 선생님)</label>
+                      <input
+                        type="text"
+                        id="hostNameInput"
+                        maxlength="18"
+                        placeholder="예: 10305 홍길동"
+                        class="w-full text-xs font-bold px-3 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label for="hostTeamSelect" class="block text-[11px] font-bold text-stone-600 mb-1">소속 모둠 (팀전 시)</label>
+                      <select id="hostTeamSelect" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none cursor-pointer">
+                        <option value="1">🐉 1모둠 (청룡)</option>
+                        <option value="2">🐯 2모둠 (백호)</option>
+                        <option value="3">🦅 3모둠 (주작)</option>
+                        <option value="4">🐢 4모둠 (현무)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label for="battleModeSelect" class="block text-[11px] font-bold text-stone-600 mb-1">게임 규칙 선택</label>
+                      <select id="battleModeSelect" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none cursor-pointer">
+                        <option value="individual">⚔️ 개인전 (아이템 배틀)</option>
+                        <option value="team">🚩 4개 모둠 팀 대항전</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="battleWorkSelect" class="block text-[11px] font-bold text-stone-600 mb-1">대결 작품 / 종목 선택</label>
+                      <select id="battleWorkSelect" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none cursor-pointer">
+                        <!-- JS에서 대결 작품 목록 렌더링 -->
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="createBattleRoomBtn" class="w-full py-2.5 px-4 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                새 대결방 만들기 (4자리 코드 발급)
+              </button>
+            </div>
+
+            <!-- 오른쪽: 코드로 입장하기 -->
+            <div class="bg-paper rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-amber-950">참가 학생</span>
+                  <h3 class="text-sm font-extrabold text-ink">방 코드로 입장하기</h3>
+                </div>
+                <p class="text-xs text-stone-500 mb-3">
+                  선생님이나 친구가 알려 준 4자리 숫자 코드를 입력하세요.
+                </p>
+
+                <div class="flex flex-col gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label for="joinNameInput" class="block text-[11px] font-bold text-stone-600 mb-1">학번 · 이름</label>
+                      <input
+                        type="text"
+                        id="joinNameInput"
+                        maxlength="18"
+                        placeholder="예: 10312 김민수"
+                        class="w-full text-xs font-bold px-3 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label for="joinTeamSelect" class="block text-[11px] font-bold text-stone-600 mb-1">소속 모둠 (팀전 시)</label>
+                      <select id="joinTeamSelect" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white focus:border-sage focus:outline-none cursor-pointer">
+                        <option value="1">🐉 1모둠 (청룡)</option>
+                        <option value="2">🐯 2모둠 (백호)</option>
+                        <option value="3">🦅 3모둠 (주작)</option>
+                        <option value="4">🐢 4모둠 (현무)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="joinCodeInput" class="block text-[11px] font-bold text-stone-600 mb-1">4자리 방 코드</label>
+                    <input
+                      type="text"
+                      id="joinCodeInput"
+                      maxlength="4"
+                      inputmode="numeric"
+                      placeholder="예: 4829"
+                      class="w-full text-center tracking-[0.4em] text-base font-extrabold px-3 py-1.5 rounded-xl border-2 border-amber-300 bg-white focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="joinBattleRoomBtn" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold shadow-xs transition cursor-pointer">
+                대결방 입장하기 →
+              </button>
+            </div>
+
+            <!-- 로비 안내/오류 메시지 -->
+            <div id="battleLobbyFeedback" class="hidden md:col-span-2 text-center text-xs font-bold text-red-600 bg-red-50 border border-red-200 py-2 px-3 rounded-xl">
+            </div>
+          </div>
+
+          <!-- E-2. 대기실 화면 -->
+          <div id="battleWaitingView" class="hidden bg-paper rounded-2xl border border-stone-200 p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-200">
+              <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-amber-950 px-3.5 py-1.5 rounded-2xl text-center shadow-2xs">
+                  <div class="text-[10px] font-extrabold leading-none">입장 코드</div>
+                  <div id="waitingRoomCode" class="text-xl sm:text-2xl font-extrabold tracking-widest leading-tight mt-0.5">0000</div>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span id="waitingSyncModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sage-light text-sage">실시간 연동</span>
+                    <span class="text-xs font-bold text-stone-500">대결 대기실</span>
+                  </div>
+                  <h4 id="waitingWorkTitle" class="text-sm sm:text-base font-extrabold text-ink mt-0.5">서시 (윤동주)</h4>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="copyRoomCodeBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-bold text-ink transition cursor-pointer">
+                  코드 복사
+                </button>
+                <button type="button" id="leaveBattleRoomBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-stone-300 text-xs font-bold text-red-600 transition cursor-pointer">
+                  방 나가기
+                </button>
+              </div>
+            </div>
+
+            <!-- 참가자 목록 & AI 상대 추가 -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="waitingPlayerCount" class="text-xs font-extrabold text-ink">참가자 (1명)</span>
+                <button type="button" id="addAiBotBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-[11px] font-bold text-stone-700 transition cursor-pointer">
+                  + AI 연습 상대 추가
+                </button>
+              </div>
+              <div id="waitingPlayersList" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- JS로 참가자 카드 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 시작 제어 바 -->
+            <div class="pt-1 flex items-center justify-end gap-2">
+              <div id="guestWaitingNotice" class="hidden w-full text-center text-xs font-bold text-sage bg-sage-light py-2.5 rounded-xl">
+                방장이 대결을 시작할 때까지 잠시 기다려 주세요...
+              </div>
+              <button type="button" id="startBattleBtn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">
+                🔥 대결 시작하기!
+              </button>
+            </div>
+          </div>
+
+          <!-- E-3. 실시간 레이스 진행 화면 -->
+          <div id="battleRaceView" class="hidden flex flex-col gap-2">
+            <!-- 실시간 중계 자막 & 콤보 배너 -->
+            <div class="flex items-center justify-between gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs">
+              <div class="flex items-center gap-2 truncate">
+                <span class="px-2 py-0.5 rounded-md bg-amber-400 text-amber-950 text-[10px] font-extrabold shrink-0">LIVE 중계</span>
+                <span id="battleTickerText" class="font-semibold truncate">오타 없이 2줄 연속 입력 시 황금 피버 + 아이템 1개 획득! 2줄 연속 오타 시 달팽이/진흙 벌칙!</span>
+              </div>
+              <span id="battleComboBadge" class="hidden px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shrink-0">
+                🔥 2 COMBO
+              </span>
+            </div>
+
+            <!-- 카운트다운 오버레이 배너 -->
+            <div id="battleCountdownBanner" class="hidden bg-amber-400 text-amber-950 rounded-2xl py-2.5 px-4 text-center font-extrabold shadow-xs">
+              <span class="text-xs sm:text-sm mr-2">잠시 후 대결이 시작됩니다!</span>
+              <span id="battleCountdownNumber" class="text-2xl sm:text-3xl">3</span>
+            </div>
+
+            <!-- 돌발 문학 퀴즈 찬스 배너 -->
+            <div id="battleQuizBanner" class="hidden bg-indigo-950 text-white rounded-2xl p-2.5 border-2 border-indigo-400 flex flex-wrap items-center justify-between gap-2 shadow-md">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold shrink-0">⚡ 돌발 퀴즈</span>
+                <span id="battleQuizQuestion" class="text-xs font-bold">퀴즈 질문</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="battleQuizInput" placeholder="정답 입력" class="px-2.5 py-1 rounded-lg text-xs font-bold text-ink bg-white w-28 focus:outline-none" />
+                <button type="button" id="battleQuizSubmitBtn" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold cursor-pointer">제출</button>
+              </div>
+            </div>
+
+            <!-- 4개 모둠 팀 대항전 점수판 -->
+            <div id="battleTeamScoreboard" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <!-- JS로 모둠별 실시간 점수판 렌더링 -->
+            </div>
+
+            <!-- 참가자 실시간 진행률 트랙 -->
+            <div id="battleRaceTrack" class="bg-paper rounded-2xl border border-stone-200 p-2.5 flex flex-col gap-1.5 max-h-[120px] overflow-y-auto">
+              <!-- JS로 참가자별 트랙 막대 렌더링 -->
+            </div>
+
+            <!-- [모드 E-3a] 일반 문학 작품 대결 입력 영역 -->
+            <div id="battleTypingBox" class="flex flex-col gap-1.5">
+              <!-- 아이템 충전 게이지 & 아이템 발동 버튼 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 rounded-xl px-3 py-1.5">
+                <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                  <span class="text-[11px] font-extrabold text-amber-900 shrink-0">아이템 충전</span>
+                  <div class="w-24 h-2 bg-amber-200 rounded-full overflow-hidden">
+                    <div id="battleItemChargeBar" class="h-full bg-amber-500 transition-all duration-200" style="width: 0%;"></div>
+                  </div>
+                  <span id="battleItemChargeText" class="text-[11px] font-bold text-amber-800 truncate">보유 아이템 0개 (무오타 2줄마다 충전)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-item-type="cloud" disabled class="battle-item-btn px-2 py-1 rounded-lg bg-slate-700 disabled:opacity-40 hover:bg-slate-800 text-white text-[11px] font-extrabold transition cursor-pointer">
+                    ☁️ 먹구름 [1]
+                  </button>
+                  <button type="button" data-item-type="shake" disabled class="battle-item-btn px-2 py-1 rounded-lg bg-purple-700 disabled:opacity-40 hover:bg-purple-800 text-white text-[11px] font-extrabold transition cursor-pointer">
+                    🌀 흔들림 [2]
+                  </button>
+                  <button type="button" data-item-type="boost" disabled class="battle-item-btn px-2 py-1 rounded-lg bg-amber-500 disabled:opacity-40 hover:bg-amber-600 text-amber-950 text-[11px] font-extrabold transition cursor-pointer">
+                    🚀 황금붓 [3]
+                  </button>
+                </div>
+              </div>
+
+              <!-- 제시 문장 박스 (먹구름·흔들림·달팽이·진흙·황금 피버 오버레이 포함) -->
+              <div id="battleTargetBox" class="relative bg-white rounded-xl border border-stone-300 px-3.5 py-2.5 overflow-hidden transition-all">
+                <!-- 보상/벌칙 대형 중앙 알림 팝업 -->
+                <div id="battleEventToast" class="hidden pointer-events-none absolute inset-x-3 top-1 z-30 flex justify-center">
+                  <div id="battleEventToastInner" class="px-3.5 py-1 rounded-full text-xs font-extrabold shadow-lg border">
+                    보상/벌칙 알림
+                  </div>
+                </div>
+
+                <!-- 먹구름 방해 오버레이 -->
+                <div id="battleCloudOverlay" class="hidden absolute inset-0 z-20 bg-slate-800/90 backdrop-blur-xs flex items-center justify-center text-white text-xs sm:text-sm font-extrabold gap-2">
+                  <span>☁️ 소나기 먹구름 방해 발동 중! 잠시 시야가 가려집니다...</span>
+                </div>
+
+                <!-- 2줄 연속 오타 벌칙 1: 진흙 얼룩 오버레이 -->
+                <div id="battleMudOverlay" class="hidden pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  <div class="absolute -top-2 left-10 w-24 h-12 rounded-full bg-amber-950/90 blur-[1px] rotate-6 flex items-center justify-center text-[10px] text-amber-200/80 font-bold">진흙 철퍽!</div>
+                  <div class="absolute bottom-0 left-1/3 w-32 h-11 rounded-full bg-stone-800/90 blur-[1px] -rotate-3"></div>
+                  <div class="absolute top-1 right-16 w-28 h-12 rounded-full bg-amber-900/90 blur-[1px] rotate-12"></div>
+                </div>
+
+                <!-- 2줄 연속 오타 벌칙 2: 느릿느릿 기어가는 달팽이 오버레이 -->
+                <div id="battleSnailOverlay" class="hidden pointer-events-none absolute inset-y-0 inset-x-0 z-20 flex items-center overflow-hidden">
+                  <div id="battleSnailSprite" class="absolute flex items-center gap-1.5 bg-lime-900/90 text-lime-100 px-3 py-1 rounded-full shadow-md border border-lime-400 text-xs font-extrabold whitespace-nowrap">
+                    <span class="text-xl">🐌</span>
+                    <span>오타 벌칙! 달팽이가 길을 막고 지나갑니다...</span>
+                  </div>
+                </div>
+
+                <div id="battleTargetDisplay" class="font-serif text-base sm:text-xl font-semibold leading-relaxed tracking-wide break-keep select-none">
+                </div>
+              </div>
+
+              <input
+                type="text"
+                id="battleInput"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="대결이 시작되면 위 문장을 빠르게 입력하고 Enter ↵ 를 누르세요"
+                class="w-full font-serif text-base sm:text-xl px-3.5 py-1.5 rounded-xl border-2 border-sage/70 bg-white focus:border-sage focus:outline-none transition"
+              />
+              <div class="flex items-center justify-between text-[11px] text-stone-500 px-1">
+                <div class="truncate">
+                  <span class="font-bold text-stone-400 mr-1">다음 문장:</span>
+                  <span id="battleNextLinePreview" class="font-serif text-stone-600">-</span>
+                </div>
+                <span id="battleLineCounter" class="font-bold text-sage shrink-0">1 / 1줄</span>
+              </div>
+            </div>
+
+            <!-- [모드 E-3b] 산성비 서바이벌 게임 영역 -->
+            <div id="acidRainBox" class="hidden flex flex-col gap-1.5">
+              <div class="flex items-center justify-between bg-sky-950 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">
+                <div class="flex items-center gap-3">
+                  <span id="acidLivesDisplay">❤️ 생명: 5 / 5</span>
+                  <span id="acidScoreDisplay" class="text-amber-300">점수: 0점</span>
+                </div>
+                <span class="text-[11px] text-sky-200">★ 황금 용어를 맞히면 상대방에게 먹구름 방해 발사!</span>
+              </div>
+              <div id="acidRainArena" class="relative w-full h-44 bg-gradient-to-b from-sky-900 via-sky-800 to-slate-900 rounded-2xl border-2 border-sky-700 overflow-hidden select-none">
+                <!-- JS로 낙하하는 국어 핵심 용어 방울 렌더링 -->
+                <div class="absolute bottom-0 inset-x-0 h-2 bg-red-500/80"></div>
+              </div>
+              <input
+                type="text"
+                id="acidRainInput"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="하늘에서 떨어지는 국어 용어를 입력하고 Enter 또는 Space를 누르세요!"
+                class="w-full text-center text-base sm:text-lg font-extrabold px-3.5 py-1.5 rounded-xl border-2 border-sky-600 bg-white focus:border-sky-800 focus:outline-none"
+              />
+            </div>
+
+            <!-- 대결 종료 후 시상대 결과 -->
+            <div id="battleResultCard" class="hidden bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-amber-950">대결 결과</span>
+                  <h4 class="text-sm sm:text-base font-extrabold text-ink mt-0.5" id="battleResultHeadline">실시간 타자 대결 최종 순위</h4>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="rematchBattleBtn" class="px-3 py-1.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-extrabold transition cursor-pointer">
+                    같은 방에서 다시 대결
+                  </button>
+                  <button type="button" id="exitBattleResultBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-bold text-ink transition cursor-pointer">
+                    로비로 나가기
+                  </button>
+                </div>
+              </div>
+              <div id="battlePodiumList" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <!-- JS로 대결 1·2·3위 및 전체 결과 카드 렌더링 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 한국어 2벌식 자리 안내 자판 -->
+      <section id="keyboardSection" class="bg-white rounded-2xl border border-stone-200 p-3 sm:p-4 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-ink">자리 안내 자판</span>
+            <span class="text-[11px] text-stone-500">기준 돌기(ㄹ, ㅓ)와 강조되는 글쇠 위치를 보며 익혀 보세요.</span>
+          </div>
+          <span id="nextKeyHintBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-light text-sage">
+            다음 글쇠 준비 중
+          </span>
+        </div>
+
+        <!-- 키보드 배열 렌더링 영역 -->
+        <div id="virtualKeyboard" class="w-full max-w-3xl mx-auto flex flex-col gap-1.5 select-none overflow-x-auto">
+          <!-- JS로 표준 2벌식 자판 렌더링 -->
+        </div>
+      </section>
+    </div>
+
+    <!-- 우측 영역 (3칸): 실시간 타자 기록 & 학습 안내 & 제어 버튼 -->
+    <aside class="lg:col-span-3 flex flex-col gap-2.5 justify-between">
+      <!-- 1. 실시간 기록 패널 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-xs flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-ink">실시간 타자 기록</span>
+          <span id="accuracyBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-500 transition">
+            목표: 정확도 95%↑
+          </span>
+        </div>
+
+        <!-- 2x2 지표 카드 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-paper rounded-xl p-2.5 border border-stone-200/70">
+            <div class="text-[11px] font-semibold text-stone-500">현재 타수</div>
+            <div class="mt-0.5 flex items-baseline gap-1">
+              <span id="statCpm" class="text-xl font-extrabold text-sage">0</span>
+              <span class="text-[11px] text-stone-400">타/분</span>
+            </div>
+          </div>
+
+          <div class="bg-paper rounded-xl p-2.5 border border-stone-200/70">
+            <div class="text-[11px] font-semibold text-stone-500">최고 타수</div>
+            <div class="mt-0.5 flex items-baseline gap-1">
+              <span id="statMaxCpm" class="text-xl font-extrabold text-ink">0</span>
+              <span class="text-[11px] text-stone-400">타/분</span>
+            </div>
+          </div>
+
+          <div class="bg-paper rounded-xl p-2.5 border border-stone-200/70">
+            <div class="text-[11px] font-semibold text-stone-500">정확도</div>
+            <div class="mt-0.5 flex items-baseline gap-1">
+              <span id="statAccuracy" class="text-xl font-extrabold text-ink">100</span>
+              <span class="text-[11px] text-stone-400">%</span>
+            </div>
+          </div>
+
+          <div class="bg-paper rounded-xl p-2.5 border border-stone-200/70">
+            <div class="text-[11px] font-semibold text-stone-500">연습 시간</div>
+            <div class="mt-0.5 flex items-baseline gap-1">
+              <span id="statTime" class="text-xl font-extrabold text-ink">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 진행률 바 -->
+        <div>
+          <div class="flex justify-between text-[11px] font-semibold text-stone-500 mb-1">
+            <span>진행률</span>
+            <span id="statProgressText">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+            <div id="statProgressBar" class="h-full bg-sage rounded-full transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 수업 포인트 안내 카드 -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-xs flex-1 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="text-xs font-extrabold text-ink mb-1 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sage"></span>
+            <span id="guideBoxTitle">연습 안내</span>
+          </div>
+          <p id="guideBoxText" class="text-xs text-stone-600 leading-relaxed">
+            자판이 낯선 학생은 '자리·낱말 연습'부터, 이미 타자에 익숙한 학생은 상단에서 '현대시 연습'이나 '단편 소설 연습'을 바로 선택해 시작하세요.
+          </p>
+        </div>
+
+        <!-- 실시간 명예의 전당 미니 전광판 -->
+        <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1">
+              <span>👑 실시간 1위</span>
+            </span>
+            <span id="liveSyncBadge" class="text-[10px] font-semibold text-amber-700">실시간 집계 중</span>
+          </div>
+          <div id="sidebarTopRanker" class="text-xs font-bold text-ink truncate">
+            아직 등록된 기록이 없습니다. 첫 1위에 도전하세요!
+          </div>
+          <button type="button" id="sidebarOpenHofBtn" class="w-full py-1.5 rounded-lg bg-amber-400/90 hover:bg-amber-400 text-amber-950 text-[11px] font-extrabold transition cursor-pointer">
+            전체 순위 및 시상대 보기 →
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 하단 조작 버튼 -->
+      <section class="flex flex-col gap-2">
+        <button type="button" id="restartBtn" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-bold text-ink transition cursor-pointer">
+          처음부터 다시 연습
+        </button>
+        <button type="button" id="nextStageBtn" class="w-full py-2.5 px-3 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          다음 글 연습하기 →
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- 완료 결과 모달 (점수·명예의 전당 등록·해설·클립보드 복사) -->
+  <!-- =================================================================== -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 max-w-xl w-full p-5 sm:p-6 shadow-xl flex flex-col gap-3.5 max-h-[94vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 mb-1">
+            <span id="modalBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-light text-sage">
+              연습 완료
+            </span>
+            <span id="modalRankPreviewBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900">
+              예상 순위 계산 중
+            </span>
+          </div>
+          <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-ink">
+            수고했습니다! 연습을 마쳤습니다.
+          </h3>
+        </div>
+        <button type="button" id="closeResultModalBtn" class="w-8 h-8 rounded-full bg-paper hover:bg-stone-200 text-stone-600 font-bold text-sm flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- 최종 기록 요약 (획득 점수 강조) -->
+      <div class="grid grid-cols-4 gap-2 bg-paper p-3 rounded-2xl border border-stone-200">
+        <div class="text-center bg-amber-50 rounded-xl py-1 border border-amber-200">
+          <div class="text-[11px] text-amber-800 font-bold">획득 점수</div>
+          <div id="modalScore" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">0점</div>
+        </div>
+        <div class="text-center py-1">
+          <div class="text-[11px] text-stone-500 font-semibold">평균 타수</div>
+          <div id="modalCpm" class="text-lg sm:text-xl font-extrabold text-sage mt-0.5">0타</div>
+        </div>
+        <div class="text-center border-x border-stone-200 py-1">
+          <div class="text-[11px] text-stone-500 font-semibold">정확도</div>
+          <div id="modalAccuracy" class="text-lg sm:text-xl font-extrabold text-ink mt-0.5">100%</div>
+        </div>
+        <div class="text-center py-1">
+          <div class="text-[11px] text-stone-500 font-semibold">소요 시간</div>
+          <div id="modalTime" class="text-lg sm:text-xl font-extrabold text-ink mt-0.5">00:00</div>
+        </div>
+      </div>
+
+      <!-- 명예의 전당 등록 박스 -->
+      <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1">
+            <span>🏆 전교생 명예의 전당 기록 올리기</span>
+          </span>
+          <span id="scoreFormulaHint" class="text-[11px] font-semibold text-amber-800">
+            정확도 95%↑ 보너스 포함
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            id="studentNameInput"
+            maxlength="20"
+            placeholder="학번과 이름 입력 (예: 10305 홍길동)"
+            class="flex-1 text-xs font-bold px-3 py-2 rounded-xl border border-amber-300 bg-white focus:border-amber-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            id="submitScoreBtn"
+            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold shadow-2xs transition cursor-pointer shrink-0"
+          >
+            명예의 전당 등록
+          </button>
+        </div>
+
+        <div id="submitStatusMsg" class="hidden text-xs font-bold text-sage">
+          명예의 전당에 등록되었습니다!
+        </div>
+
+        <!-- 현재 작품 Top 3 미니 미리보기 -->
+        <div id="modalMiniTop3" class="grid grid-cols-3 gap-1.5 pt-1 border-t border-amber-200/70 text-center">
+          <!-- JS로 Top 3 요약 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 영역별 맞춤 피드백 (오답 자모 / 용어 복습 / 작품 해설) -->
+      <div class="bg-sage-light/60 rounded-2xl p-3 border border-sage/20">
+        <div id="modalInsightTitle" class="text-xs font-extrabold text-sage-dark mb-1">
+          연습 결과 분석
+        </div>
+        <p id="modalInsightBody" class="text-xs text-stone-700 leading-relaxed whitespace-pre-line">
+          잘했습니다!
+        </p>
+      </div>
+
+      <!-- 단편 소설 전용: 원작 독서 호기심 유발 카드 -->
+      <div id="modalReadingHookBox" class="hidden bg-amber-50 rounded-2xl p-3.5 border border-amber-300/80">
+        <div class="text-xs font-extrabold text-amber-950 mb-1 flex items-center gap-1.5">
+          <span>📖 이 뒷이야기가 궁금하다면?</span>
+        </div>
+        <p id="modalReadingHookBody" class="text-xs text-amber-900/90 leading-relaxed whitespace-pre-line">
+        </p>
+      </div>
+
+      <!-- 복사 알림 메시지 -->
+      <div id="copyToast" class="hidden text-center text-xs font-bold text-sage bg-sage-light py-1.5 rounded-xl">
+        기록이 복사되었습니다! 학급 게시판(클래스룸·패들렛)에 붙여넣으세요.
+      </div>
+
+      <!-- 모달 하단 버튼 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="modalOpenHofBtn" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer">
+          🏆 전체 명예의 전당
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copyResultBtn" class="px-3 py-2 rounded-xl bg-paper hover:bg-stone-200 text-stone-700 text-xs font-bold border border-stone-300 transition cursor-pointer">
+            기록 복사
+          </button>
+          <button type="button" id="modalRetryBtn" class="px-3.5 py-2 rounded-xl bg-paper hover:bg-stone-200 text-ink text-xs font-bold border border-stone-300 transition cursor-pointer">
+            다시 연습
+          </button>
+          <button type="button" id="modalNextBtn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-bold transition cursor-pointer">
+            다음 글 연습하기 →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- Kahoot! 스타일 전교생 명예의 전당 모달 -->
+  <!-- =================================================================== -->
+  <div id="hallOfFameModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh] overflow-hidden">
+      <!-- 상단 타이틀 및 닫기 -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-xl shadow-xs">
+            🏆
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base sm:text-xl font-extrabold text-ink">전교생 문학 타자 명예의 전당</h3>
+              <span id="hofTotalBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-light text-sage">
+                실시간 순위
+              </span>
+            </div>
+            <p class="text-xs text-stone-500">
+              타수 × 정확도 비율 + 정확도 95%↑ 보너스(500점) 합산 최고 기록 기준
+            </p>
+          </div>
+        </div>
+        <button type="button" id="closeHofModalBtn" class="w-8 h-8 rounded-full bg-paper hover:bg-stone-200 text-stone-600 font-bold text-sm flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- 영역 및 작품별 필터 바 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-paper p-2 rounded-2xl border border-stone-200">
+        <div id="hofFilterTabs" class="flex flex-wrap items-center gap-1">
+          <button type="button" data-hof-stage="all" class="hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sage text-white cursor-pointer">
+            전체 종합
+          </button>
+          <button type="button" data-hof-stage="prep" class="hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            자리·낱말 연습
+          </button>
+          <button type="button" data-hof-stage="poem" class="hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            현대시 연습
+          </button>
+          <button type="button" data-hof-stage="novel" class="hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/70 cursor-pointer">
+            단편 소설 연습
+          </button>
+        </div>
+
+        <select id="hofItemFilterSelect" aria-label="명예의 전당 작품 필터" class="bg-white border border-stone-300 text-ink text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sage cursor-pointer">
+          <option value="all">모든 영역·작품 보기</option>
+        </select>
+      </div>
+
+      <!-- Kahoot! 스타일 3단 시상대 (2위 - 1위 - 3위) -->
+      <div id="hofPodium" class="grid grid-cols-3 gap-2 sm:gap-3 items-end pt-2 px-1">
+        <!-- JS로 2위(좌) - 1위(중앙) - 3위(우) 시상대 렌더링 -->
+      </div>
+
+      <!-- 4위 이하 실시간 순위 리스트 -->
+      <div class="flex-1 overflow-y-auto border border-stone-200 rounded-2xl bg-paper/50">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-paper sticky top-0 border-b border-stone-200 text-[11px] font-extrabold text-stone-500">
+            <tr>
+              <th class="py-2 px-3 w-14 text-center">순위</th>
+              <th class="py-2 px-3">학번 · 이름</th>
+              <th class="py-2 px-3 hidden sm:table-cell">도전 영역 / 작품</th>
+              <th class="py-2 px-3 text-right">정확도</th>
+              <th class="py-2 px-3 text-right">타수</th>
+              <th class="py-2 px-3 text-right">점수</th>
+            </tr>
+          </thead>
+          <tbody id="hofTableBody" class="divide-y divide-stone-200/70 text-xs">
+            <!-- JS로 순위 행 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- JavaScript: 데이터, 자모 분해 엔진, 자판 표시, 실시간 명예의 전당 -->
+  <!-- =================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'korean-typing-app';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const inMemoryLeaderboard = [];
+
+    // 1. 중학교 국어 교과서 핵심 용어 데이터베이스 (낱말 연습용)
+    const CORE_TERMS = [
+      { word: '반어', meaning: '실제 속마음과 반대로 표현하여 뜻을 강조하는 표현법' },
+      { word: '역설', meaning: '겉으로는 모순되지만 그 속에 깊은 진리를 담은 표현법' },
+      { word: '화자', meaning: '시 속에서 시인을 대신하여 말하는 이' },
+      { word: '시점', meaning: '소설에서 서술자가 이야기를 바라보는 관점이나 위치' },
+      { word: '비유', meaning: '어떤 현상이나 사물을 비슷한 다른 대상에 빗대어 표현하는 방법' },
+      { word: '직유', meaning: "'~처럼', '~같이' 등을 써서 직접 빗대는 비유법" },
+      { word: '은유', meaning: "'A는 B이다'의 형태로 대상의 본질을 빗대는 비유법" },
+      { word: '의인법', meaning: '사람이 아닌 사물이나 동물을 사람처럼 나타내는 표현법' },
+      { word: '심상', meaning: '시를 읽을 때 마음속에 떠오르는 감각적 이미지' },
+      { word: '운율', meaning: '시를 읽을 때 느껴지는 말의 가락과 리듬' },
+      { word: '음보', meaning: '시를 낭송할 때 한 호흡으로 끊어 읽는 율격의 단위' },
+      { word: '수미상관', meaning: '시의 첫 연과 끝 연을 같거나 비슷하게 배치하는 구성 방식' },
+      { word: '함축', meaning: '말이나 글이 겉뜻 외에 깊고 넓은 속뜻을 품고 있음' },
+      { word: '서사', meaning: '인물·사건·배경을 중심으로 이야기를 펼쳐 나가는 갈래' },
+      { word: '갈등', meaning: '인물의 마음속이나 인물들 사이에서 일어나는 대립과 충돌' },
+      { word: '복선', meaning: '앞으로 일어날 사건을 미리 넌지시 암시해 두는 장치' },
+      { word: '발단', meaning: '소설에서 인물과 배경이 소개되고 사건의 실마리가 나타나는 단계' },
+      { word: '절정', meaning: '소설에서 갈등이 최고조에 이르고 주제가 드러나는 단계' },
+      { word: '배경', meaning: '인물이 행동하고 사건이 벌어지는 시간과 공간' },
+      { word: '서술자', meaning: '소설에서 독자에게 이야기를 들려주는 사람' },
+      { word: '희곡', meaning: '무대 공연을 전제로 대사와 지시문으로 이루어진 문학 갈래' },
+      { word: '수필', meaning: '일상생활의 경험과 느낌을 형식에 얽매이지 않고 쓴 글' },
+      { word: '품사', meaning: '단어를 기능·형태·의미에 따라 나눈 갈래' },
+      { word: '체언', meaning: '문장에서 주로 주어 자리에 오는 명사·대명사·수사' },
+      { word: '용언', meaning: '문장의 주어를 서술하며 형태가 변하는 동사·형용사' },
+      { word: '수식언', meaning: '다른 말을 꾸며 주는 역할을 하는 관형사와 부사' },
+      { word: '조사', meaning: '체언 뒤에 붙어 문법적 관계를 나타내거나 뜻을 더하는 품사' },
+      { word: '어간', meaning: '용언이 활용할 때 변하지 않는 중심 부분' },
+      { word: '어미', meaning: '용언이 활용할 때 어간 뒤에 붙어 변하는 부분' },
+      { word: '음운', meaning: '말의 뜻을 구별해 주는 가장 작은 소리의 단위' },
+      { word: '모음조화', meaning: '양성 모음은 양성 모음끼리, 음성 모음은 음성 모음끼리 어울리는 현상' },
+      { word: '구개음화', meaning: '끝소리 ㄷ, ㅌ이 ㅣ를 만나 ㅈ, ㅊ으로 바뀌는 음운 변동' },
+      { word: '비음화', meaning: '받침 ㄱ, ㄷ, ㅂ이 ㄴ, ㅁ 앞에서 ㅇ, ㄴ, ㅁ으로 바뀌는 현상' },
+      { word: '유음화', meaning: 'ㄴ이 ㄹ의 앞이나 뒤에서 ㄹ로 바뀌어 소리 나는 현상' },
+      { word: '된소리되기', meaning: '예사소리 ㄱ, ㄷ, ㅂ, ㅅ, ㅈ이 된소리로 바뀌는 현상' },
+      { word: '훈민정음', meaning: '세종 대왕이 백성을 가르치기 위해 창제한 바른 소리 글자' },
+      { word: '상형', meaning: '발음 기관이나 하늘·땅·사람의 모양을 본떠 글자를 만든 원리' },
+      { word: '가획', meaning: '기본 글자에 획을 더해 소리의 세기를 나타낸 한글 제자 원리' },
+      { word: '추론', meaning: '드러난 단서와 배경지식을 바탕으로 숨겨진 뜻을 미루어 짐작함' },
+      { word: '요약', meaning: '글의 핵심 내용을 간추려 짧게 정리하는 읽기 전략' },
+      { word: '논증', meaning: '근거를 들어 주장이 참임을 논리적으로 증명하는 과정' },
+      { word: '타당성', meaning: '주장을 뒷받침하는 근거가 이치에 맞고 적절한 정도' },
+      { word: '신뢰성', meaning: '자료나 출처가 믿을 만하고 정확한 정도' },
+      { word: '토론', meaning: '찬성과 반대로 나뉘어 논리적으로 의견을 겨루는 말하기' },
+      { word: '토의', meaning: '공동의 문제를 해결하기 위해 함께 의견을 모으는 말하기' },
+      { word: '매체', meaning: '정보와 생각을 전달하는 수단이나 통로' },
+      { word: '풍자', meaning: '현실의 모순이나 부조리를 웃음을 통해 비판하는 표현 방법' },
+      { word: '해학', meaning: '대상의 약점이나 실수를 따뜻하고 익살스럽게 감싸 안는 웃음' },
+      { word: '관찰자', meaning: '이야기 속 인물의 말과 행동을 바깥에서 지켜보며 전달하는 서술자' },
+      { word: '주인공', meaning: '이야기의 중심이 되어 사건을 이끌어 가는 핵심 인물' }
+    ];
+
+    // 2. 영역별 학습 커리큘럼 데이터
+    const STAGE_LABELS = {
+      prep: '자리·낱말 연습',
+      poem: '현대시 연습',
+      novel: '단편 소설 연습',
+      battle: '실시간 타자 대결'
+    };
+
+    const CURRICULUM = {
+      prep: [
+        {
+          id: 'prep-home',
+          type: 'jamo',
+          title: '가운데 줄 기본 자리',
+          author: 'ㅁ ㄴ ㅇ ㄹ / ㅓ ㅏ ㅣ',
+          pool: ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅓ', 'ㅏ', 'ㅣ'],
+          count: 25,
+          guide: '양손이 가장 먼저 익혀야 할 가운데 줄 기본 자리입니다. 돌기(ㄹ, ㅓ)를 기준으로 글쇠 위치를 익히세요.'
+        },
+        {
+          id: 'prep-left',
+          type: 'jamo',
+          title: '왼손 윗·아랫자리 확장',
+          author: 'ㅂ ㅈ ㄷ ㄱ ㅅ / ㅋ ㅌ ㅊ ㅍ',
+          pool: ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅋ', 'ㅌ', 'ㅊ', 'ㅍ'],
+          count: 25,
+          guide: '기본 자리에서 왼손을 위아래로 뻗어 자음 글쇠 위치를 익히는 연습입니다.'
+        },
+        {
+          id: 'prep-right',
+          type: 'jamo',
+          title: '오른손 윗·아랫자리 확장',
+          author: 'ㅛ ㅕ ㅑ ㅐ ㅔ / ㅎ ㅗ / ㅠ ㅜ ㅡ',
+          pool: ['ㅓ', 'ㅏ', 'ㅣ', 'ㅛ', 'ㅕ', 'ㅑ', 'ㅐ', 'ㅔ', 'ㅎ', 'ㅗ', 'ㅠ', 'ㅜ', 'ㅡ'],
+          count: 25,
+          guide: '오른손으로 모음 글쇠와 ㅎ 글쇠를 정확히 찾아 누르는 연습입니다.'
+        },
+        {
+          id: 'prep-shift',
+          type: 'jamo',
+          title: '쌍자음·이중모음 (Shift)',
+          author: 'ㅃ ㅉ ㄸ ㄲ ㅆ ㅒ ㅖ',
+          pool: ['ㅃ', 'ㅉ', 'ㄸ', 'ㄲ', 'ㅆ', 'ㅒ', 'ㅖ'],
+          count: 20,
+          guide: '파란색으로 표시되는 Shift 글쇠를 누른 상태에서 초록색 글쇠를 함께 눌러 입력합니다.'
+        },
+        {
+          id: 'prep-terms',
+          type: 'word',
+          title: '국어 교과서 핵심 용어',
+          author: '교과서 필수 개념 20낱말',
+          count: 20,
+          guide: '국어 시간에 자주 나오는 핵심 용어와 뜻풀이를 보며 낱말 단위로 정확하게 입력해 보세요.'
+        }
+      ],
+      poem: [
+        {
+          id: 'poem-seosi',
+          type: 'text',
+          title: '서시',
+          author: '윤동주',
+          lines: [
+            '죽는 날까지 하늘을 우러러',
+            '한 점 부끄럼이 없기를,',
+            '잎새에 이는 바람에도',
+            '나는 괴로워했다.',
+            '별을 노래하는 마음으로',
+            '모든 죽어 가는 것을 사랑해야지',
+            '그리고 나한테 주어진 길을',
+            '걸어가야겠다.',
+            '오늘 밤에도 별이 바람에 스치운다.'
+          ],
+          guide: '쉼표와 마침표 위치에 주의하며 시의 차분한 호흡에 맞춰 한 줄씩 정확하게 입력해 보세요.',
+          commentary: '윤동주 〈서시〉: 식민지 현실 속에서도 부끄럼 없는 삶을 살고자 하는 화자의 순결한 의지와 자기 성찰이 돋보이는 작품입니다.'
+        },
+        {
+          id: 'poem-newroad',
+          type: 'text',
+          title: '새로운 길',
+          author: '윤동주',
+          lines: [
+            '내를 건너서 숲으로',
+            '고개를 넘어서 마을로',
+            '어제도 가고 오늘도 갈',
+            '나의 길 새로운 길',
+            '민들레가 피고 까치가 날고',
+            '아가씨가 지나고 바람이 일고',
+            '나의 길은 언제나 새로운 길',
+            '오늘도…… 내일도……',
+            '내를 건너서 숲으로',
+            '고개를 넘어서 마을로'
+          ],
+          guide: '첫 연과 끝 연이 반복되는 수미상관 구조와 대구의 리듬을 느끼며 오타 없이 입력해 보세요.',
+          commentary: '윤동주 〈새로운 길〉: 어제와 오늘을 넘어 희망찬 내일로 나아가려는 화자의 태도가 수미상관 구조를 통해 안정감 있게 드러납니다.'
+        },
+        {
+          id: 'poem-sanyuhwa',
+          type: 'text',
+          title: '산유화',
+          author: '김소월',
+          lines: [
+            '산에는 꽃 피네',
+            '꽃이 피네',
+            '갈 봄 여름 없이',
+            '꽃이 피네',
+            '산에',
+            '산에',
+            '피는 꽃은',
+            '저만치 혼자서 피어 있네',
+            '산에서 우는 작은 새요',
+            '꽃이 좋아',
+            '산에서',
+            '사노라네'
+          ],
+          guide: '짧은 행이 이어지므로 각 줄을 마칠 때마다 Enter 글쇠를 리듬감 있게 눌러 주세요.',
+          commentary: '김소월 〈산유화〉: 자연의 순환 속에서 피고 지는 꽃을 통해 존재의 근원적 고독과 자연의 생명력을 노래한 서정시입니다.'
+        },
+        {
+          id: 'poem-mom',
+          type: 'text',
+          title: '엄마 걱정',
+          author: '기형도',
+          lines: [
+            '열무 삼십 단을 이고',
+            '시장에 간 우리 엄마',
+            '안 오시네, 해는 시든 지 오래',
+            '나는 찬밥처럼 방에 담겨',
+            '아무리 천천히 숙제를 해도',
+            '엄마 안 오시네, 배춧잎 같은 발소리 타박타박',
+            '안 들리네, 어둡고 무서워',
+            '금간 창 틈으로 고요히 빗소리',
+            '빈방에 혼자 엎드려 훌쩍거리던',
+            '아주 먼 옛날',
+            '지금도 내 눈시울을 뜨겁게 하는',
+            '그 시절, 내 유년의 윗목'
+          ],
+          guide: '비유적 표현과 감각적 시어(찬밥처럼, 배춧잎 같은)를 음미하며 쉼표까지 정확히 입력해 보세요.',
+          commentary: '기형도 〈엄마 걱정〉: 시장에 간 어머니를 홀로 기다리던 어린 시절의 외로움과 어머니에 대한 연민을 감각적인 비유로 그려 낸 시입니다.'
+        },
+        {
+          id: 'poem-greengrape',
+          type: 'text',
+          title: '청포도',
+          author: '이육사',
+          lines: [
+            '내 고장 칠월은',
+            '청포도가 익어 가는 시절',
+            '이 마을 전설이 주저리주저리 열리고',
+            '먼 데 하늘이 꿈꾸며 알알이 들어와 박혀',
+            '하늘 밑 푸른 바다가 가슴을 열고',
+            '흰 돛단배가 곱게 밀려서 오면',
+            '내가 바라는 손님은 고달픈 몸으로',
+            '청포를 입고 찾아온다고 했으니',
+            '내 그를 맞아 이 포도를 따 먹으면',
+            '두 손은 함뿍 적셔도 좋으련'
+          ],
+          guide: '푸른색과 흰색의 선명한 색채 대비를 떠올리며 받침 글자(알알이, 함뿍 등)를 정확히 쳐 보세요.',
+          commentary: '이육사 〈청포도〉: 풍요롭고 평화로운 세계에 대한 간절한 기다림과 희생적 맞이의 자세가 푸른 색채 심상과 어우러진 작품입니다.'
+        }
+      ],
+      novel: [
+        {
+          id: 'novel-sonagi',
+          type: 'novel',
+          title: '소나기',
+          author: '황순원',
+          pages: [
+            {
+              subtitle: '1쪽 · 개울가의 첫 만남',
+              lines: [
+                '소년은 개울가에서 소녀를 보자 곧 윤 초시네 증손녀딸이라는 걸 알 수 있었다.',
+                '소녀는 개울에다 손을 잠그고 물장난을 하고 있는 것이다.',
+                '서울서는 이런 개울물을 보지 못하기나 한 듯이.'
+              ]
+            },
+            {
+              subtitle: '2쪽 · 조약돌과 "바보"',
+              lines: [
+                '소년은 소녀가 비켜 가기를 기다리며 징검다리 한가운데 앉아 있었다.',
+                '소녀가 조약돌 하나를 집어 들더니 "이 바보." 하고 던지고는 달아났다.',
+                '갈밭 사이로 사라지는 소녀의 단발머리가 햇빛에 반짝였다.'
+              ]
+            },
+            {
+              subtitle: '3쪽 · 산 너머로 향하는 발걸음',
+              lines: [
+                '며칠 뒤 다시 만난 두 아이는 함께 산 너머로 가 보기로 했다.',
+                '송아지를 타고 들판을 건너며 소녀의 얼굴에는 웃음꽃이 피어났다.',
+                '그때 갑자기 하늘에 검은 먹구름이 몰려오며 굵은 빗방울이 떨어지기 시작했다.'
+              ]
+            }
+          ],
+          guide: '한 페이지에 3줄씩 펼쳐진 소설의 장면을 읽으며 총 3쪽을 완성해 보세요. 한 줄을 칠 때마다 Enter를 누르면 다음 줄로 이어집니다.',
+          commentary: '황순원 〈소나기〉: 시골 소년과 서울 소녀의 순수한 교감과 풋풋한 첫사랑을 섬세한 자연 묘사와 함께 그려 낸 대표적 단편 소설입니다.',
+          readingHook: '갑자기 쏟아진 소나기를 피해 수숫단 속으로 들어간 소년과 소녀에게는 어떤 일이 벌어졌을까요?\n그리고 서울로 이사를 가게 된 소녀가 스웨터에 남긴 마지막 흔적은 무엇일까요? 도서관에서 《소나기》 뒷부분을 꼭 이어 읽어 보세요!'
+        },
+        {
+          id: 'novel-camellia',
+          type: 'novel',
+          title: '동백꽃',
+          author: '김유정',
+          pages: [
+            {
+              subtitle: '1쪽 · 수탉 싸움과 점순이의 등장',
+              lines: [
+                '오늘도 또 우리 수탉이 막 쪼이었다. 내가 나무를 하러 갈 양으로 나올 때이었다.',
+                '산으로 올라서려니까 등뒤에서 푸드덕, 푸드덕, 하고 닭의 횃소리가 야단이다.',
+                '"얘! 너 혼자만 일하니?" 하고 점순이가 생긋 웃으며 말을 건넨다.'
+              ]
+            },
+            {
+              subtitle: '2쪽 · 뜨끈따끈한 감자 세 개',
+              lines: [
+                '"느 집엔 이거 없지?" 하며 점순이는 따끈따끈한 굵은 감자 세 개를 내밀었다.',
+                '나는 자존심이 상해 "난 감자 안 먹는다, 니나 먹어라." 하고 고개를 돌렸다.',
+                '점순이의 얼굴이 홍당무처럼 새빨개지더니 눈에 눈물이 글썽글썽했다.'
+              ]
+            },
+            {
+              subtitle: '3쪽 · 점순이의 복수가 시작되다',
+              lines: [
+                '그날 이후 점순이는 우리 수탉을 몰래 끌어내어 험상궂은 수탉과 싸움을 붙였다.',
+                '우리 수탉은 벼슬에서 피를 흘리면서도 물러서지 않고 발버둥을 쳤다.',
+                '화가 머리끝까지 난 나는 부엌에서 고추장을 한 접시 퍼 들고 외양간으로 향했다.'
+              ]
+            }
+          ],
+          guide: '큰따옴표 대화문과 토속적인 어휘의 재미를 느끼며 1쪽부터 3쪽까지 이야기의 흐름을 따라 입력해 보세요.',
+          commentary: '김유정 〈동백꽃〉: 어수룩한 \'나\'와 호감을 표현하는 방식이 서툰 \'점순이\'의 아슬아슬한 관계를 해학적으로 풀어낸 작품입니다.',
+          readingHook: '고추장을 받아먹은 우리 수탉은 과연 험상궂은 점순네 수탉을 이겼을까요?\n그리고 결국 점순네 수탉을 때려눕힌 \'나\'와 울음을 터뜨린 점순이가 노란 동백꽃 숲속에서 어떻게 화해했는지 원작 결말을 확인해 보세요!'
+        },
+        {
+          id: 'novel-luckyday',
+          type: 'novel',
+          title: '운수 좋은 날',
+          author: '현진건',
+          pages: [
+            {
+              subtitle: '1쪽 · 겨울비 속에 찾아온 행운',
+              lines: [
+                '새침하게 흐린 품이 눈이 올 듯하더니 얼다가 만 비가 추적추적 내리었다.',
+                '며칠째 앓아누운 아내를 두고 나온 김 첨지에게 뜻밖의 손님이 연달아 생겼다.',
+                '거의 비는 듯한 눈결을 보내던 김 첨지는 모처럼 두둑한 삯을 손에 쥐었다.'
+              ]
+            },
+            {
+              subtitle: '2쪽 · 불길한 예감과 설렁탕',
+              lines: [
+                '행운이 겹칠수록 김 첨지의 마음속에는 알 수 없는 불길한 예감이 스며들었다.',
+                '그는 아내가 그토록 먹고 싶어 하던 설렁탕을 사 들고 집으로 발걸음을 재촉했다.',
+                '빗줄기는 점점 거세지고, 김 첨지의 가슴은 이유 없이 두근거리기 시작했다.'
+              ]
+            },
+            {
+              subtitle: '3쪽 · 적막한 집 앞의 침묵',
+              lines: [
+                '대문 앞에 다다르자 집 안은 이상하리만치 숨소리조차 들리지 않고 고요했다.',
+                '방문을 열어젖힌 김 첨지는 설렁탕 그릇을 내려놓으며 아내의 이름을 불렀다.',
+                '"설렁탕을 사다 놓았는데 왜 먹지를 못하니, 왜 먹지를 못하니……"'
+              ]
+            }
+          ],
+          guide: '1쪽의 기대감이 3쪽의 긴장감으로 바뀌는 과정을 느끼며 문장부호와 겹받침을 정확하게 입력해 보세요.',
+          commentary: '현진건 〈운수 좋은 날〉: 행운이 이어질수록 비극이 다가오는 반어적 구성을 통해 일제 강점기 하층민의 고단한 삶을 사실적으로 그려 냈습니다.',
+          readingHook: '그토록 운수가 좋았던 하루의 끝에서 김 첨지가 사 온 설렁탕을 앞에 두고 목 놓아 울부짖은 이유는 무엇일까요?\n제목 〈운수 좋은 날〉에 담긴 깊은 아이러니를 원작 소설에서 직접 만나 보세요!'
+        },
+        {
+          id: 'novel-bicycle',
+          type: 'novel',
+          title: '자전거 도둑',
+          author: '박완서',
+          pages: [
+            {
+              subtitle: '1쪽 · 세운상가 앞의 충돌 사고',
+              lines: [
+                '바람이 씽씽 불었다. 아까보다 훨씬 세찬 바람이 골목을 휘감았다.',
+                '세운상가 앞을 지날 때 골목에서 불쑥 중년 신사 하나가 뛰어나왔다.',
+                '수남이의 짐자전거가 신사의 허리를 들이받으며 고급 신사복 바지가 찢어졌다.'
+              ]
+            },
+            {
+              subtitle: '2쪽 · 자물쇠가 채워진 자전거',
+              lines: [
+                '신사는 수남이의 멱살을 거세게 쥐고 큰돈을 물어내라고 호통을 쳤다.',
+                '수남이가 쩔쩔매자 신사는 자전거 뒷바퀴에 자물쇠를 채우고 가게 안으로 들어갔다.',
+                '물어줄 돈이 없던 수남이는 자물쇠가 채워진 자전거 곁에서 발만 동동 굴렀다.'
+              ]
+            },
+            {
+              subtitle: '3쪽 · 골목길에서의 갈등',
+              lines: [
+                '신사가 한눈을 판 사이 열쇠가 꽂힌 자전거가 수남이의 눈에 들어왔다.',
+                '자물쇠를 풀고 도망치면 무서운 배상금에서 벗어날 수 있다는 생각이 스쳤다.',
+                '수남이의 손끝이 가늘게 떨리며 열쇠를 쥔 채 숨을 크게 들이마셨다.'
+              ]
+            }
+          ],
+          guide: '수남이가 겪는 사건과 마음속 갈등을 따라가며 1쪽부터 3쪽까지 끝까지 완주해 보세요.',
+          commentary: '박완서 〈자전거 도둑〉: 도덕적 양심과 현실적 두려움 사이에서 갈등하며 스스로 옳은 길을 선택하는 소년 수남이의 성장을 담은 작품입니다.',
+          readingHook: '자전거를 들고 골목을 빠져나온 수남이는 주인 영감님에게 칭찬까지 받지만, 왜 밤새 잠을 이루지 못했을까요?\n양심의 무게를 깨달은 수남이가 다음 날 아침 내린 결심을 《자전거 도둑》 결말에서 확인해 보세요!'
+        }
+      ]
+    };
+
+    // 3. 한국어 2벌식 자판 배열 및 자모별 물리 키 매핑
+    const KEYBOARD_ROWS = [
+      [
+        { code: 'Backquote', base: '`', shift: '~', width: 'w-9 sm:w-10' },
+        { code: 'Digit1', base: '1', shift: '!', width: 'w-9 sm:w-10' },
+        { code: 'Digit2', base: '2', shift: '@', width: 'w-9 sm:w-10' },
+        { code: 'Digit3', base: '3', shift: '#', width: 'w-9 sm:w-10' },
+        { code: 'Digit4', base: '4', shift: '$', width: 'w-9 sm:w-10' },
+        { code: 'Digit5', base: '5', shift: '%', width: 'w-9 sm:w-10' },
+        { code: 'Digit6', base: '6', shift: '^', width: 'w-9 sm:w-10' },
+        { code: 'Digit7', base: '7', shift: '&', width: 'w-9 sm:w-10' },
+        { code: 'Digit8', base: '8', shift: '*', width: 'w-9 sm:w-10' },
+        { code: 'Digit9', base: '9', shift: '(', width: 'w-9 sm:w-10' },
+        { code: 'Digit0', base: '0', shift: ')', width: 'w-9 sm:w-10' },
+        { code: 'Minus', base: '-', shift: '_', width: 'w-9 sm:w-10' },
+        { code: 'Equal', base: '=', shift: '+', width: 'w-9 sm:w-10' },
+        { code: 'Backspace', base: '←', shift: '', width: 'w-14 sm:w-16' }
+      ],
+      [
+        { code: 'Tab', base: 'Tab', shift: '', width: 'w-12 sm:w-14' },
+        { code: 'KeyQ', base: 'ㅂ', shift: 'ㅃ', width: 'w-9 sm:w-10' },
+        { code: 'KeyW', base: 'ㅈ', shift: 'ㅉ', width: 'w-9 sm:w-10' },
+        { code: 'KeyE', base: 'ㄷ', shift: 'ㄸ', width: 'w-9 sm:w-10' },
+        { code: 'KeyR', base: 'ㄱ', shift: 'ㄲ', width: 'w-9 sm:w-10' },
+        { code: 'KeyT', base: 'ㅅ', shift: 'ㅆ', width: 'w-9 sm:w-10' },
+        { code: 'KeyY', base: 'ㅛ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyU', base: 'ㅕ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyI', base: 'ㅑ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyO', base: 'ㅐ', shift: 'ㅒ', width: 'w-9 sm:w-10' },
+        { code: 'KeyP', base: 'ㅔ', shift: 'ㅖ', width: 'w-9 sm:w-10' },
+        { code: 'BracketLeft', base: '[', shift: '{', width: 'w-9 sm:w-10' },
+        { code: 'BracketRight', base: ']', shift: '}', width: 'w-9 sm:w-10' },
+        { code: 'Backslash', base: '\\', shift: '|', width: 'w-11 sm:w-12' }
+      ],
+      [
+        { code: 'CapsLock', base: 'Caps', shift: '', width: 'w-14 sm:w-16' },
+        { code: 'KeyA', base: 'ㅁ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyS', base: 'ㄴ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyD', base: 'ㅇ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyF', base: 'ㄹ', shift: '', width: 'w-9 sm:w-10', bump: true },
+        { code: 'KeyG', base: 'ㅎ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyH', base: 'ㅗ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyJ', base: 'ㅓ', shift: '', width: 'w-9 sm:w-10', bump: true },
+        { code: 'KeyK', base: 'ㅏ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyL', base: 'ㅣ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'Semicolon', base: ';', shift: ':', width: 'w-9 sm:w-10' },
+        { code: 'Quote', base: "'", shift: '"', width: 'w-9 sm:w-10' },
+        { code: 'Enter', base: 'Enter ↵', shift: '', width: 'w-16 sm:w-20' }
+      ],
+      [
+        { code: 'ShiftLeft', base: 'Shift', shift: '', width: 'w-16 sm:w-20', isShift: true },
+        { code: 'KeyZ', base: 'ㅋ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyX', base: 'ㅌ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyC', base: 'ㅊ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyV', base: 'ㅍ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyB', base: 'ㅠ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyN', base: 'ㅜ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'KeyM', base: 'ㅡ', shift: '', width: 'w-9 sm:w-10' },
+        { code: 'Comma', base: ',', shift: '<', width: 'w-9 sm:w-10' },
+        { code: 'Period', base: '.', shift: '>', width: 'w-9 sm:w-10' },
+        { code: 'Slash', base: '/', shift: '?', width: 'w-9 sm:w-10' },
+        { code: 'ShiftRight', base: 'Shift', shift: '', width: 'w-16 sm:w-20', isShift: true }
+      ],
+      [
+        { code: 'Space', base: 'Space (띄어쓰기)', shift: '', width: 'w-64 sm:w-80' }
+      ]
+    ];
+
+    const CHAR_TO_KEY = {};
+    KEYBOARD_ROWS.forEach((row) => {
+      row.forEach((k) => {
+        if (k.base && k.base.length === 1) {
+          CHAR_TO_KEY[k.base] = { code: k.code, shift: false, label: k.base };
+        }
+        if (k.shift && k.shift.length === 1) {
+          CHAR_TO_KEY[k.shift] = { code: k.code, shift: true, label: k.shift };
+        }
+      });
+    });
+    CHAR_TO_KEY[' '] = { code: 'Space', shift: false, label: 'Space' };
+
+    // 4. 한글 음절 분해 및 타수 계산 유틸리티
+    const CHO_LIST = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    const JUNG_LIST = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
+    const JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+
+    const COMPOUND_JUNG_MAP = {
+      'ㅘ': ['ㅗ', 'ㅏ'],
+      'ㅙ': ['ㅗ', 'ㅐ'],
+      'ㅚ': ['ㅗ', 'ㅣ'],
+      'ㅝ': ['ㅜ', 'ㅓ'],
+      'ㅞ': ['ㅜ', 'ㅔ'],
+      'ㅟ': ['ㅜ', 'ㅣ'],
+      'ㅢ': ['ㅡ', 'ㅣ']
+    };
+
+    const COMPOUND_JONG_MAP = {
+      'ㄳ': ['ㄱ', 'ㅅ'],
+      'ㄵ': ['ㄴ', 'ㅈ'],
+      'ㄶ': ['ㄴ', 'ㅎ'],
+      'ㄺ': ['ㄹ', 'ㄱ'],
+      'ㄻ': ['ㄹ', 'ㅁ'],
+      'ㄼ': ['ㄹ', 'ㅂ'],
+      'ㄽ': ['ㄹ', 'ㅅ'],
+      'ㄾ': ['ㄹ', 'ㅌ'],
+      'ㄿ': ['ㄹ', 'ㅍ'],
+      'ㅀ': ['ㄹ', 'ㅎ'],
+      'ㅄ': ['ㅂ', 'ㅅ']
+    };
+
+    const DOUBLE_JAMO_SET = new Set(['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ', 'ㅒ', 'ㅖ']);
+
+    function decomposeHangulString(str) {
+      const result = [];
+      for (const ch of str) {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const choIdx = Math.floor(offset / 588);
+          const jungIdx = Math.floor((offset % 588) / 28);
+          const jongIdx = offset % 28;
+
+          result.push(CHO_LIST[choIdx]);
+
+          const jung = JUNG_LIST[jungIdx];
+          if (COMPOUND_JUNG_MAP[jung]) {
+            result.push(...COMPOUND_JUNG_MAP[jung]);
+          } else {
+            result.push(jung);
+          }
+
+          if (jongIdx > 0) {
+            const jong = JONG_LIST[jongIdx];
+            if (COMPOUND_JONG_MAP[jong]) {
+              result.push(...COMPOUND_JONG_MAP[jong]);
+            } else {
+              result.push(jong);
+            }
+          }
+        } else {
+          result.push(ch);
+        }
+      }
+      return result;
+    }
+
+    function countKeystrokes(str) {
+      const jamos = decomposeHangulString(str);
+      let strokes = 0;
+      for (const j of jamos) {
+        strokes += DOUBLE_JAMO_SET.has(j) ? 2 : 1;
+      }
+      return strokes;
+    }
+
+    // 5. 애플리케이션 상태 관리
+    const state = {
+      stage: 'prep',
+      itemIndex: 0,
+      showKeyboard: true,
+      soundEnabled: true,
+      startedAt: null,
+      timerId: null,
+      maxCpm: 0,
+      totalKeystrokes: 0,
+      errorCount: 0,
+      jamoQueue: [],
+      jamoPos: 0,
+      jamoMistakes: {},
+      wordQueue: [],
+      wordPos: 0,
+      wordMistakes: [],
+      linePos: 0,
+      novelPagePos: 0,
+      novelLinePos: 0,
+      completedLineStrokes: 0,
+      completedLineChars: 0,
+      completedLineCorrectChars: 0,
+      studentName: '',
+      lastResultPayload: null,
+      hasSubmittedCurrentRound: false,
+      leaderboardEntries: [],
+      hofStageFilter: 'all',
+      hofItemFilter: 'all',
+      battle: {
+        playerId: `p_${Math.random().toString(36).slice(2, 9)}`,
+        roomCode: '',
+        isHost: false,
+        roomData: null,
+        unsubscribeRoom: null,
+        channel: null,
+        aiTimerId: null,
+        countdownTimerId: null,
+        quizTimerId: null,
+        acidTimerId: null,
+        linePos: 0,
+        lastSyncAt: 0,
+        finished: false,
+        combo: 0,
+        perfectStreak: 0,
+        errorStreak: 0,
+        itemCharges: 0,
+        cloudUntil: 0,
+        shakeUntil: 0,
+        mudUntil: 0,
+        snailUntil: 0,
+        feverUntil: 0,
+        activeQuiz: null,
+        acidWords: [],
+        acidLives: 5,
+        acidScore: 0,
+        lastLeaderId: null
+      }
+    };
+
+    // 6. DOM 요소 참조
+    const els = {
+      stageTabs: document.querySelectorAll('.stage-tab'),
+      itemSelect: document.getElementById('itemSelect'),
+      openHallOfFameBtn: document.getElementById('openHallOfFameBtn'),
+      toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+      toggleKeyboardBtn: document.getElementById('toggleKeyboardBtn'),
+      badgeCategory: document.getElementById('badgeCategory'),
+      workTitle: document.getElementById('workTitle'),
+      workAuthor: document.getElementById('workAuthor'),
+      stepCounter: document.getElementById('stepCounter'),
+      jamoModeArea: document.getElementById('jamoModeArea'),
+      prevJamoBox: document.getElementById('prevJamoBox'),
+      currentJamoBox: document.getElementById('currentJamoBox'),
+      currentJamoChar: document.getElementById('currentJamoChar'),
+      currentJamoSub: document.getElementById('currentJamoSub'),
+      nextJamoBox: document.getElementById('nextJamoBox'),
+      jamoFeedback: document.getElementById('jamoFeedback'),
+      wordModeArea: document.getElementById('wordModeArea'),
+      wordMeaningText: document.getElementById('wordMeaningText'),
+      wordTargetDisplay: document.getElementById('wordTargetDisplay'),
+      wordInput: document.getElementById('wordInput'),
+      wordFeedback: document.getElementById('wordFeedback'),
+      textModeArea: document.getElementById('textModeArea'),
+      targetLineDisplay: document.getElementById('targetLineDisplay'),
+      textInput: document.getElementById('textInput'),
+      nextLinePreview: document.getElementById('nextLinePreview'),
+      novelModeArea: document.getElementById('novelModeArea'),
+      novelPageTabs: document.getElementById('novelPageTabs'),
+      novelPageSubtitle: document.getElementById('novelPageSubtitle'),
+      novelPageContainer: document.getElementById('novelPageContainer'),
+      novelNextHint: document.getElementById('novelNextHint'),
+      battleModeArea: document.getElementById('battleModeArea'),
+      battleLobbyView: document.getElementById('battleLobbyView'),
+      hostNameInput: document.getElementById('hostNameInput'),
+      hostTeamSelect: document.getElementById('hostTeamSelect'),
+      battleModeSelect: document.getElementById('battleModeSelect'),
+      battleWorkSelect: document.getElementById('battleWorkSelect'),
+      createBattleRoomBtn: document.getElementById('createBattleRoomBtn'),
+      joinNameInput: document.getElementById('joinNameInput'),
+      joinTeamSelect: document.getElementById('joinTeamSelect'),
+      joinCodeInput: document.getElementById('joinCodeInput'),
+      joinBattleRoomBtn: document.getElementById('joinBattleRoomBtn'),
+      battleLobbyFeedback: document.getElementById('battleLobbyFeedback'),
+      battleWaitingView: document.getElementById('battleWaitingView'),
+      waitingRoomCode: document.getElementById('waitingRoomCode'),
+      waitingSyncModeBadge: document.getElementById('waitingSyncModeBadge'),
+      waitingWorkTitle: document.getElementById('waitingWorkTitle'),
+      copyRoomCodeBtn: document.getElementById('copyRoomCodeBtn'),
+      leaveBattleRoomBtn: document.getElementById('leaveBattleRoomBtn'),
+      waitingPlayerCount: document.getElementById('waitingPlayerCount'),
+      addAiBotBtn: document.getElementById('addAiBotBtn'),
+      waitingPlayersList: document.getElementById('waitingPlayersList'),
+      startBattleBtn: document.getElementById('startBattleBtn'),
+      guestWaitingNotice: document.getElementById('guestWaitingNotice'),
+      battleRaceView: document.getElementById('battleRaceView'),
+      battleTickerText: document.getElementById('battleTickerText'),
+      battleComboBadge: document.getElementById('battleComboBadge'),
+      battleCountdownBanner: document.getElementById('battleCountdownBanner'),
+      battleCountdownNumber: document.getElementById('battleCountdownNumber'),
+      battleQuizBanner: document.getElementById('battleQuizBanner'),
+      battleQuizQuestion: document.getElementById('battleQuizQuestion'),
+      battleQuizInput: document.getElementById('battleQuizInput'),
+      battleQuizSubmitBtn: document.getElementById('battleQuizSubmitBtn'),
+      battleTeamScoreboard: document.getElementById('battleTeamScoreboard'),
+      battleRaceTrack: document.getElementById('battleRaceTrack'),
+      battleTypingBox: document.getElementById('battleTypingBox'),
+      battleItemChargeBar: document.getElementById('battleItemChargeBar'),
+      battleItemChargeText: document.getElementById('battleItemChargeText'),
+      battleItemBtns: document.querySelectorAll('.battle-item-btn'),
+      battleTargetBox: document.getElementById('battleTargetBox'),
+      battleEventToast: document.getElementById('battleEventToast'),
+      battleEventToastInner: document.getElementById('battleEventToastInner'),
+      battleCloudOverlay: document.getElementById('battleCloudOverlay'),
+      battleMudOverlay: document.getElementById('battleMudOverlay'),
+      battleSnailOverlay: document.getElementById('battleSnailOverlay'),
+      battleSnailSprite: document.getElementById('battleSnailSprite'),
+      battleTargetDisplay: document.getElementById('battleTargetDisplay'),
+      battleInput: document.getElementById('battleInput'),
+      battleNextLinePreview: document.getElementById('battleNextLinePreview'),
+      battleLineCounter: document.getElementById('battleLineCounter'),
+      acidRainBox: document.getElementById('acidRainBox'),
+      acidLivesDisplay: document.getElementById('acidLivesDisplay'),
+      acidScoreDisplay: document.getElementById('acidScoreDisplay'),
+      acidRainArena: document.getElementById('acidRainArena'),
+      acidRainInput: document.getElementById('acidRainInput'),
+      battleResultCard: document.getElementById('battleResultCard'),
+      battleResultHeadline: document.getElementById('battleResultHeadline'),
+      rematchBattleBtn: document.getElementById('rematchBattleBtn'),
+      exitBattleResultBtn: document.getElementById('exitBattleResultBtn'),
+      battlePodiumList: document.getElementById('battlePodiumList'),
+      keyboardSection: document.getElementById('keyboardSection'),
+      virtualKeyboard: document.getElementById('virtualKeyboard'),
+      nextKeyHintBadge: document.getElementById('nextKeyHintBadge'),
+      accuracyBadge: document.getElementById('accuracyBadge'),
+      statCpm: document.getElementById('statCpm'),
+      statMaxCpm: document.getElementById('statMaxCpm'),
+      statAccuracy: document.getElementById('statAccuracy'),
+      statTime: document.getElementById('statTime'),
+      statProgressText: document.getElementById('statProgressText'),
+      statProgressBar: document.getElementById('statProgressBar'),
+      guideBoxTitle: document.getElementById('guideBoxTitle'),
+      guideBoxText: document.getElementById('guideBoxText'),
+      liveSyncBadge: document.getElementById('liveSyncBadge'),
+      sidebarTopRanker: document.getElementById('sidebarTopRanker'),
+      sidebarOpenHofBtn: document.getElementById('sidebarOpenHofBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      nextStageBtn: document.getElementById('nextStageBtn'),
+      resultModal: document.getElementById('resultModal'),
+      closeResultModalBtn: document.getElementById('closeResultModalBtn'),
+      modalBadge: document.getElementById('modalBadge'),
+      modalRankPreviewBadge: document.getElementById('modalRankPreviewBadge'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalScore: document.getElementById('modalScore'),
+      modalCpm: document.getElementById('modalCpm'),
+      modalAccuracy: document.getElementById('modalAccuracy'),
+      modalTime: document.getElementById('modalTime'),
+      scoreFormulaHint: document.getElementById('scoreFormulaHint'),
+      studentNameInput: document.getElementById('studentNameInput'),
+      submitScoreBtn: document.getElementById('submitScoreBtn'),
+      submitStatusMsg: document.getElementById('submitStatusMsg'),
+      modalMiniTop3: document.getElementById('modalMiniTop3'),
+      modalInsightTitle: document.getElementById('modalInsightTitle'),
+      modalInsightBody: document.getElementById('modalInsightBody'),
+      modalReadingHookBox: document.getElementById('modalReadingHookBox'),
+      modalReadingHookBody: document.getElementById('modalReadingHookBody'),
+      copyToast: document.getElementById('copyToast'),
+      modalOpenHofBtn: document.getElementById('modalOpenHofBtn'),
+      copyResultBtn: document.getElementById('copyResultBtn'),
+      modalRetryBtn: document.getElementById('modalRetryBtn'),
+      modalNextBtn: document.getElementById('modalNextBtn'),
+      hallOfFameModal: document.getElementById('hallOfFameModal'),
+      closeHofModalBtn: document.getElementById('closeHofModalBtn'),
+      hofTotalBadge: document.getElementById('hofTotalBadge'),
+      hofFilterTabs: document.querySelectorAll('.hof-stage-btn'),
+      hofItemFilterSelect: document.getElementById('hofItemFilterSelect'),
+      hofPodium: document.getElementById('hofPodium'),
+      hofTableBody: document.getElementById('hofTableBody')
+    };
+
+    // 7. 가상 자판 렌더링 및 다음 글쇠 강조
+    function renderVirtualKeyboard() {
+      els.virtualKeyboard.innerHTML = '';
+      KEYBOARD_ROWS.forEach((row) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
+        row.forEach((keyObj) => {
+          const btn = document.createElement('div');
+          btn.dataset.code = keyObj.code;
+          btn.className = `kb-key ${keyObj.width} h-9 sm:h-10 rounded-xl border border-stone-300 bg-paper flex flex-col items-center justify-center text-xs font-bold text-ink shadow-2xs transition-all duration-100 ${keyObj.bump ? 'bump-key' : ''}`;
+
+          if (keyObj.shift) {
+            btn.innerHTML = `
+              <span class="text-[9px] text-stone-400 leading-none self-end pr-1.5">${keyObj.shift}</span>
+              <span class="text-xs sm:text-sm font-extrabold leading-none">${keyObj.base}</span>
+            `;
+          } else {
+            btn.innerHTML = `<span class="text-[11px] sm:text-xs font-bold">${keyObj.base}</span>`;
+          }
+          rowDiv.appendChild(btn);
+        });
+        els.virtualKeyboard.appendChild(rowDiv);
+      });
+    }
+
+    function highlightNextKey(targetChar) {
+      document.querySelectorAll('.kb-key').forEach((el) => {
+        el.classList.remove('key-target', 'key-shift-target');
+      });
+
+      if (!targetChar) {
+        els.nextKeyHintBadge.textContent = '다음 글쇠 없음';
+        return;
+      }
+
+      const info = CHAR_TO_KEY[targetChar];
+      if (!info) {
+        els.nextKeyHintBadge.textContent = `다음 입력: '${targetChar}'`;
+        return;
+      }
+
+      const keyEl = document.querySelector(`.kb-key[data-code="${info.code}"]`);
+      if (keyEl) {
+        keyEl.classList.add('key-target');
+      }
+
+      if (info.shift) {
+        document.querySelectorAll('.kb-key[data-code="ShiftLeft"], .kb-key[data-code="ShiftRight"]').forEach((sh) => {
+          sh.classList.add('key-shift-target');
+        });
+        els.nextKeyHintBadge.textContent = `Shift + '${info.label}' 누르기`;
+      } else {
+        els.nextKeyHintBadge.textContent = `다음 글쇠: '${info.label}'`;
+      }
+    }
+
+    // 8. 타이머 및 실시간 기록 업데이트
+    function formatSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimerIfNeeded() {
+      if (state.startedAt) return;
+      state.startedAt = Date.now();
+      state.timerId = setInterval(() => {
+        updateStats();
+      }, 400);
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateStats() {
+      const item = getCurrentItem();
+      let currentStrokes = state.totalKeystrokes;
+      let accuracy = 100;
+      let progressPct = 0;
+
+      if (state.stage === 'battle') {
+        const room = state.battle.roomData;
+        const lines = room ? (room.lines || []) : [];
+        const totalLines = lines.length || 1;
+        const currentLine = lines[state.battle.linePos] || '';
+        const typed = els.battleInput.value || '';
+
+        if (state.battle.finished) {
+          progressPct = 100;
+        } else {
+          const lineFraction = currentLine.length > 0 ? Math.min(1, typed.length / currentLine.length) : 0;
+          progressPct = Math.min(99, Math.round(((state.battle.linePos + lineFraction) / totalLines) * 100));
+        }
+
+        currentStrokes = state.completedLineStrokes + countKeystrokes(typed);
+        let curCorrect = 0;
+        const compareLen = Math.min(typed.length, currentLine.length);
+        for (let i = 0; i < compareLen; i++) {
+          if (typed[i] === currentLine[i]) curCorrect++;
+        }
+        const totalCompared = state.completedLineChars + typed.length;
+        const totalCorrect = state.completedLineCorrectChars + curCorrect;
+        accuracy = totalCompared === 0 ? 100 : Math.max(0, Math.round((totalCorrect / totalCompared) * 100));
+      } else if (item.type === 'jamo') {
+        const total = state.jamoQueue.length || 1;
+        progressPct = Math.round((state.jamoPos / total) * 100);
+        const attempts = state.jamoPos + state.errorCount;
+        accuracy = attempts === 0 ? 100 : Math.max(0, Math.round((state.jamoPos / attempts) * 100));
+      } else if (item.type === 'word') {
+        const total = state.wordQueue.length || 1;
+        progressPct = Math.round((state.wordPos / total) * 100);
+        const typingStrokes = countKeystrokes(els.wordInput.value);
+        currentStrokes = state.completedLineStrokes + typingStrokes;
+        const attempts = state.wordPos + state.errorCount;
+        accuracy = attempts === 0 ? 100 : Math.max(0, Math.round((state.wordPos / attempts) * 100));
+      } else if (item.type === 'novel') {
+        const pages = item.pages || [];
+        let totalNovelLines = 0;
+        let completedBeforePage = 0;
+        pages.forEach((p, idx) => {
+          totalNovelLines += p.lines.length;
+          if (idx < state.novelPagePos) completedBeforePage += p.lines.length;
+        });
+        totalNovelLines = totalNovelLines || 1;
+
+        const curPage = pages[state.novelPagePos] || { lines: [] };
+        const currentLine = curPage.lines[state.novelLinePos] || '';
+        const activeInput = document.getElementById('activeNovelLineInput');
+        const typed = activeInput ? activeInput.value : '';
+
+        const completedLines = completedBeforePage + state.novelLinePos;
+        const lineFraction = currentLine.length > 0 ? Math.min(1, typed.length / currentLine.length) : 0;
+        progressPct = Math.min(100, Math.round(((completedLines + lineFraction) / totalNovelLines) * 100));
+
+        currentStrokes = state.completedLineStrokes + countKeystrokes(typed);
+
+        let curCorrect = 0;
+        const compareLen = Math.min(typed.length, currentLine.length);
+        for (let i = 0; i < compareLen; i++) {
+          if (typed[i] === currentLine[i]) curCorrect++;
+        }
+        const totalCompared = state.completedLineChars + typed.length;
+        const totalCorrect = state.completedLineCorrectChars + curCorrect;
+        accuracy = totalCompared === 0 ? 100 : Math.max(0, Math.round((totalCorrect / totalCompared) * 100));
+      } else {
+        const lines = item.lines || [];
+        const totalLines = lines.length || 1;
+        const currentLine = lines[state.linePos] || '';
+        const typed = els.textInput.value || '';
+
+        const lineFraction = currentLine.length > 0 ? Math.min(1, typed.length / currentLine.length) : 0;
+        progressPct = Math.min(100, Math.round(((state.linePos + lineFraction) / totalLines) * 100));
+
+        currentStrokes = state.completedLineStrokes + countKeystrokes(typed);
+
+        let curCorrect = 0;
+        const compareLen = Math.min(typed.length, currentLine.length);
+        for (let i = 0; i < compareLen; i++) {
+          if (typed[i] === currentLine[i]) curCorrect++;
+        }
+        const totalCompared = state.completedLineChars + typed.length;
+        const totalCorrect = state.completedLineCorrectChars + curCorrect;
+        accuracy = totalCompared === 0 ? 100 : Math.max(0, Math.round((totalCorrect / totalCompared) * 100));
+      }
+
+      let cpm = 0;
+      let elapsedSec = 0;
+      if (state.startedAt) {
+        elapsedSec = Math.max(1, Math.floor((Date.now() - state.startedAt) / 1000));
+        if (elapsedSec >= 2 && currentStrokes > 0) {
+          cpm = Math.round((currentStrokes / elapsedSec) * 60);
+        }
+      }
+
+      if (cpm > state.maxCpm) {
+        state.maxCpm = cpm;
+      }
+
+      els.statCpm.textContent = cpm;
+      els.statMaxCpm.textContent = state.maxCpm;
+      els.statAccuracy.textContent = accuracy;
+      els.statTime.textContent = formatSeconds(elapsedSec);
+      els.statProgressText.textContent = `${progressPct}%`;
+      els.statProgressBar.style.width = `${progressPct}%`;
+
+      if (accuracy >= 95 && currentStrokes > 0) {
+        els.accuracyBadge.textContent = '정확도 95%↑ 달성!';
+        els.accuracyBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-light text-sage transition';
+      } else {
+        els.accuracyBadge.textContent = '목표: 정확도 95%↑';
+        els.accuracyBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-500 transition';
+      }
+    }
+
+    // 9. 현재 선택 항목 조회 및 연습 초기화
+    function getCurrentItem() {
+      if (state.stage === 'battle') {
+        return {
+          id: 'battle-mode',
+          type: 'battle',
+          title: state.battle.roomData ? state.battle.roomData.workTitle : '실시간 타자 대결',
+          author: '',
+          guide: '같은 방 코드를 입력한 친구들과 실시간으로 타자 속도와 정확도를 겨뤄 보세요!'
+        };
+      }
+      const list = CURRICULUM[state.stage] || CURRICULUM.prep;
+      if (state.itemIndex >= list.length) {
+        state.itemIndex = 0;
+      }
+      return list[state.itemIndex];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRandomJamoQueue(pool, count) {
+      const queue = [];
+      let prev = '';
+      for (let i = 0; i < count; i++) {
+        let candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && candidate === prev) {
+          const filtered = pool.filter((c) => c !== prev);
+          candidate = filtered[Math.floor(Math.random() * filtered.length)];
+        }
+        queue.push(candidate);
+        prev = candidate;
+      }
+      return queue;
+    }
+
+    function syncHeaderControls() {
+      els.stageTabs.forEach((tab) => {
+        const isActive = tab.dataset.stage === state.stage;
+        tab.className = isActive
+          ? 'stage-tab px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sage text-white shadow-2xs transition cursor-pointer'
+          : 'stage-tab px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 hover:bg-stone-200/70 transition cursor-pointer';
+      });
+
+      const list = CURRICULUM[state.stage] || [];
+      if (state.stage === 'battle') {
+        els.itemSelect.classList.add('hidden');
+      } else {
+        els.itemSelect.classList.remove('hidden');
+        els.itemSelect.innerHTML = '';
+        list.forEach((item, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = item.author && (item.type === 'text' || item.type === 'novel')
+            ? `${item.title} (${item.author})`
+            : item.title;
+          els.itemSelect.appendChild(opt);
+        });
+        els.itemSelect.value = String(state.itemIndex);
+      }
+    }
+
+    function loadExercise() {
+      stopTimer();
+      state.startedAt = null;
+      state.maxCpm = 0;
+      state.totalKeystrokes = 0;
+      state.errorCount = 0;
+      state.jamoPos = 0;
+      state.jamoMistakes = {};
+      state.wordPos = 0;
+      state.wordMistakes = [];
+      state.linePos = 0;
+      state.novelPagePos = 0;
+      state.novelLinePos = 0;
+      state.completedLineStrokes = 0;
+      state.completedLineChars = 0;
+      state.completedLineCorrectChars = 0;
+
+      syncHeaderControls();
+      const item = getCurrentItem();
+
+      els.badgeCategory.textContent = STAGE_LABELS[state.stage] || '문학 타자 연습';
+      els.workTitle.textContent = item.title;
+      els.workAuthor.textContent = item.author ? `· ${item.author}` : '';
+      els.guideBoxText.textContent = item.guide || '';
+
+      els.jamoModeArea.classList.add('hidden');
+      els.wordModeArea.classList.add('hidden');
+      els.textModeArea.classList.add('hidden');
+      els.novelModeArea.classList.add('hidden');
+      els.battleModeArea.classList.add('hidden');
+
+      if (state.stage === 'battle') {
+        els.battleModeArea.classList.remove('hidden');
+        els.stepCounter.textContent = state.battle.roomCode ? `방 #${state.battle.roomCode}` : '대결 로비';
+        renderBattleView();
+      } else if (item.type === 'jamo') {
+        state.jamoQueue = buildRandomJamoQueue(item.pool, item.count || 25);
+        els.jamoModeArea.classList.remove('hidden');
+        renderJamoStep();
+      } else if (item.type === 'word') {
+        state.wordQueue = shuffleArray(CORE_TERMS).slice(0, item.count || 20);
+        els.wordModeArea.classList.remove('hidden');
+        els.wordInput.value = '';
+        renderWordStep();
+        setTimeout(() => els.wordInput.focus(), 30);
+      } else if (item.type === 'novel') {
+        els.novelModeArea.classList.remove('hidden');
+        renderNovelPage(true);
+      } else {
+        els.textModeArea.classList.remove('hidden');
+        els.textInput.value = '';
+        renderTextStep();
+        setTimeout(() => els.textInput.focus(), 30);
+      }
+
+      updateStats();
+    }
+
+    // 10. 모드별 렌더링 및 입력 판정
+    function renderJamoStep() {
+      const total = state.jamoQueue.length;
+      const cur = state.jamoQueue[state.jamoPos];
+      const prev = state.jamoPos > 0 ? state.jamoQueue[state.jamoPos - 1] : '-';
+      const next = state.jamoPos + 1 < total ? state.jamoQueue[state.jamoPos + 1] : '끝';
+
+      els.stepCounter.textContent = `${Math.min(state.jamoPos + 1, total)} / ${total}`;
+      els.prevJamoBox.textContent = prev;
+      els.currentJamoChar.textContent = cur || '✓';
+      els.nextJamoBox.textContent = next;
+
+      if (cur && DOUBLE_JAMO_SET.has(cur)) {
+        els.currentJamoSub.classList.remove('hidden');
+      } else {
+        els.currentJamoSub.classList.add('hidden');
+      }
+
+      els.currentJamoBox.classList.remove('animate-pop');
+      void els.currentJamoBox.offsetWidth;
+      els.currentJamoBox.classList.add('animate-pop');
+
+      highlightNextKey(cur);
+    }
+
+    function handleJamoKeydown(e) {
+      const item = getCurrentItem();
+      if (item.type !== 'jamo') return;
+      if (els.resultModal && !els.resultModal.classList.contains('hidden')) return;
+      if (els.hallOfFameModal && !els.hallOfFameModal.classList.contains('hidden')) return;
+
+      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'Tab' || e.key === 'CapsLock') {
+        return;
+      }
+
+      const targetChar = state.jamoQueue[state.jamoPos];
+      if (!targetChar) return;
+      const expected = CHAR_TO_KEY[targetChar];
+      if (!expected) return;
+
+      if (!e.code.startsWith('Key')) return;
+      e.preventDefault();
+
+      startTimerIfNeeded();
+
+      const isCodeMatch = e.code === expected.code;
+      const isShiftMatch = Boolean(e.shiftKey) === Boolean(expected.shift);
+
+      if (isCodeMatch && isShiftMatch) {
+        state.totalKeystrokes += expected.shift ? 2 : 1;
+        state.jamoPos++;
+        els.jamoFeedback.textContent = `정확합니다! ('${targetChar}')`;
+        els.jamoFeedback.className = 'h-5 text-xs font-bold text-sage text-center';
+        updateStats();
+
+        if (state.jamoPos >= state.jamoQueue.length) {
+          finishExercise();
+        } else {
+          renderJamoStep();
+        }
+      } else {
+        state.errorCount++;
+        state.jamoMistakes[targetChar] = (state.jamoMistakes[targetChar] || 0) + 1;
+
+        if (isCodeMatch && expected.shift && !e.shiftKey) {
+          els.jamoFeedback.textContent = `Shift 글쇠를 함께 누른 채 '${targetChar}' 글쇠를 눌러 보세요!`;
+        } else {
+          els.jamoFeedback.textContent = `자판의 초록색 '${targetChar}' 글쇠 위치를 다시 확인해 보세요.`;
+        }
+        els.jamoFeedback.className = 'h-5 text-xs font-bold text-red-600 text-center';
+        updateStats();
+      }
+    }
+
+    function renderWordStep() {
+      const total = state.wordQueue.length;
+      const currentObj = state.wordQueue[state.wordPos];
+      els.stepCounter.textContent = `${Math.min(state.wordPos + 1, total)} / ${total}`;
+
+      if (!currentObj) return;
+      els.wordMeaningText.textContent = currentObj.meaning;
+      els.wordTargetDisplay.textContent = currentObj.word;
+
+      const typed = els.wordInput.value || '';
+      const targetJamos = decomposeHangulString(currentObj.word);
+      const typedJamos = decomposeHangulString(typed);
+      const nextJamo = targetJamos[typedJamos.length] || ' ';
+      highlightNextKey(nextJamo);
+    }
+
+    function submitCurrentWord() {
+      const item = getCurrentItem();
+      if (item.type !== 'word') return;
+      const currentObj = state.wordQueue[state.wordPos];
+      if (!currentObj) return;
+
+      const typed = els.wordInput.value.trim();
+      if (!typed) return;
+
+      if (typed === currentObj.word) {
+        state.completedLineStrokes += countKeystrokes(currentObj.word) + 1;
+        state.wordPos++;
+        els.wordInput.value = '';
+        els.wordFeedback.textContent = `'${currentObj.word}' 정확하게 입력했습니다!`;
+        els.wordFeedback.className = 'text-xs font-semibold text-sage h-4';
+        updateStats();
+
+        if (state.wordPos >= state.wordQueue.length) {
+          finishExercise();
+        } else {
+          renderWordStep();
+        }
+      } else {
+        state.errorCount++;
+        if (!state.wordMistakes.includes(currentObj.word)) {
+          state.wordMistakes.push(currentObj.word);
+        }
+        els.wordFeedback.textContent = `글자가 다릅니다. '${currentObj.word}'를 다시 확인해 보세요.`;
+        els.wordFeedback.className = 'text-xs font-semibold text-red-600 h-4';
+        updateStats();
+      }
+    }
+
+    function renderTextStep() {
+      const item = getCurrentItem();
+      const lines = item.lines || [];
+      const total = lines.length;
+      const currentLine = lines[state.linePos] || '';
+      const nextLine = state.linePos + 1 < total ? lines[state.linePos + 1] : '(마지막 줄입니다)';
+      const typed = els.textInput.value || '';
+
+      els.stepCounter.textContent = `${Math.min(state.linePos + 1, total)} / ${total}줄`;
+      els.nextLinePreview.textContent = nextLine;
+
+      els.targetLineDisplay.innerHTML = '';
+      for (let i = 0; i < currentLine.length; i++) {
+        const span = document.createElement('span');
+        const ch = currentLine[i];
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+
+        if (i < typed.length) {
+          span.className = typed[i] === ch ? 'char-correct' : 'char-wrong';
+        } else if (i === typed.length) {
+          span.className = 'char-current';
+        } else {
+          span.className = 'char-pending';
+        }
+        els.targetLineDisplay.appendChild(span);
+      }
+
+      if (typed.length < currentLine.length) {
+        const targetChar = currentLine[typed.length];
+        const curTypedChar = typed[typed.length - 1];
+        const prevTargetChar = currentLine[typed.length - 1];
+
+        if (typed.length > 0 && curTypedChar !== prevTargetChar) {
+          const prevJamos = decomposeHangulString(prevTargetChar);
+          const curJamos = decomposeHangulString(curTypedChar);
+          if (curJamos.length < prevJamos.length && prevJamos.slice(0, curJamos.length).join('') === curJamos.join('')) {
+            highlightNextKey(prevJamos[curJamos.length]);
+            return;
+          }
+        }
+        const firstJamo = decomposeHangulString(targetChar)[0];
+        highlightNextKey(firstJamo);
+      } else {
+        highlightNextKey(null);
+        els.nextKeyHintBadge.textContent = 'Enter ↵ 눌러 다음 줄로 이동';
+      }
+    }
+
+    function advanceTextLine() {
+      const item = getCurrentItem();
+      if (item.type !== 'text') return;
+      const lines = item.lines || [];
+      const currentLine = lines[state.linePos] || '';
+      const typed = els.textInput.value || '';
+
+      if (typed.length === 0) return;
+
+      let lineCorrect = 0;
+      const len = Math.max(currentLine.length, typed.length);
+      for (let i = 0; i < len; i++) {
+        if (typed[i] && typed[i] === currentLine[i]) {
+          lineCorrect++;
+        }
+      }
+
+      state.completedLineStrokes += countKeystrokes(typed) + 1;
+      state.completedLineChars += len;
+      state.completedLineCorrectChars += lineCorrect;
+
+      state.linePos++;
+      els.textInput.value = '';
+      updateStats();
+
+      if (state.linePos >= lines.length) {
+        finishExercise();
+      } else {
+        renderTextStep();
+      }
+    }
+
+    // [모드 D] 단편 소설 연습 (한 페이지 3줄 배치 · 3쪽 넘김 필사)
+    function renderNovelPage(animatePageTurn = false) {
+      const item = getCurrentItem();
+      const pages = item.pages || [];
+      const totalPages = pages.length || 1;
+      const curPage = pages[state.novelPagePos] || { subtitle: '', lines: [] };
+      const lines = curPage.lines || [];
+
+      els.stepCounter.textContent = `${state.novelPagePos + 1} / ${totalPages}쪽 (${Math.min(state.novelLinePos + 1, lines.length)}/${lines.length}줄)`;
+      els.novelPageSubtitle.textContent = curPage.subtitle || `${state.novelPagePos + 1}쪽`;
+
+      // 상단 쪽 번호 배지 (1쪽 · 2쪽 · 3쪽)
+      els.novelPageTabs.innerHTML = '';
+      pages.forEach((_, idx) => {
+        const badge = document.createElement('span');
+        if (idx < state.novelPagePos) {
+          badge.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sage-light text-sage';
+          badge.textContent = `${idx + 1}쪽 ✓`;
+        } else if (idx === state.novelPagePos) {
+          badge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-sage text-white shadow-2xs';
+          badge.textContent = `${idx + 1}쪽`;
+        } else {
+          badge.className = 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-paper text-stone-400 border border-stone-200';
+          badge.textContent = `${idx + 1}쪽`;
+        }
+        els.novelPageTabs.appendChild(badge);
+      });
+
+      const isLastLineOfPage = state.novelLinePos === lines.length - 1;
+      const isLastPage = state.novelPagePos === totalPages - 1;
+      if (isLastLineOfPage && !isLastPage) {
+        els.novelNextHint.textContent = `이 줄을 마치고 Enter ↵ 를 누르면 ${state.novelPagePos + 2}쪽으로 넘어갑니다!`;
+      } else if (isLastLineOfPage && isLastPage) {
+        els.novelNextHint.textContent = '마지막 줄입니다! 다 입력한 뒤 Enter ↵ 를 누르면 완독합니다.';
+      } else {
+        els.novelNextHint.textContent = '한 줄을 마칠 때마다 Enter ↵ 를 눌러 다음 줄로 이동하세요';
+      }
+
+      if (animatePageTurn) {
+        els.novelPageContainer.classList.remove('animate-pop');
+        void els.novelPageContainer.offsetWidth;
+        els.novelPageContainer.classList.add('animate-pop');
+      }
+
+      els.novelPageContainer.innerHTML = '';
+      lines.forEach((lineText, idx) => {
+        const rowWrapper = document.createElement('div');
+        const isDone = idx < state.novelLinePos;
+        const isActive = idx === state.novelLinePos;
+
+        rowWrapper.className = isActive
+          ? 'rounded-xl bg-white border-l-4 border-sage px-3 py-1.5 shadow-2xs transition'
+          : isDone
+            ? 'rounded-xl bg-sage-light/35 px-3 py-1 opacity-85'
+            : 'rounded-xl px-3 py-1 opacity-70';
+
+        // 원문 지문 줄
+        const targetDiv = document.createElement('div');
+        targetDiv.id = `novelTargetLine_${idx}`;
+        targetDiv.className = 'font-serif text-sm sm:text-[16.5px] font-semibold leading-snug tracking-wide break-keep select-none';
+
+        if (isDone) {
+          targetDiv.classList.add('text-sage-dark');
+          targetDiv.textContent = lineText;
+        } else if (isActive) {
+          for (let c = 0; c < lineText.length; c++) {
+            const span = document.createElement('span');
+            const ch = lineText[c];
+            span.textContent = ch === ' ' ? '\u00A0' : ch;
+            span.className = c === 0 ? 'char-current' : 'char-pending';
+            targetDiv.appendChild(span);
+          }
+        } else {
+          targetDiv.classList.add('text-stone-500');
+          targetDiv.textContent = lineText;
+        }
+        rowWrapper.appendChild(targetDiv);
+
+        // 입력 줄 (활성 줄은 실제 input, 완료 줄은 체크 표시, 대기 줄은 안내선)
+        if (isActive) {
+          const inputEl = document.createElement('input');
+          inputEl.type = 'text';
+          inputEl.id = 'activeNovelLineInput';
+          inputEl.autocomplete = 'off';
+          inputEl.autocorrect = 'off';
+          inputEl.autocapitalize = 'off';
+          inputEl.spellcheck = false;
+          inputEl.placeholder = '위 문장을 그대로 따라 치고 Enter ↵';
+          inputEl.className = 'mt-1 w-full font-serif text-sm sm:text-[16.5px] px-2.5 py-1 rounded-lg border border-sage/60 bg-paper/60 focus:bg-white focus:border-sage focus:outline-none transition';
+
+          inputEl.addEventListener('input', () => {
+            startTimerIfNeeded();
+            updateNovelActiveLineDisplay();
+            updateStats();
+          });
+
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              advanceNovelLine();
+            }
+          });
+
+          rowWrapper.appendChild(inputEl);
+          setTimeout(() => inputEl.focus(), 20);
+        } else if (isDone) {
+          const doneLabel = document.createElement('div');
+          doneLabel.className = 'mt-0.5 text-[11px] font-bold text-sage flex items-center gap-1';
+          doneLabel.textContent = '✓ 입력 완료';
+          rowWrapper.appendChild(doneLabel);
+        } else {
+          const pendingLine = document.createElement('div');
+          pendingLine.className = 'mt-1 h-5 border-b border-dashed border-stone-300/80 text-[11px] text-stone-400';
+          pendingLine.textContent = '다음 차례에 입력할 줄입니다';
+          rowWrapper.appendChild(pendingLine);
+        }
+
+        els.novelPageContainer.appendChild(rowWrapper);
+      });
+
+      const firstJamo = lines[state.novelLinePos] ? decomposeHangulString(lines[state.novelLinePos])[0] : null;
+      highlightNextKey(firstJamo);
+    }
+
+    function updateNovelActiveLineDisplay() {
+      const item = getCurrentItem();
+      const curPage = (item.pages || [])[state.novelPagePos];
+      if (!curPage) return;
+      const currentLine = curPage.lines[state.novelLinePos] || '';
+      const activeInput = document.getElementById('activeNovelLineInput');
+      const targetDiv = document.getElementById(`novelTargetLine_${state.novelLinePos}`);
+      if (!activeInput || !targetDiv) return;
+
+      const typed = activeInput.value || '';
+      targetDiv.innerHTML = '';
+      for (let i = 0; i < currentLine.length; i++) {
+        const span = document.createElement('span');
+        const ch = currentLine[i];
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+
+        if (i < typed.length) {
+          span.className = typed[i] === ch ? 'char-correct' : 'char-wrong';
+        } else if (i === typed.length) {
+          span.className = 'char-current';
+        } else {
+          span.className = 'char-pending';
+        }
+        targetDiv.appendChild(span);
+      }
+
+      if (typed.length < currentLine.length) {
+        const targetChar = currentLine[typed.length];
+        const curTypedChar = typed[typed.length - 1];
+        const prevTargetChar = currentLine[typed.length - 1];
+
+        if (typed.length > 0 && curTypedChar !== prevTargetChar) {
+          const prevJamos = decomposeHangulString(prevTargetChar);
+          const curJamos = decomposeHangulString(curTypedChar);
+          if (curJamos.length < prevJamos.length && prevJamos.slice(0, curJamos.length).join('') === curJamos.join('')) {
+            highlightNextKey(prevJamos[curJamos.length]);
+            return;
+          }
+        }
+        const firstJamo = decomposeHangulString(targetChar)[0];
+        highlightNextKey(firstJamo);
+      } else {
+        highlightNextKey(null);
+        const isLastLineOfPage = state.novelLinePos === curPage.lines.length - 1;
+        const isLastPage = state.novelPagePos === (item.pages || []).length - 1;
+        els.nextKeyHintBadge.textContent = isLastLineOfPage && !isLastPage
+          ? `Enter ↵ 눌러 ${state.novelPagePos + 2}쪽으로 넘기기`
+          : 'Enter ↵ 눌러 다음 줄로 이동';
+      }
+    }
+
+    function advanceNovelLine() {
+      const item = getCurrentItem();
+      if (item.type !== 'novel') return;
+      const pages = item.pages || [];
+      const curPage = pages[state.novelPagePos];
+      if (!curPage) return;
+      const currentLine = curPage.lines[state.novelLinePos] || '';
+      const activeInput = document.getElementById('activeNovelLineInput');
+      const typed = activeInput ? activeInput.value : '';
+
+      if (typed.length === 0) return;
+
+      let lineCorrect = 0;
+      const len = Math.max(currentLine.length, typed.length);
+      for (let i = 0; i < len; i++) {
+        if (typed[i] && typed[i] === currentLine[i]) {
+          lineCorrect++;
+        }
+      }
+
+      state.completedLineStrokes += countKeystrokes(typed) + 1;
+      state.completedLineChars += len;
+      state.completedLineCorrectChars += lineCorrect;
+
+      if (state.novelLinePos + 1 < curPage.lines.length) {
+        state.novelLinePos++;
+        updateStats();
+        renderNovelPage(false);
+      } else if (state.novelPagePos + 1 < pages.length) {
+        state.novelPagePos++;
+        state.novelLinePos = 0;
+        updateStats();
+        renderNovelPage(true);
+      } else {
+        updateStats();
+        finishExercise();
+      }
+    }
+
+    // 11. 점수 계산, 연습 완료 모달, Kahoot! 명예의 전당 로직
+    function copyResultSummary() {
+      const p = state.lastResultPayload;
+      if (!p) return;
+      const namePart = state.studentName ? `[${state.studentName}] ` : '';
+      const text = `${namePart}[문학 타자 연습] ${p.itemTitle} | 점수: ${p.score.toLocaleString()}점 | 평균 타수: ${p.cpm}타/분 | 정확도: ${p.accuracy}% | 시간: ${p.timeText}`;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        els.copyToast.classList.remove('hidden');
+      } catch (e) {
+        // 복사 실패 무시
+      }
+      document.body.removeChild(temp);
+    }
+
+    function calculateRoundScore(cpm, accuracy, stage) {
+      const stageMultiplier = stage === 'novel' ? 1.5 : stage === 'poem' ? 1.2 : 1.0;
+      const basePoints = Math.round(cpm * (accuracy / 100) * 10 * stageMultiplier);
+      const accuracyBonus = accuracy >= 95 ? 500 : 0;
+      return {
+        totalScore: basePoints + accuracyBonus,
+        accuracyBonus,
+        stageMultiplier
+      };
+    }
+
+    function getRankedLeaderboard(stageFilter = 'all', itemFilter = 'all') {
+      const filtered = state.leaderboardEntries.filter((entry) => {
+        if (stageFilter !== 'all' && entry.stage !== stageFilter) return false;
+        if (itemFilter !== 'all' && entry.itemId !== itemFilter) return false;
+        return true;
+      });
+
+      const bestByStudent = new Map();
+      filtered.forEach((entry) => {
+        const key = (entry.studentName || '익명').trim();
+        const existing = bestByStudent.get(key);
+        if (
+          !existing ||
+          entry.score > existing.score ||
+          (entry.score === existing.score && entry.accuracy > existing.accuracy) ||
+          (entry.score === existing.score && entry.accuracy === existing.accuracy && entry.cpm > existing.cpm)
+        ) {
+          bestByStudent.set(key, entry);
+        }
+      });
+
+      return Array.from(bestByStudent.values()).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+        return b.cpm - a.cpm;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSidebarTopRanker() {
+      const ranked = getRankedLeaderboard('all', 'all');
+      if (ranked.length === 0) {
+        els.sidebarTopRanker.textContent = '아직 등록된 기록이 없습니다. 첫 1위에 도전하세요!';
+        return;
+      }
+      const top = ranked[0];
+      els.sidebarTopRanker.textContent = `1위 ${top.studentName} · ${top.score.toLocaleString()}점 (${top.cpm}타)`;
+    }
+
+    function renderModalLeaderboardPreview() {
+      const item = getCurrentItem();
+      const ranked = getRankedLeaderboard(state.stage, item.id);
+
+      const myScore = state.lastResultPayload ? state.lastResultPayload.score : 0;
+      let predictedRank = 1;
+      for (const row of ranked) {
+        if (state.studentName && row.studentName === state.studentName) continue;
+        if (row.score >= myScore) predictedRank++;
+      }
+      els.modalRankPreviewBadge.textContent = `이 작품 실시간 ${predictedRank}위권!`;
+
+      const medals = ['🥇 1위', '🥈 2위', '🥉 3위'];
+      els.modalMiniTop3.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const entry = ranked[i];
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl p-2 border border-amber-200/80';
+        if (entry) {
+          card.innerHTML = `
+            <div class="text-[10px] font-extrabold text-amber-800">${medals[i]}</div>
+            <div class="text-xs font-extrabold text-ink truncate mt-0.5">${escapeHtml(entry.studentName)}</div>
+            <div class="text-[11px] font-bold text-sage">${entry.score.toLocaleString()}점</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="text-[10px] font-bold text-stone-400">${medals[i]}</div>
+            <div class="text-[11px] text-stone-400 mt-1">도전 대기 중</div>
+          `;
+        }
+        els.modalMiniTop3.appendChild(card);
+      }
+    }
+
+    function populateHofItemDropdown() {
+      const stage = state.hofStageFilter || 'all';
+      els.hofItemFilterSelect.innerHTML = '<option value="all">모든 영역·작품 보기</option>';
+      const stagesToInclude = stage === 'all' ? ['prep', 'poem', 'novel'] : [stage];
+      stagesToInclude.forEach((st) => {
+        CURRICULUM[st].forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.author && (item.type === 'text' || item.type === 'novel')
+            ? `${item.title} (${item.author})`
+            : item.title;
+          els.hofItemFilterSelect.appendChild(opt);
+        });
+      });
+      els.hofItemFilterSelect.value = state.hofItemFilter;
+    }
+
+    function renderHallOfFame() {
+      els.hofFilterTabs.forEach((btn) => {
+        const active = btn.dataset.hofStage === state.hofStageFilter;
+        btn.className = active
+          ? 'hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sage text-white cursor-pointer'
+          : 'hof-stage-btn px-2.5 py-1 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/70 cursor-pointer';
+      });
+
+      const ranked = getRankedLeaderboard(state.hofStageFilter, state.hofItemFilter);
+      els.hofTotalBadge.textContent = `참여 학생 ${ranked.length}명`;
+
+      const podiumOrder = [
+        { idx: 1, rankLabel: '2위', icon: '🥈', height: 'h-24 sm:h-28', bg: 'bg-slate-100 border-slate-300', badge: 'bg-slate-600 text-white' },
+        { idx: 0, rankLabel: '1위', icon: '👑', height: 'h-32 sm:h-36', bg: 'bg-amber-100 border-amber-400', badge: 'bg-amber-500 text-amber-950' },
+        { idx: 2, rankLabel: '3위', icon: '🥉', height: 'h-20 sm:h-24', bg: 'bg-orange-100 border-orange-300', badge: 'bg-orange-600 text-white' }
+      ];
+
+      els.hofPodium.innerHTML = '';
+      podiumOrder.forEach((slot) => {
+        const entry = ranked[slot.idx];
+        const isMe = entry && state.studentName && entry.studentName === state.studentName;
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center text-center';
+
+        if (entry) {
+          col.innerHTML = `
+            <div class="text-xl sm:text-2xl mb-0.5">${slot.icon}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-ink truncate max-w-full px-1">
+              ${escapeHtml(entry.studentName)} ${isMe ? '<span class="text-[10px] text-sage">(나)</span>' : ''}
+            </div>
+            <div class="text-[11px] font-bold text-sage mb-1.5">
+              ${entry.score.toLocaleString()}점 · ${entry.cpm}타
+            </div>
+            <div class="w-full ${slot.height} ${slot.bg} border-2 rounded-t-2xl p-2 flex flex-col items-center justify-between shadow-xs">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${slot.badge}">${slot.rankLabel}</span>
+              <span class="text-[10px] font-semibold text-stone-600 truncate max-w-full">${escapeHtml(entry.itemTitle || '')}</span>
+              <span class="text-[10px] font-bold text-stone-500">정확도 ${entry.accuracy}%</span>
+            </div>
+          `;
+        } else {
+          col.innerHTML = `
+            <div class="text-lg opacity-40 mb-1">${slot.icon}</div>
+            <div class="text-xs font-bold text-stone-400 mb-1.5">주인공 대기 중</div>
+            <div class="w-full ${slot.height} bg-stone-100 border border-dashed border-stone-300 rounded-t-2xl p-2 flex flex-col items-center justify-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-500">${slot.rankLabel}</span>
+            </div>
+          `;
+        }
+        els.hofPodium.appendChild(col);
+      });
+
+      els.hofTableBody.innerHTML = '';
+      if (ranked.length === 0) {
+        els.hofTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-xs text-stone-400 font-semibold">
+              아직 등록된 기록이 없습니다. 연습을 마치고 첫 번째로 이름을 올려 보세요!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      ranked.slice(0, 30).forEach((entry, idx) => {
+        const rank = idx + 1;
+        const isMe = state.studentName && entry.studentName === state.studentName;
+        const tr = document.createElement('tr');
+        tr.className = isMe ? 'bg-sage-light/80 font-bold' : 'bg-white hover:bg-paper/80';
+        const rankDisplay = rank === 1 ? '🥇 1' : rank === 2 ? '🥈 2' : rank === 3 ? '🥉 3' : `${rank}위`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center font-extrabold text-ink">${rankDisplay}</td>
+          <td class="py-2.5 px-3 font-extrabold text-ink">
+            ${escapeHtml(entry.studentName)}
+            ${isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] bg-sage text-white">나</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 text-stone-600 hidden sm:table-cell truncate max-w-[180px]">${escapeHtml(entry.itemTitle || '')}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${entry.accuracy >= 95 ? 'text-sage' : 'text-stone-600'}">${entry.accuracy}%</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-stone-700">${entry.cpm}타</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">${entry.score.toLocaleString()}점</td>
+        `;
+        els.hofTableBody.appendChild(tr);
+      });
+    }
+
+    function saveLocalLeaderboard() {
+      // 세션 내 메모리 유지
+    }
+
+    function loadLocalLeaderboard() {
+      if (state.leaderboardEntries.length === 0 && inMemoryLeaderboard.length > 0) {
+        state.leaderboardEntries = [...inMemoryLeaderboard];
+      }
+      renderSidebarTopRanker();
+      renderHallOfFame();
+    }
+
+    async function submitScoreToHallOfFame() {
+      const nameVal = els.studentNameInput.value.trim();
+      if (!nameVal) {
+        els.submitStatusMsg.textContent = '학번과 이름(예: 10305 홍길동)을 먼저 입력해 주세요.';
+        els.submitStatusMsg.className = 'text-xs font-bold text-red-600';
+        els.submitStatusMsg.classList.remove('hidden');
+        els.studentNameInput.focus();
+        return;
+      }
+
+      if (state.hasSubmittedCurrentRound) {
+        els.submitStatusMsg.textContent = '이미 이번 연습 기록이 명예의 전당에 등록되었습니다!';
+        els.submitStatusMsg.className = 'text-xs font-bold text-sage';
+        els.submitStatusMsg.classList.remove('hidden');
+        return;
+      }
+
+      const payload = state.lastResultPayload;
+      if (!payload) return;
+
+      state.studentName = nameVal;
+      state.hasSubmittedCurrentRound = true;
+      els.submitScoreBtn.disabled = true;
+      els.submitScoreBtn.textContent = '등록 중...';
+
+      const recordData = {
+        studentName: nameVal,
+        stage: payload.stage,
+        itemId: payload.itemId,
+        itemTitle: payload.itemTitle,
+        cpm: payload.cpm,
+        maxCpm: payload.maxCpm,
+        accuracy: payload.accuracy,
+        score: payload.score,
+        timeText: payload.timeText,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          await addDoc(colRef, {
+            ...recordData,
+            uid: currentUser.uid,
+            serverTime: serverTimestamp()
+          });
+        } else {
+          inMemoryLeaderboard.push({ id: `local-${Date.now()}`, ...recordData });
+          state.leaderboardEntries = [...inMemoryLeaderboard];
+          renderSidebarTopRanker();
+          renderModalLeaderboardPreview();
+          renderHallOfFame();
+        }
+
+        els.submitStatusMsg.textContent = `[${nameVal}]님의 기록(${payload.score.toLocaleString()}점)이 명예의 전당에 등록되었습니다!`;
+        els.submitStatusMsg.className = 'text-xs font-bold text-sage';
+        els.submitStatusMsg.classList.remove('hidden');
+        els.submitScoreBtn.textContent = '등록 완료 ✓';
+      } catch (err) {
+        console.error('Score submit error:', err);
+        inMemoryLeaderboard.push({ id: `local-${Date.now()}`, ...recordData });
+        state.leaderboardEntries = [...inMemoryLeaderboard];
+        renderSidebarTopRanker();
+        renderModalLeaderboardPreview();
+        renderHallOfFame();
+
+        els.submitStatusMsg.textContent = `[${nameVal}]님의 기록(${payload.score.toLocaleString()}점)이 등록되었습니다!`;
+        els.submitStatusMsg.className = 'text-xs font-bold text-sage';
+        els.submitStatusMsg.classList.remove('hidden');
+        els.submitScoreBtn.textContent = '등록 완료 ✓';
+      }
+    }
+
+    function finishExercise() {
+      stopTimer();
+      highlightNextKey(null);
+
+      const item = getCurrentItem();
+      const finalCpmNum = Number(els.statCpm.textContent) || 0;
+      const finalAccNum = Number(els.statAccuracy.textContent) || 0;
+      const finalTime = els.statTime.textContent;
+      const scoreInfo = calculateRoundScore(finalCpmNum, finalAccNum, state.stage);
+
+      state.hasSubmittedCurrentRound = false;
+      state.lastResultPayload = {
+        stage: state.stage,
+        itemId: item.id,
+        itemTitle: item.title,
+        cpm: finalCpmNum,
+        maxCpm: state.maxCpm,
+        accuracy: finalAccNum,
+        score: scoreInfo.totalScore,
+        timeText: finalTime
+      };
+
+      els.modalBadge.textContent = finalAccNum >= 95 ? '정확도 95%↑ 목표 달성!' : '연습 완료';
+      els.modalTitle.textContent = `[${item.title}] 연습을 마쳤습니다!`;
+      els.modalScore.textContent = `${scoreInfo.totalScore.toLocaleString()}점`;
+      els.modalCpm.textContent = `${finalCpmNum}타`;
+      els.modalAccuracy.textContent = `${finalAccNum}%`;
+      els.modalTime.textContent = finalTime;
+      els.scoreFormulaHint.textContent = scoreInfo.accuracyBonus > 0
+        ? `정확도 95%↑ 보너스 +500점 획득!`
+        : `정확도 95% 이상 시 +500점 보너스`;
+
+      els.studentNameInput.value = state.studentName;
+      els.submitScoreBtn.disabled = false;
+      els.submitScoreBtn.textContent = '명예의 전당 등록';
+      els.submitStatusMsg.classList.add('hidden');
+      els.copyToast.classList.add('hidden');
+
+      renderModalLeaderboardPreview();
+
+      if (item.type === 'jamo') {
+        els.modalInsightTitle.textContent = '자리 연습 오타 분석';
+        const entries = Object.entries(state.jamoMistakes).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          els.modalInsightBody.textContent = '단 한 번의 오타도 없이 모든 자모음을 정확하게 눌렀습니다! 다른 자리나 문학 작품에도 도전해 보세요.';
+        } else {
+          const topList = entries.slice(0, 3).map(([ch, cnt]) => `'${ch}' (${cnt}회)`).join(', ');
+          els.modalInsightBody.textContent = `가장 헷갈렸던 글쇠: ${topList}\n자판의 글쇠 위치를 떠올리며 한 번 더 복습하면 훨씬 빨라집니다.`;
+        }
+      } else if (item.type === 'word') {
+        els.modalReadingHookBox.classList.add('hidden');
+        els.modalInsightTitle.textContent = '국어 교과서 핵심 용어 복습';
+        if (state.wordMistakes.length === 0) {
+          els.modalInsightBody.textContent = '국어 교과서 핵심 용어 20개를 모두 한 번에 정확히 입력했습니다! 현대시나 단편 소설 연습에도 도전해 보세요.';
+        } else {
+          els.modalInsightBody.textContent = `다시 확인해 볼 용어: ${state.wordMistakes.join(', ')}\n맞춤법과 받침을 눈으로 한 번 더 익혀 두면 시·소설 입력이 한결 수월해집니다.`;
+        }
+      } else if (item.type === 'novel') {
+        els.modalInsightTitle.textContent = '단편 소설 3쪽 완독 · 작품 핵심 해설';
+        els.modalInsightBody.textContent = item.commentary || '끝까지 집중하여 3쪽을 모두 완성했습니다!';
+        if (item.readingHook) {
+          els.modalReadingHookBody.textContent = item.readingHook;
+          els.modalReadingHookBox.classList.remove('hidden');
+        } else {
+          els.modalReadingHookBox.classList.add('hidden');
+        }
+      } else {
+        els.modalReadingHookBox.classList.add('hidden');
+        els.modalInsightTitle.textContent = '작품 핵심 감상 포인트';
+        els.modalInsightBody.textContent = item.commentary || '끝까지 집중하여 문장을 완성했습니다!';
+      }
+
+      els.resultModal.classList.remove('hidden');
+    }
+
+    function goToNextExercise() {
+      els.resultModal.classList.add('hidden');
+      if (state.stage === 'battle') {
+        state.stage = 'prep';
+        state.itemIndex = 0;
+        loadExercise();
+        return;
+      }
+      const stageOrder = ['prep', 'poem', 'novel'];
+      const currentList = CURRICULUM[state.stage] || CURRICULUM.prep;
+
+      if (state.itemIndex + 1 < currentList.length) {
+        state.itemIndex++;
+      } else {
+        const nextStageIdx = (stageOrder.indexOf(state.stage) + 1) % stageOrder.length;
+        state.stage = stageOrder[nextStageIdx];
+        state.itemIndex = 0;
+      }
+      loadExercise();
+    }
+
+    // ===================================================================
+    // 13. 실시간 타자 대결 (아이템 배틀 · 모둠 대항전 · 산성비 · 효과음)
+    // ===================================================================
+    let synth = null;
+    function playSfx(type) {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.005, decay: 0.08, sustain: 0.02, release: 0.12 }
+          }).toDestination();
+          synth.volume.value = -10;
+        }
+        const now = Tone.now();
+        if (type === 'key') {
+          synth.triggerAttackRelease('C6', '32n', now);
+        } else if (type === 'combo') {
+          synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+        } else if (type === 'item') {
+          synth.triggerAttackRelease(['G5', 'B5', 'D6', 'G6'], '16n', now);
+        } else if (type === 'attacked') {
+          synth.triggerAttackRelease(['C3', 'F#3'], '8n', now);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+        }
+      } catch (e) {
+        // 오디오 컨텍스트 제한 시 무시
+      }
+    }
+
+    const TEAM_META = {
+      '1': { label: '🐉 1모둠(청룡)', badge: 'bg-sky-100 text-sky-900 border-sky-300', bar: 'bg-sky-500' },
+      '2': { label: '🐯 2모둠(백호)', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300', bar: 'bg-emerald-500' },
+      '3': { label: '🦅 3모둠(주작)', badge: 'bg-rose-100 text-rose-900 border-rose-300', bar: 'bg-rose-500' },
+      '4': { label: '🐢 4모둠(현무)', badge: 'bg-amber-100 text-amber-900 border-amber-300', bar: 'bg-amber-500' }
+    };
+
+    const POP_QUIZ_BANK = [
+      { q: '〈동백꽃〉에서 점순이가 "느 집엔 이거 없지?" 하며 내민 음식은?', a: '감자' },
+      { q: '〈운수 좋은 날〉에서 김 첨지가 아픈 아내를 위해 사 온 음식은?', a: '설렁탕' },
+      { q: '〈소나기〉에서 소년과 소녀가 소나기를 피해 들어간 곳은?', a: '수숫단' },
+      { q: '시의 첫 연과 끝 연을 같거나 비슷하게 배치하는 구성 방식은?', a: '수미상관' },
+      { q: '실제 속마음과 반대로 표현하여 뜻을 강조하는 표현법은?', a: '반어' },
+      { q: '겉으로는 모순되지만 그 속에 깊은 진리를 담은 표현법은?', a: '역설' },
+      { q: '〈자전거 도둑〉에서 수남이가 자전거를 들이받아 바지가 찢어진 사람은?', a: '신사' }
+    ];
+
+    const AI_BOT_PRESETS = [
+      { id: 'bot_1', name: '독서꿈나무봇', targetCpm: 165, team: '2' },
+      { id: 'bot_2', name: '문학소년봇', targetCpm: 235, team: '3' },
+      { id: 'bot_3', name: '타자왕봇', targetCpm: 305, team: '4' }
+    ];
+
+    function populateBattleWorkOptions() {
+      els.battleWorkSelect.innerHTML = '';
+      const acidOpt = document.createElement('option');
+      acidOpt.value = 'acid:core';
+      acidOpt.textContent = '🌧️ [산성비 서바이벌] 교과서 핵심 용어 낙하 게임';
+      els.battleWorkSelect.appendChild(acidOpt);
+
+      CURRICULUM.poem.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = `poem:${p.id}`;
+        opt.textContent = `[현대시] ${p.title} (${p.author})`;
+        els.battleWorkSelect.appendChild(opt);
+      });
+      CURRICULUM.novel.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = `novel:${n.id}`;
+        opt.textContent = `[단편 소설] ${n.title} (${n.author})`;
+        els.battleWorkSelect.appendChild(opt);
+      });
+      const termOpt = document.createElement('option');
+      termOpt.value = 'terms:core';
+      termOpt.textContent = '[국어 용어] 교과서 핵심 용어 15낱말 스피드전';
+      els.battleWorkSelect.appendChild(termOpt);
+    }
+
+    function getBattleLinesByWorkKey(workKey) {
+      const [kind, id] = workKey.split(':');
+      if (kind === 'acid') {
+        return { kind: 'acid', title: '[산성비 서바이벌] 교과서 핵심 용어', lines: CORE_TERMS.map((t) => t.word) };
+      }
+      if (kind === 'poem') {
+        const found = CURRICULUM.poem.find((p) => p.id === id) || CURRICULUM.poem[0];
+        return { kind: 'text', title: `${found.title} (${found.author})`, lines: [...found.lines] };
+      }
+      if (kind === 'novel') {
+        const found = CURRICULUM.novel.find((n) => n.id === id) || CURRICULUM.novel[0];
+        const allLines = found.pages.flatMap((pg) => pg.lines);
+        return { kind: 'text', title: `${found.title} (${found.author})`, lines: allLines };
+      }
+      const pickedTerms = shuffleArray(CORE_TERMS).slice(0, 15).map((t) => t.word);
+      return { kind: 'text', title: '국어 교과서 핵심 용어 15낱말', lines: pickedTerms };
+    }
+
+    function showBattleLobbyError(msg) {
+      els.battleLobbyFeedback.textContent = msg;
+      els.battleLobbyFeedback.classList.remove('hidden');
+    }
+
+    function hideBattleLobbyError() {
+      els.battleLobbyFeedback.classList.add('hidden');
+    }
+
+    function cleanupBattleTimers() {
+      if (state.battle.aiTimerId) {
+        clearInterval(state.battle.aiTimerId);
+        state.battle.aiTimerId = null;
+      }
+      if (state.battle.countdownTimerId) {
+        clearInterval(state.battle.countdownTimerId);
+        state.battle.countdownTimerId = null;
+      }
+      if (state.battle.quizTimerId) {
+        clearTimeout(state.battle.quizTimerId);
+        state.battle.quizTimerId = null;
+      }
+      if (state.battle.acidTimerId) {
+        clearInterval(state.battle.acidTimerId);
+        state.battle.acidTimerId = null;
+      }
+    }
+
+    function leaveCurrentBattleRoom() {
+      cleanupBattleTimers();
+      stopTimer();
+      if (state.battle.unsubscribeRoom) {
+        state.battle.unsubscribeRoom();
+        state.battle.unsubscribeRoom = null;
+      }
+      if (state.battle.channel) {
+        state.battle.channel.close();
+        state.battle.channel = null;
+      }
+      state.battle.roomCode = '';
+      state.battle.isHost = false;
+      state.battle.roomData = null;
+      state.battle.linePos = 0;
+      state.battle.finished = false;
+      state.battle.combo = 0;
+      state.battle.perfectStreak = 0;
+      state.battle.errorStreak = 0;
+      state.battle.itemCharges = 0;
+      state.battle.cloudUntil = 0;
+      state.battle.shakeUntil = 0;
+      state.battle.mudUntil = 0;
+      state.battle.snailUntil = 0;
+      state.battle.feverUntil = 0;
+      highlightNextKey(null);
+      if (state.stage === 'battle') {
+        els.workTitle.textContent = '실시간 타자 대결';
+        els.stepCounter.textContent = '대결 로비';
+        renderBattleView();
+      }
+    }
+
+    function setupLocalRoomChannel(code) {
+      if (state.battle.channel) {
+        state.battle.channel.close();
+      }
+      if (typeof BroadcastChannel === 'undefined') return;
+      const ch = new BroadcastChannel(`korean_lit_battle_${code}`);
+      ch.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || msg.roomCode !== state.battle.roomCode) return;
+        if (msg.type === 'ROOM_STATE') {
+          state.battle.roomData = msg.roomData;
+          handleBattleRoomUpdated();
+        } else if (msg.type === 'JOIN_REQUEST' && state.battle.isHost && state.battle.roomData) {
+          state.battle.roomData.players[msg.player.id] = msg.player;
+          broadcastLocalRoomState();
+          handleBattleRoomUpdated();
+        } else if (msg.type === 'PROGRESS_UPDATE' && state.battle.isHost && state.battle.roomData) {
+          if (state.battle.roomData.players[msg.playerId]) {
+            Object.assign(state.battle.roomData.players[msg.playerId], msg.patch);
+            broadcastLocalRoomState();
+            handleBattleRoomUpdated();
+          }
+        } else if (msg.type === 'ITEM_EVENT') {
+          handleIncomingBattleEvent(msg.event);
+        }
+      };
+      state.battle.channel = ch;
+    }
+
+    function broadcastLocalRoomState() {
+      if (state.battle.channel && state.battle.roomData) {
+        state.battle.channel.postMessage({
+          type: 'ROOM_STATE',
+          roomCode: state.battle.roomCode,
+          roomData: state.battle.roomData
+        });
+      }
+    }
+
+    function pushBattleTicker(text) {
+      if (els.battleTickerText) {
+        els.battleTickerText.textContent = text;
+      }
+    }
+
+    async function emitBattleEvent(eventObj) {
+      const room = state.battle.roomData;
+      if (!room) return;
+      const payload = { ...eventObj, id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, at: Date.now() };
+      room.lastEvent = payload;
+      handleIncomingBattleEvent(payload);
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+          await updateDoc(roomRef, { lastEvent: payload });
+        } catch (e) {
+          // 무시
+        }
+      } else if (state.battle.channel) {
+        state.battle.channel.postMessage({
+          type: 'ITEM_EVENT',
+          roomCode: room.roomCode,
+          event: payload
+        });
+      }
+    }
+
+    function handleIncomingBattleEvent(ev) {
+      if (!ev || state.battle.lastHandledEventId === ev.id) return;
+      state.battle.lastHandledEventId = ev.id;
+
+      if (ev.ticker) {
+        pushBattleTicker(ev.ticker);
+      }
+      if (ev.targetId === state.battle.playerId) {
+        if (ev.effect === 'cloud') {
+          state.battle.cloudUntil = Date.now() + 3500;
+          playSfx('attacked');
+          applyBattleDebuffVisuals();
+        } else if (ev.effect === 'shake') {
+          state.battle.shakeUntil = Date.now() + 3500;
+          playSfx('attacked');
+          applyBattleDebuffVisuals();
+        }
+      }
+    }
+
+    function applyBattleDebuffVisuals() {
+      const now = Date.now();
+      let needRecheck = false;
+
+      if (now < state.battle.cloudUntil) {
+        els.battleCloudOverlay.classList.remove('hidden');
+        needRecheck = true;
+      } else {
+        els.battleCloudOverlay.classList.add('hidden');
+      }
+
+      if (now < state.battle.shakeUntil) {
+        els.battleTargetBox.classList.add('animate-shake-attack', 'border-purple-500');
+        needRecheck = true;
+      } else {
+        els.battleTargetBox.classList.remove('animate-shake-attack', 'border-purple-500');
+      }
+
+      if (now < state.battle.mudUntil) {
+        els.battleMudOverlay.classList.remove('hidden');
+        needRecheck = true;
+      } else {
+        els.battleMudOverlay.classList.add('hidden');
+      }
+
+      if (now < state.battle.snailUntil) {
+        els.battleSnailOverlay.classList.remove('hidden');
+        needRecheck = true;
+      } else {
+        els.battleSnailOverlay.classList.add('hidden');
+        els.battleSnailSprite.classList.remove('animate-snail-crawl');
+      }
+
+      if (now < state.battle.feverUntil) {
+        els.battleTargetBox.classList.add('fever-box-glow');
+        needRecheck = true;
+      } else {
+        els.battleTargetBox.classList.remove('fever-box-glow');
+      }
+
+      if (needRecheck) {
+        setTimeout(applyBattleDebuffVisuals, 250);
+      }
+    }
+
+    function showBattleEventBanner(text, variant = 'reward') {
+      els.battleEventToastInner.textContent = text;
+      if (variant === 'penalty') {
+        els.battleEventToastInner.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold shadow-lg border bg-stone-900 text-amber-300 border-amber-500';
+      } else {
+        els.battleEventToastInner.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold shadow-lg border bg-amber-400 text-amber-950 border-amber-200';
+      }
+      els.battleEventToast.classList.remove('hidden');
+      els.battleEventToastInner.classList.remove('animate-event-popup');
+      void els.battleEventToastInner.offsetWidth;
+      els.battleEventToastInner.classList.add('animate-event-popup');
+    }
+
+    function triggerPenaltyEffect() {
+      const now = Date.now();
+      const useSnail = Math.random() < 0.5;
+      playSfx('attacked');
+
+      if (useSnail) {
+        state.battle.snailUntil = now + 4500;
+        els.battleSnailOverlay.classList.remove('hidden');
+        els.battleSnailSprite.classList.remove('animate-snail-crawl');
+        void els.battleSnailSprite.offsetWidth;
+        els.battleSnailSprite.classList.add('animate-snail-crawl');
+        showBattleEventBanner('🐌 2줄 연속 오타 벌칙! 달팽이가 문장 앞을 막고 지나갑니다!', 'penalty');
+        pushBattleTicker(`🐌 [${state.studentName}]님 2줄 연속 오타! 달팽이 방해 벌칙이 발동했습니다.`);
+      } else {
+        state.battle.mudUntil = now + 4500;
+        showBattleEventBanner('💩 2줄 연속 오타 벌칙! 글자 위에 진흙이 철퍽 튀었습니다!', 'penalty');
+        pushBattleTicker(`💩 [${state.studentName}]님 2줄 연속 오타! 문장에 진흙이 묻었습니다.`);
+      }
+      applyBattleDebuffVisuals();
+    }
+
+    function updateBattleComboAndItemUI() {
+      if (state.battle.combo >= 2) {
+        els.battleComboBadge.textContent = `🔥 ${state.battle.combo} COMBO`;
+        els.battleComboBadge.classList.remove('hidden');
+        els.battleComboBadge.classList.remove('animate-combo');
+        void els.battleComboBadge.offsetWidth;
+        els.battleComboBadge.classList.add('animate-combo');
+      } else {
+        els.battleComboBadge.classList.add('hidden');
+      }
+
+      const pct = Math.min(100, (state.battle.perfectStreak % 2) * 50 + (state.battle.itemCharges > 0 ? 100 : 0));
+      els.battleItemChargeBar.style.width = `${state.battle.itemCharges > 0 ? 100 : (state.battle.perfectStreak % 2) * 50}%`;
+      els.battleItemChargeText.textContent = `보유 아이템 ${state.battle.itemCharges}개 (무오타 2줄마다 충전)`;
+
+      els.battleItemBtns.forEach((btn) => {
+        btn.disabled = state.battle.itemCharges <= 0 || state.battle.finished;
+      });
+    }
+
+    async function useBattleItem(itemType) {
+      const room = state.battle.roomData;
+      if (!room || state.battle.itemCharges <= 0 || state.battle.finished) return;
+      state.battle.itemCharges--;
+      updateBattleComboAndItemUI();
+      playSfx('item');
+
+      const sorted = getSortedBattlePlayers();
+      const targetPlayer = sorted.find((p) => p.id !== state.battle.playerId && !p.finishedAt) || sorted.find((p) => p.id !== state.battle.playerId);
+
+      if (itemType === 'boost') {
+        const lines = room.lines || [];
+        if (state.battle.linePos + 1 < lines.length) {
+          state.battle.linePos++;
+          els.battleInput.value = '';
+          renderBattleTypingStep();
+        }
+        await emitBattleEvent({
+          ticker: `🚀 [${state.studentName}]님이 황금 붓 부스터를 사용해 한 줄 앞으로 점프했습니다!`
+        });
+        syncMyBattleProgress(true);
+      } else if (itemType === 'cloud' && targetPlayer) {
+        await emitBattleEvent({
+          targetId: targetPlayer.id,
+          effect: 'cloud',
+          ticker: `☁️ [${state.studentName}]님이 [${targetPlayer.name}]님에게 소나기 먹구름을 보냈습니다!`
+        });
+      } else if (itemType === 'shake' && targetPlayer) {
+        await emitBattleEvent({
+          targetId: targetPlayer.id,
+          effect: 'shake',
+          ticker: `🌀 [${state.studentName}]님이 [${targetPlayer.name}]님의 문장을 흔들었습니다!`
+        });
+      }
+    }
+
+    async function createBattleRoom() {
+      hideBattleLobbyError();
+      const name = (els.hostNameInput.value || '').trim();
+      if (!name) {
+        showBattleLobbyError('방장의 학번과 이름(예: 10305 홍길동)을 입력해 주세요.');
+        els.hostNameInput.focus();
+        return;
+      }
+      state.studentName = name;
+      els.joinNameInput.value = name;
+
+      const workInfo = getBattleLinesByWorkKey(els.battleWorkSelect.value);
+      const battleMode = els.battleModeSelect.value || 'individual';
+      const hostTeam = els.hostTeamSelect.value || '1';
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const initialRoom = {
+        roomCode: code,
+        hostId: state.battle.playerId,
+        battleMode,
+        workKind: workInfo.kind,
+        workTitle: workInfo.title,
+        lines: workInfo.lines,
+        status: 'waiting',
+        countdownStartAt: null,
+        lastEvent: null,
+        createdAt: Date.now(),
+        players: {
+          [state.battle.playerId]: {
+            id: state.battle.playerId,
+            name,
+            team: hostTeam,
+            isHost: true,
+            isBot: false,
+            progress: 0,
+            cpm: 0,
+            accuracy: 100,
+            acidScore: 0,
+            finishedAt: null
+          }
+        }
+      };
+
+      state.battle.roomCode = code;
+      state.battle.isHost = true;
+      state.battle.roomData = initialRoom;
+      state.battle.linePos = 0;
+      state.battle.finished = false;
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', code);
+          await setDoc(roomRef, initialRoom);
+          subscribeToFirestoreRoom(code);
+        } catch (err) {
+          console.error('Create room Firestore fallback:', err);
+          setupLocalRoomChannel(code);
+          handleBattleRoomUpdated();
+        }
+      } else {
+        setupLocalRoomChannel(code);
+        handleBattleRoomUpdated();
+      }
+    }
+
+    async function joinBattleRoom() {
+      hideBattleLobbyError();
+      const name = (els.joinNameInput.value || '').trim();
+      const code = (els.joinCodeInput.value || '').trim();
+      const joinTeam = els.joinTeamSelect.value || '1';
+      if (!name) {
+        showBattleLobbyError('참가할 학번과 이름(예: 10312 김민수)을 입력해 주세요.');
+        els.joinNameInput.focus();
+        return;
+      }
+      if (!/^\d{4}$/.test(code)) {
+        showBattleLobbyError('4자리 숫자 방 코드를 정확히 입력해 주세요.');
+        els.joinCodeInput.focus();
+        return;
+      }
+
+      state.studentName = name;
+      els.hostNameInput.value = name;
+
+      const playerObj = {
+        id: state.battle.playerId,
+        name,
+        team: joinTeam,
+        isHost: false,
+        isBot: false,
+        progress: 0,
+        cpm: 0,
+        accuracy: 100,
+        acidScore: 0,
+        finishedAt: null
+      };
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', code);
+          const snap = await getDoc(roomRef);
+          if (!snap.exists()) {
+            showBattleLobbyError(`방 코드 [${code}]를 찾을 수 없습니다. 번호를 다시 확인해 주세요.`);
+            return;
+          }
+          const data = snap.data();
+          if (data.status === 'racing') {
+            showBattleLobbyError('이미 대결이 진행 중인 방입니다. 다음 라운드에 입장해 주세요.');
+            return;
+          }
+          await updateDoc(roomRef, {
+            [`players.${state.battle.playerId}`]: playerObj
+          });
+          state.battle.roomCode = code;
+          state.battle.isHost = false;
+          state.battle.linePos = 0;
+          state.battle.finished = false;
+          subscribeToFirestoreRoom(code);
+          return;
+        } catch (err) {
+          console.error('Join room Firestore error:', err);
+        }
+      }
+
+      state.battle.roomCode = code;
+      state.battle.isHost = false;
+      state.battle.linePos = 0;
+      state.battle.finished = false;
+      setupLocalRoomChannel(code);
+      if (state.battle.channel) {
+        state.battle.channel.postMessage({
+          type: 'JOIN_REQUEST',
+          roomCode: code,
+          player: playerObj
+        });
+      }
+      setTimeout(() => {
+        if (!state.battle.roomData) {
+          state.battle.roomCode = '';
+          showBattleLobbyError(`방 코드 [${code}] 방을 찾지 못했습니다. 방장이 만든 코드인지 확인해 주세요.`);
+        }
+      }, 450);
+    }
+
+    function subscribeToFirestoreRoom(code) {
+      if (state.battle.unsubscribeRoom) {
+        state.battle.unsubscribeRoom();
+      }
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', code);
+      state.battle.unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          state.battle.roomData = snap.data();
+          handleBattleRoomUpdated();
+        },
+        (err) => {
+          console.error('Room snapshot error:', err);
+        }
+      );
+    }
+
+    async function addAiBotToBattle() {
+      const room = state.battle.roomData;
+      if (!room || !state.battle.isHost) return;
+      const existingIds = Object.keys(room.players || {});
+      const nextBot = AI_BOT_PRESETS.find((b) => !existingIds.includes(b.id));
+      if (!nextBot) return;
+
+      const botPlayer = {
+        id: nextBot.id,
+        name: nextBot.name,
+        team: nextBot.team,
+        isHost: false,
+        isBot: true,
+        targetCpm: nextBot.targetCpm,
+        progress: 0,
+        cpm: 0,
+        accuracy: 98,
+        acidScore: 0,
+        finishedAt: null
+      };
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+          await updateDoc(roomRef, {
+            [`players.${nextBot.id}`]: botPlayer
+          });
+          return;
+        } catch (err) {
+          console.error('Add bot Firestore fallback:', err);
+        }
+      }
+      room.players[nextBot.id] = botPlayer;
+      broadcastLocalRoomState();
+      handleBattleRoomUpdated();
+    }
+
+    async function startBattleMatch() {
+      const room = state.battle.roomData;
+      if (!room || !state.battle.isHost) return;
+
+      const resetPlayers = {};
+      Object.values(room.players || {}).forEach((p) => {
+        resetPlayers[p.id] = {
+          ...p,
+          progress: 0,
+          cpm: 0,
+          accuracy: 100,
+          acidScore: 0,
+          finishedAt: null
+        };
+      });
+
+      const patch = {
+        status: 'countdown',
+        countdownStartAt: Date.now(),
+        lastEvent: null,
+        players: resetPlayers
+      };
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+          await updateDoc(roomRef, patch);
+          return;
+        } catch (err) {
+          console.error('Start battle Firestore fallback:', err);
+        }
+      }
+      Object.assign(room, patch);
+      broadcastLocalRoomState();
+      handleBattleRoomUpdated();
+    }
+
+    function handleBattleRoomUpdated() {
+      const room = state.battle.roomData;
+      if (!room) return;
+
+      els.workTitle.textContent = room.workTitle || '실시간 타자 대결';
+      els.stepCounter.textContent = `방 #${room.roomCode}`;
+
+      if (room.lastEvent) {
+        handleIncomingBattleEvent(room.lastEvent);
+      }
+
+      if (room.status === 'waiting') {
+        cleanupBattleTimers();
+        stopTimer();
+        state.startedAt = null;
+        state.battle.linePos = 0;
+        state.battle.finished = false;
+        state.battle.combo = 0;
+        state.battle.perfectStreak = 0;
+        state.battle.errorStreak = 0;
+        state.battle.itemCharges = 0;
+        state.battle.mudUntil = 0;
+        state.battle.snailUntil = 0;
+        state.battle.feverUntil = 0;
+        state.completedLineStrokes = 0;
+        state.completedLineChars = 0;
+        state.completedLineCorrectChars = 0;
+      } else if (room.status === 'countdown' && !state.battle.countdownTimerId) {
+        beginBattleCountdown(room.countdownStartAt || Date.now());
+      }
+
+      renderBattleView();
+    }
+
+    function schedulePopQuiz() {
+      if (state.battle.quizTimerId) clearTimeout(state.battle.quizTimerId);
+      state.battle.quizTimerId = setTimeout(() => {
+        const room = state.battle.roomData;
+        if (!room || room.status !== 'racing' || state.battle.finished || room.workKind === 'acid') return;
+        const quiz = POP_QUIZ_BANK[Math.floor(Math.random() * POP_QUIZ_BANK.length)];
+        state.battle.activeQuiz = quiz;
+        els.battleQuizQuestion.textContent = quiz.q;
+        els.battleQuizInput.value = '';
+        els.battleQuizBanner.classList.remove('hidden');
+        playSfx('combo');
+        pushBattleTicker(`⚡ 돌발 문학 퀴즈 등장! 정답을 맞히면 진행률 +10% 보너스!`);
+
+        setTimeout(() => {
+          if (state.battle.activeQuiz === quiz) {
+            state.battle.activeQuiz = null;
+            els.battleQuizBanner.classList.add('hidden');
+          }
+        }, 12000);
+      }, 9000);
+    }
+
+    function submitPopQuizAnswer() {
+      const quiz = state.battle.activeQuiz;
+      const room = state.battle.roomData;
+      if (!quiz || !room) return;
+      const ans = (els.battleQuizInput.value || '').trim();
+      if (!ans) return;
+
+      if (ans === quiz.a) {
+        state.battle.activeQuiz = null;
+        els.battleQuizBanner.classList.add('hidden');
+        playSfx('item');
+        const lines = room.lines || [];
+        if (state.battle.linePos + 1 < lines.length) {
+          state.battle.linePos++;
+          els.battleInput.value = '';
+          renderBattleTypingStep();
+        }
+        emitBattleEvent({
+          ticker: `🎉 [${state.studentName}]님이 돌발 퀴즈 정답('${quiz.a}')을 맞혀 보너스 점프를 획득했습니다!`
+        });
+        syncMyBattleProgress(true);
+        els.battleInput.focus();
+      } else {
+        playSfx('attacked');
+        els.battleQuizInput.value = '';
+        els.battleQuizInput.placeholder = '오답! 다시 도전';
+      }
+    }
+
+    // 산성비 서바이벌 게임 루프
+    function startAcidRainGame() {
+      if (state.battle.acidTimerId) clearInterval(state.battle.acidTimerId);
+      state.battle.acidWords = [];
+      state.battle.acidLives = 5;
+      state.battle.acidScore = 0;
+      els.acidRainInput.value = '';
+      els.acidRainInput.disabled = false;
+      els.acidRainInput.focus();
+      updateAcidRainHud();
+
+      let tickCount = 0;
+      state.battle.acidTimerId = setInterval(() => {
+        const room = state.battle.roomData;
+        if (!room || room.status !== 'racing' || state.battle.finished) {
+          clearInterval(state.battle.acidTimerId);
+          state.battle.acidTimerId = null;
+          return;
+        }
+
+        tickCount++;
+        // 새 단어 생성 (약 1.8초마다)
+        if (tickCount % 9 === 1 && state.battle.acidWords.length < 7) {
+          const term = CORE_TERMS[Math.floor(Math.random() * CORE_TERMS.length)].word;
+          const isGolden = Math.random() < 0.22;
+          state.battle.acidWords.push({
+            id: `w_${Date.now()}_${Math.random()}`,
+            word: term,
+            x: 8 + Math.random() * 76,
+            y: 0,
+            speed: 1.5 + Math.min(2.2, tickCount * 0.008),
+            isGolden
+          });
+        }
+
+        // 낙하 이동 및 바닥 충돌 체크
+        const remaining = [];
+        for (const item of state.battle.acidWords) {
+          item.y += item.speed;
+          if (item.y >= 88) {
+            state.battle.acidLives = Math.max(0, state.battle.acidLives - 1);
+            playSfx('attacked');
+          } else {
+            remaining.push(item);
+          }
+        }
+        state.battle.acidWords = remaining;
+        updateAcidRainHud();
+        renderAcidRainArena();
+
+        if (state.battle.acidLives <= 0) {
+          state.battle.finished = true;
+          els.acidRainInput.disabled = true;
+          emitBattleEvent({
+            ticker: `💧 [${state.studentName}]님이 산성비 서바이벌에서 최종 ${state.battle.acidScore}점을 기록했습니다!`
+          });
+          syncMyBattleProgress(true);
+        } else if (tickCount % 5 === 0) {
+          syncMyBattleProgress(false);
+        }
+      }, 200);
+    }
+
+    function updateAcidRainHud() {
+      els.acidLivesDisplay.textContent = `❤️ 생명: ${state.battle.acidLives} / 5`;
+      els.acidScoreDisplay.textContent = `점수: ${state.battle.acidScore}점`;
+    }
+
+    function renderAcidRainArena() {
+      const existing = els.acidRainArena.querySelectorAll('.acid-drop');
+      existing.forEach((el) => el.remove());
+
+      state.battle.acidWords.forEach((item) => {
+        const drop = document.createElement('div');
+        drop.className = item.isGolden
+          ? 'acid-drop absolute px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold shadow-md border border-amber-200'
+          : 'acid-drop absolute px-2.5 py-1 rounded-full bg-white/95 text-sky-950 text-xs font-extrabold shadow-sm border border-sky-200';
+        drop.style.left = `${item.x}%`;
+        drop.style.top = `${item.y}%`;
+        drop.textContent = item.isGolden ? `★ ${item.word}` : item.word;
+        els.acidRainArena.appendChild(drop);
+      });
+    }
+
+    function submitAcidRainWord() {
+      const typed = (els.acidRainInput.value || '').trim();
+      if (!typed || state.battle.finished) return;
+      els.acidRainInput.value = '';
+
+      const idx = state.battle.acidWords.findIndex((w) => w.word === typed);
+      if (idx !== -1) {
+        const hit = state.battle.acidWords[idx];
+        state.battle.acidWords.splice(idx, 1);
+        const gained = hit.isGolden ? 150 : 60;
+        state.battle.acidScore += gained;
+        state.completedLineStrokes += countKeystrokes(typed) + 1;
+        state.battle.combo++;
+        playSfx(hit.isGolden ? 'item' : 'combo');
+        updateAcidRainHud();
+        renderAcidRainArena();
+        updateBattleComboAndItemUI();
+
+        if (hit.isGolden) {
+          const sorted = getSortedBattlePlayers();
+          const target = sorted.find((p) => p.id !== state.battle.playerId);
+          emitBattleEvent({
+            targetId: target ? target.id : null,
+            effect: 'cloud',
+            ticker: `★ [${state.studentName}]님이 황금 용어 '${hit.word}'(+150점)를 격추했습니다!`
+          });
+        }
+        syncMyBattleProgress(true);
+      } else {
+        state.battle.combo = 0;
+        updateBattleComboAndItemUI();
+        playSfx('attacked');
+      }
+    }
+
+    function beginBattleCountdown(startAt) {
+      cleanupBattleTimers();
+      state.battle.linePos = 0;
+      state.battle.finished = false;
+      state.battle.combo = 0;
+      state.battle.perfectStreak = 0;
+      state.battle.errorStreak = 0;
+      state.battle.itemCharges = 0;
+      state.battle.mudUntil = 0;
+      state.battle.snailUntil = 0;
+      state.battle.feverUntil = 0;
+      state.completedLineStrokes = 0;
+      state.completedLineChars = 0;
+      state.completedLineCorrectChars = 0;
+      els.battleInput.value = '';
+      els.battleInput.disabled = true;
+      applyBattleDebuffVisuals();
+      updateBattleComboAndItemUI();
+
+      const tick = async () => {
+        const elapsed = Date.now() - startAt;
+        const remain = Math.ceil((3000 - elapsed) / 1000);
+        if (remain > 0) {
+          els.battleCountdownBanner.classList.remove('hidden');
+          els.battleCountdownNumber.textContent = String(remain);
+        } else {
+          clearInterval(state.battle.countdownTimerId);
+          state.battle.countdownTimerId = null;
+          els.battleCountdownBanner.classList.add('hidden');
+          startTimerIfNeeded();
+          playSfx('combo');
+
+          const room = state.battle.roomData;
+          if (room && state.battle.isHost && room.status === 'countdown') {
+            if (db && currentUser) {
+              try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+                await updateDoc(roomRef, { status: 'racing' });
+              } catch (e) {
+                room.status = 'racing';
+              }
+            } else {
+              room.status = 'racing';
+              broadcastLocalRoomState();
+            }
+            startAiBotsSimulation();
+          }
+
+          if (room && room.workKind === 'acid') {
+            els.battleTypingBox.classList.add('hidden');
+            els.acidRainBox.classList.remove('hidden');
+            startAcidRainGame();
+          } else {
+            els.acidRainBox.classList.add('hidden');
+            els.battleTypingBox.classList.remove('hidden');
+            els.battleInput.disabled = false;
+            els.battleInput.focus();
+            renderBattleTypingStep();
+            schedulePopQuiz();
+          }
+        }
+      };
+
+      tick();
+      state.battle.countdownTimerId = setInterval(tick, 200);
+    }
+
+    function startAiBotsSimulation() {
+      if (state.battle.aiTimerId) clearInterval(state.battle.aiTimerId);
+      const room = state.battle.roomData;
+      if (!room || !state.battle.isHost) return;
+
+      const totalStrokes = (room.lines || []).reduce((acc, ln) => acc + countKeystrokes(ln) + 1, 0) || 100;
+      const raceStartedAt = Date.now();
+
+      state.battle.aiTimerId = setInterval(async () => {
+        const curRoom = state.battle.roomData;
+        if (!curRoom || curRoom.status !== 'racing') {
+          clearInterval(state.battle.aiTimerId);
+          state.battle.aiTimerId = null;
+          return;
+        }
+
+        const elapsedSec = Math.max(1, (Date.now() - raceStartedAt) / 1000);
+        let anyBotUpdated = false;
+        const patchMap = {};
+
+        Object.values(curRoom.players || {}).forEach((p) => {
+          if (!p.isBot || p.finishedAt) return;
+          const jitter = 0.92 + Math.random() * 0.16;
+          const currentBotCpm = Math.round((p.targetCpm || 200) * jitter);
+          const doneStrokes = ((p.targetCpm || 200) / 60) * elapsedSec;
+          const pct = Math.min(100, Math.round((doneStrokes / totalStrokes) * 100));
+          const botAcidScore = Math.round(elapsedSec * ((p.targetCpm || 200) / 12));
+          const finishedAt = curRoom.workKind === 'acid'
+            ? (elapsedSec >= 45 ? Date.now() : null)
+            : (pct >= 100 ? Date.now() : null);
+
+          p.progress = curRoom.workKind === 'acid' ? Math.min(100, Math.round((elapsedSec / 45) * 100)) : pct;
+          p.cpm = currentBotCpm;
+          p.acidScore = botAcidScore;
+          p.finishedAt = finishedAt;
+          anyBotUpdated = true;
+
+          patchMap[`players.${p.id}.progress`] = p.progress;
+          patchMap[`players.${p.id}.cpm`] = currentBotCpm;
+          patchMap[`players.${p.id}.acidScore`] = botAcidScore;
+          if (finishedAt) {
+            patchMap[`players.${p.id}.finishedAt`] = finishedAt;
+          }
+        });
+
+        if (!anyBotUpdated) {
+          clearInterval(state.battle.aiTimerId);
+          state.battle.aiTimerId = null;
+          return;
+        }
+
+        if (db && currentUser) {
+          try {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', curRoom.roomCode);
+            await updateDoc(roomRef, patchMap);
+          } catch (e) {
+            // 무시
+          }
+        } else {
+          broadcastLocalRoomState();
+          renderBattleRaceTrack();
+          checkBattleAllFinished();
+        }
+      }, 700);
+    }
+
+    async function syncMyBattleProgress(force = false) {
+      const room = state.battle.roomData;
+      if (!room) return;
+      const now = Date.now();
+      if (!force && now - state.battle.lastSyncAt < 350) return;
+      state.battle.lastSyncAt = now;
+
+      updateStats();
+      const myProgress = room.workKind === 'acid'
+        ? Math.min(100, Math.round((state.battle.acidScore / 1500) * 100))
+        : (Number(els.statProgressText.textContent.replace('%', '')) || 0);
+      const myCpm = Number(els.statCpm.textContent) || 0;
+      const myAcc = Number(els.statAccuracy.textContent) || 100;
+      const finishedAt = state.battle.finished ? now : null;
+
+      const patch = {
+        progress: state.battle.finished ? 100 : myProgress,
+        cpm: myCpm,
+        accuracy: myAcc,
+        acidScore: state.battle.acidScore,
+        finishedAt
+      };
+
+      if (room.players && room.players[state.battle.playerId]) {
+        Object.assign(room.players[state.battle.playerId], patch);
+      }
+
+      if (db && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+          await updateDoc(roomRef, {
+            [`players.${state.battle.playerId}.progress`]: patch.progress,
+            [`players.${state.battle.playerId}.cpm`]: patch.cpm,
+            [`players.${state.battle.playerId}.accuracy`]: patch.accuracy,
+            [`players.${state.battle.playerId}.acidScore`]: patch.acidScore,
+            [`players.${state.battle.playerId}.finishedAt`]: patch.finishedAt
+          });
+        } catch (err) {
+          console.error('Sync battle progress error:', err);
+        }
+      } else if (state.battle.isHost) {
+        broadcastLocalRoomState();
+      } else if (state.battle.channel) {
+        state.battle.channel.postMessage({
+          type: 'PROGRESS_UPDATE',
+          roomCode: room.roomCode,
+          playerId: state.battle.playerId,
+          patch
+        });
+      }
+
+      renderBattleRaceTrack();
+      checkBattleAllFinished();
+    }
+
+    function getSortedBattlePlayers() {
+      const room = state.battle.roomData;
+      if (!room || !room.players) return [];
+      const isAcid = room.workKind === 'acid';
+      return Object.values(room.players).sort((a, b) => {
+        if (isAcid) {
+          return (b.acidScore || 0) - (a.acidScore || 0);
+        }
+        if (a.finishedAt && b.finishedAt) return a.finishedAt - b.finishedAt;
+        if (a.finishedAt && !b.finishedAt) return -1;
+        if (!a.finishedAt && b.finishedAt) return 1;
+        if (b.progress !== a.progress) return b.progress - a.progress;
+        if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+        return b.cpm - a.cpm;
+      });
+    }
+
+    function renderBattleView() {
+      const room = state.battle.roomData;
+      els.battleLobbyView.classList.add('hidden');
+      els.battleWaitingView.classList.add('hidden');
+      els.battleRaceView.classList.add('hidden');
+
+      if (!room) {
+        els.hostNameInput.value = state.studentName;
+        els.joinNameInput.value = state.studentName;
+        els.battleLobbyView.classList.remove('hidden');
+        highlightNextKey(null);
+        return;
+      }
+
+      if (room.status === 'waiting') {
+        els.battleWaitingView.classList.remove('hidden');
+        els.waitingRoomCode.textContent = room.roomCode;
+        const modeLabel = room.battleMode === 'team' ? '[4개 모둠 팀 대항전]' : '[개인전 아이템 배틀]';
+        els.waitingWorkTitle.textContent = `${modeLabel} ${room.workTitle}`;
+        els.waitingSyncModeBadge.textContent = db && currentUser ? '전교 실시간 연동' : '동일 기기 · AI 연습 모드';
+
+        const players = Object.values(room.players || {});
+        els.waitingPlayerCount.textContent = `참가자 (${players.length}명)`;
+        els.waitingPlayersList.innerHTML = '';
+        players.forEach((p) => {
+          const isMe = p.id === state.battle.playerId;
+          const teamInfo = TEAM_META[p.team || '1'] || TEAM_META['1'];
+          const card = document.createElement('div');
+          card.className = isMe
+            ? 'bg-sage-light border border-sage rounded-xl px-3 py-2 flex items-center justify-between gap-1'
+            : 'bg-white border border-stone-200 rounded-xl px-3 py-2 flex items-center justify-between gap-1';
+          card.innerHTML = `
+            <div class="truncate">
+              <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(p.name)}</div>
+              ${room.battleMode === 'team' ? `<div class="text-[10px] font-bold text-stone-500">${teamInfo.label}</div>` : ''}
+            </div>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${p.isHost ? 'bg-amber-200 text-amber-950' : p.isBot ? 'bg-stone-200 text-stone-600' : 'bg-sage text-white'}">
+              ${p.isHost ? '방장' : p.isBot ? 'AI' : isMe ? '나' : '참가'}
+            </span>
+          `;
+          els.waitingPlayersList.appendChild(card);
+        });
+
+        if (state.battle.isHost) {
+          els.startBattleBtn.classList.remove('hidden');
+          els.addAiBotBtn.classList.remove('hidden');
+          els.guestWaitingNotice.classList.add('hidden');
+        } else {
+          els.startBattleBtn.classList.add('hidden');
+          els.addAiBotBtn.classList.add('hidden');
+          els.guestWaitingNotice.classList.remove('hidden');
+        }
+        highlightNextKey(null);
+        return;
+      }
+
+      // countdown 또는 racing 상태
+      els.battleRaceView.classList.remove('hidden');
+      renderBattleRaceTrack();
+      if (room.status === 'racing') {
+        els.battleCountdownBanner.classList.add('hidden');
+        if (room.workKind === 'acid') {
+          els.battleTypingBox.classList.add('hidden');
+          els.acidRainBox.classList.remove('hidden');
+        } else {
+          els.acidRainBox.classList.add('hidden');
+          renderBattleTypingStep();
+        }
+      }
+      checkBattleAllFinished();
+    }
+
+    function renderBattleTeamScoreboard() {
+      const room = state.battle.roomData;
+      if (!room || room.battleMode !== 'team') {
+        els.battleTeamScoreboard.classList.add('hidden');
+        return;
+      }
+      els.battleTeamScoreboard.classList.remove('hidden');
+      els.battleTeamScoreboard.innerHTML = '';
+
+      const players = Object.values(room.players || {});
+      ['1', '2', '3', '4'].forEach((teamId) => {
+        const members = players.filter((p) => (p.team || '1') === teamId);
+        const avgPct = members.length > 0
+          ? Math.round(members.reduce((sum, m) => sum + (m.progress || 0), 0) / members.length)
+          : 0;
+        const meta = TEAM_META[teamId];
+        const box = document.createElement('div');
+        box.className = `rounded-xl border px-2.5 py-1.5 ${meta.badge}`;
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-extrabold">
+            <span>${meta.label}</span>
+            <span>${avgPct}% (${members.length}명)</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/70 rounded-full overflow-hidden mt-1">
+            <div class="h-full ${meta.bar} transition-all duration-300" style="width: ${avgPct}%;"></div>
+          </div>
+        `;
+        els.battleTeamScoreboard.appendChild(box);
+      });
+    }
+
+    function renderBattleRaceTrack() {
+      const room = state.battle.roomData;
+      renderBattleTeamScoreboard();
+      const sorted = getSortedBattlePlayers();
+
+      // 실시간 1위 추월 중계 알림
+      if (sorted.length > 1 && sorted[0].progress > 5) {
+        if (state.battle.lastLeaderId && state.battle.lastLeaderId !== sorted[0].id) {
+          pushBattleTicker(`🔥 역전! [${sorted[0].name}]님이 선두(1위)로 치고 나갔습니다!`);
+        }
+        state.battle.lastLeaderId = sorted[0].id;
+      }
+
+      els.battleRaceTrack.innerHTML = '';
+      const isAcid = room && room.workKind === 'acid';
+
+      sorted.forEach((p, idx) => {
+        const rank = idx + 1;
+        const isMe = p.id === state.battle.playerId;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}위`;
+        const teamPrefix = room && room.battleMode === 'team' ? `[${p.team || '1'}모둠] ` : '';
+        const row = document.createElement('div');
+        row.className = isMe
+          ? 'bg-white rounded-xl border border-sage/60 px-2.5 py-1 flex items-center gap-2'
+          : 'bg-white/80 rounded-xl border border-stone-200/80 px-2.5 py-1 flex items-center gap-2';
+
+        const rightStat = isAcid
+          ? `${p.acidScore || 0}점 · ${p.cpm || 0}타`
+          : `${p.finishedAt ? '<span class="text-sage font-extrabold">완주!</span>' : `${p.progress || 0}%`} · ${p.cpm || 0}타`;
+
+        row.innerHTML = `
+          <span class="w-8 text-center text-xs font-extrabold text-ink shrink-0">${medal}</span>
+          <div class="w-28 sm:w-32 truncate text-xs font-extrabold ${isMe ? 'text-sage' : 'text-ink'} shrink-0">
+            ${teamPrefix}${escapeHtml(p.name)}
+          </div>
+          <div class="flex-1 h-2.5 bg-stone-200 rounded-full overflow-hidden relative">
+            <div class="h-full ${isMe ? 'bg-sage' : 'bg-amber-400'} rounded-full transition-all duration-300" style="width: ${p.progress || 0}%;"></div>
+          </div>
+          <div class="w-28 sm:w-32 text-right text-[11px] font-bold text-stone-600 shrink-0">
+            ${rightStat}
+          </div>
+        `;
+        els.battleRaceTrack.appendChild(row);
+      });
+    }
+
+    function renderBattleTypingStep() {
+      const room = state.battle.roomData;
+      if (!room) return;
+      const lines = room.lines || [];
+      const total = lines.length;
+
+      if (state.battle.finished) {
+        els.battleTypingBox.classList.add('hidden');
+        highlightNextKey(null);
+        return;
+      }
+
+      els.battleTypingBox.classList.remove('hidden');
+      const currentLine = lines[state.battle.linePos] || '';
+      const nextLine = state.battle.linePos + 1 < total ? lines[state.battle.linePos + 1] : '(마지막 문장입니다!)';
+      const typed = els.battleInput.value || '';
+
+      els.battleLineCounter.textContent = `${Math.min(state.battle.linePos + 1, total)} / ${total}줄`;
+      els.battleNextLinePreview.textContent = nextLine;
+
+      els.battleTargetDisplay.innerHTML = '';
+      for (let i = 0; i < currentLine.length; i++) {
+        const span = document.createElement('span');
+        const ch = currentLine[i];
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+
+        if (i < typed.length) {
+          span.className = typed[i] === ch ? 'char-correct' : 'char-wrong';
+        } else if (i === typed.length) {
+          span.className = 'char-current';
+        } else {
+          span.className = 'char-pending';
+        }
+        els.battleTargetDisplay.appendChild(span);
+      }
+
+      if (typed.length < currentLine.length) {
+        const firstJamo = decomposeHangulString(currentLine[typed.length])[0];
+        highlightNextKey(firstJamo);
+      } else {
+        highlightNextKey(null);
+        els.nextKeyHintBadge.textContent = 'Enter ↵ 눌러 다음 문장으로';
+      }
+    }
+
+    function advanceBattleLine() {
+      const room = state.battle.roomData;
+      if (!room || room.status !== 'racing' || state.battle.finished) return;
+      const lines = room.lines || [];
+      const currentLine = lines[state.battle.linePos] || '';
+      const typed = els.battleInput.value || '';
+
+      if (typed.length === 0) return;
+
+      let lineCorrect = 0;
+      const len = Math.max(currentLine.length, typed.length);
+      for (let i = 0; i < len; i++) {
+        if (typed[i] && typed[i] === currentLine[i]) lineCorrect++;
+      }
+
+      const isPerfectLine = typed === currentLine;
+      if (isPerfectLine) {
+        state.battle.combo++;
+        state.battle.perfectStreak++;
+        state.battle.errorStreak = 0;
+
+        if (state.battle.perfectStreak % 2 === 0) {
+          state.battle.itemCharges = Math.min(3, state.battle.itemCharges + 1);
+          state.battle.feverUntil = Date.now() + 4500;
+          applyBattleDebuffVisuals();
+          playSfx('item');
+          showBattleEventBanner('✨ 2줄 연속 무오타! 황금 광채 피버 + 아이템 1개 획득!', 'reward');
+          pushBattleTicker(`✨ [${state.studentName}]님 2줄 연속 무오타! 황금 피버와 아이템 1개를 획득했습니다!`);
+        } else {
+          playSfx('combo');
+          showBattleEventBanner(`🔥 무오타 ${state.battle.combo}연속! 한 줄만 더 정확히 치면 아이템 획득!`, 'reward');
+        }
+      } else {
+        state.battle.combo = 0;
+        state.battle.perfectStreak = 0;
+        state.battle.errorStreak++;
+
+        if (state.battle.errorStreak >= 2) {
+          state.battle.errorStreak = 0;
+          triggerPenaltyEffect();
+        } else {
+          showBattleEventBanner('⚠️ 오타 발생! 한 줄 더 오타가 나면 달팽이/진흙 벌칙이 발동합니다!', 'penalty');
+        }
+      }
+      updateBattleComboAndItemUI();
+
+      state.completedLineStrokes += countKeystrokes(typed) + 1;
+      state.completedLineChars += len;
+      state.completedLineCorrectChars += lineCorrect;
+
+      state.battle.linePos++;
+      els.battleInput.value = '';
+
+      if (state.battle.linePos >= lines.length) {
+        state.battle.finished = true;
+        stopTimer();
+        playSfx('win');
+        updateBattleComboAndItemUI();
+        syncMyBattleProgress(true);
+        renderBattleTypingStep();
+      } else {
+        syncMyBattleProgress(true);
+        renderBattleTypingStep();
+      }
+    }
+
+    function checkBattleAllFinished() {
+      const room = state.battle.roomData;
+      if (!room) return;
+      const players = Object.values(room.players || {});
+      const humanPlayers = players.filter((p) => !p.isBot);
+      const allHumansDone = humanPlayers.length > 0 && humanPlayers.every((p) => Boolean(p.finishedAt));
+
+      if (state.battle.finished || allHumansDone) {
+        els.battleResultCard.classList.remove('hidden');
+        els.rematchBattleBtn.classList.toggle('hidden', !state.battle.isHost);
+
+        const sorted = getSortedBattlePlayers();
+        const isAcid = room.workKind === 'acid';
+        els.battlePodiumList.innerHTML = '';
+        sorted.slice(0, 6).forEach((p, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '👑 1위' : rank === 2 ? '🥈 2위' : rank === 3 ? '🥉 3위' : `${rank}위`;
+          const card = document.createElement('div');
+          card.className = rank === 1
+            ? 'bg-amber-100 border-2 border-amber-400 rounded-xl p-2.5 flex items-center justify-between'
+            : 'bg-white border border-stone-200 rounded-xl p-2.5 flex items-center justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="text-[11px] font-extrabold text-amber-900">${medal}</div>
+              <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(p.name)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-sage">${isAcid ? `${p.acidScore || 0}점` : `${p.cpm || 0}타/분`}</div>
+              <div class="text-[10px] font-semibold text-stone-500">정확도 ${p.accuracy || 100}%</div>
+            </div>
+          `;
+          els.battlePodiumList.appendChild(card);
+        });
+      } else {
+        els.battleResultCard.classList.add('hidden');
+      }
+    }
+
+    // 12. 이벤트 바인딩 및 실시간 명예의 전당 초기화
+    els.stageTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (state.stage === 'battle' && tab.dataset.stage !== 'battle' && state.battle.roomCode) {
+          leaveCurrentBattleRoom();
+        }
+        state.stage = tab.dataset.stage;
+        state.itemIndex = 0;
+        loadExercise();
+      });
+    });
+
+    els.itemSelect.addEventListener('change', (e) => {
+      state.itemIndex = Number(e.target.value) || 0;
+      loadExercise();
+    });
+
+    els.toggleKeyboardBtn.addEventListener('click', () => {
+      state.showKeyboard = !state.showKeyboard;
+      if (state.showKeyboard) {
+        els.keyboardSection.classList.remove('hidden');
+        els.toggleKeyboardBtn.textContent = '자판 숨기기';
+      } else {
+        els.keyboardSection.classList.add('hidden');
+        els.toggleKeyboardBtn.textContent = '자판 보이기';
+      }
+    });
+
+    els.toggleSoundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      els.toggleSoundBtn.textContent = state.soundEnabled ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
+      if (state.soundEnabled) playSfx('key');
+    });
+
+    document.addEventListener('keydown', handleJamoKeydown);
+
+    els.wordInput.addEventListener('input', () => {
+      startTimerIfNeeded();
+      renderWordStep();
+      updateStats();
+    });
+
+    els.wordInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        submitCurrentWord();
+      }
+    });
+
+    els.textInput.addEventListener('input', () => {
+      startTimerIfNeeded();
+      renderTextStep();
+      updateStats();
+    });
+
+    els.textInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        advanceTextLine();
+      }
+    });
+
+    els.restartBtn.addEventListener('click', () => {
+      loadExercise();
+    });
+
+    els.nextStageBtn.addEventListener('click', () => {
+      goToNextExercise();
+    });
+
+    // 결과 모달 버튼들
+    els.closeResultModalBtn.addEventListener('click', () => {
+      els.resultModal.classList.add('hidden');
+    });
+
+    els.submitScoreBtn.addEventListener('click', submitScoreToHallOfFame);
+    els.studentNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitScoreToHallOfFame();
+      }
+    });
+
+    els.copyResultBtn.addEventListener('click', copyResultSummary);
+    els.modalRetryBtn.addEventListener('click', () => {
+      els.resultModal.classList.add('hidden');
+      loadExercise();
+    });
+    els.modalNextBtn.addEventListener('click', goToNextExercise);
+
+    // 명예의 전당 모달 제어
+    function openHallOfFameModal(initialStage = 'all', initialItem = 'all') {
+      state.hofStageFilter = initialStage;
+      state.hofItemFilter = initialItem;
+      populateHofItemDropdown();
+      renderHallOfFame();
+      els.hallOfFameModal.classList.remove('hidden');
+    }
+
+    els.openHallOfFameBtn.addEventListener('click', () => openHallOfFameModal('all', 'all'));
+    els.sidebarOpenHofBtn.addEventListener('click', () => openHallOfFameModal('all', 'all'));
+    els.modalOpenHofBtn.addEventListener('click', () => {
+      els.resultModal.classList.add('hidden');
+      openHallOfFameModal('all', 'all');
+    });
+    els.closeHofModalBtn.addEventListener('click', () => {
+      els.hallOfFameModal.classList.add('hidden');
+    });
+
+    els.hofFilterTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.hofStageFilter = btn.dataset.hofStage || 'all';
+        state.hofItemFilter = 'all';
+        populateHofItemDropdown();
+        renderHallOfFame();
+      });
+    });
+
+    els.hofItemFilterSelect.addEventListener('change', (e) => {
+      state.hofItemFilter = e.target.value || 'all';
+      renderHallOfFame();
+    });
+
+    // 실시간 타자 대결 이벤트 바인딩
+    populateBattleWorkOptions();
+    els.createBattleRoomBtn.addEventListener('click', createBattleRoom);
+    els.joinBattleRoomBtn.addEventListener('click', joinBattleRoom);
+    els.joinCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        joinBattleRoom();
+      }
+    });
+    els.copyRoomCodeBtn.addEventListener('click', () => {
+      if (!state.battle.roomCode) return;
+      const temp = document.createElement('textarea');
+      temp.value = state.battle.roomCode;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        els.copyRoomCodeBtn.textContent = '복사됨 ✓';
+        setTimeout(() => {
+          els.copyRoomCodeBtn.textContent = '코드 복사';
+        }, 1500);
+      } catch (e) {
+        // 무시
+      }
+      document.body.removeChild(temp);
+    });
+    els.leaveBattleRoomBtn.addEventListener('click', leaveCurrentBattleRoom);
+    els.addAiBotBtn.addEventListener('click', addAiBotToBattle);
+    els.startBattleBtn.addEventListener('click', startBattleMatch);
+    els.rematchBattleBtn.addEventListener('click', startBattleMatch);
+    els.exitBattleResultBtn.addEventListener('click', leaveCurrentBattleRoom);
+
+    els.battleInput.addEventListener('input', () => {
+      startTimerIfNeeded();
+      playSfx('key');
+      renderBattleTypingStep();
+      syncMyBattleProgress(false);
+    });
+
+    els.battleInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        advanceBattleLine();
+      } else if ((e.key === '1' || e.key === '2' || e.key === '3') && state.battle.itemCharges > 0 && els.battleInput.value === '') {
+        e.preventDefault();
+        const map = { '1': 'cloud', '2': 'shake', '3': 'boost' };
+        useBattleItem(map[e.key]);
+      }
+    });
+
+    els.battleItemBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        useBattleItem(btn.dataset.itemType);
+        els.battleInput.focus();
+      });
+    });
+
+    els.battleQuizSubmitBtn.addEventListener('click', submitPopQuizAnswer);
+    els.battleQuizInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitPopQuizAnswer();
+      }
+    });
+
+    els.acidRainInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        submitAcidRainWord();
+      }
+    });
+
+    // Firebase 실시간 명예의 전당 연결
+    async function initRealtimeLeaderboard() {
+      loadLocalLeaderboard();
+
+      if (!firebaseConfig) {
+        els.liveSyncBadge.textContent = '이 기기 기록 모드';
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (!user || !db) return;
+
+          els.liveSyncBadge.textContent = '전교 실시간 연동';
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          onSnapshot(
+            colRef,
+            (snapshot) => {
+              const items = [];
+              snapshot.forEach((docSnap) => {
+                items.push({ id: docSnap.id, ...docSnap.data() });
+              });
+              state.leaderboardEntries = items;
+              renderSidebarTopRanker();
+              if (!els.resultModal.classList.contains('hidden')) {
+                renderModalLeaderboardPreview();
+              }
+              if (!els.hallOfFameModal.classList.contains('hidden')) {
+                renderHallOfFame();
+              }
+            },
+            (err) => {
+              console.error('Leaderboard listener error:', err);
+              els.liveSyncBadge.textContent = '오프라인 저장 모드';
+            }
+          );
+        });
+      } catch (err) {
+        console.error('Firebase init fallback:', err);
+        els.liveSyncBadge.textContent = '이 기기 기록 모드';
+      }
+    }
+
+    // 앱 시작
+    renderVirtualKeyboard();
+    loadExercise();
+    initRealtimeLeaderboard();
+  </script>
+</body>
+</html>
