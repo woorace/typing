@@ -664,6 +664,35 @@
                 <span class="text-[11px] text-sky-200">★ 황금 용어를 맞히면 상대방에게 먹구름 방해 발사!</span>
               </div>
               <div id="acidRainArena" class="relative w-full h-44 bg-gradient-to-b from-sky-900 via-sky-800 to-slate-900 rounded-2xl border-2 border-sky-700 overflow-hidden select-none">
+                <!-- 산성비 전용 먹구름 방해 오버레이 -->
+                <div id="acidCloudOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-white text-xs sm:text-sm font-extrabold px-4 text-center">
+                  ☁️ 상대방의 황금 용어 격추! 3.5초간 먹구름이 산성비 하늘을 가립니다!
+                </div>
+                <!-- 패자부활전 오버레이 (생명 0/5 도달 시 제한 시간 내 문장 입력으로 부활) -->
+                <div id="acidReviveOverlay" class="hidden absolute inset-0 z-30 bg-rose-950/95 p-3 flex flex-col items-center justify-center gap-1.5 text-center text-white">
+                  <div class="flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                    <span>⚡ 패자부활전! 제한 시간 안에 아래 문장을 정확히 치면 부활 (생명 3/5)</span>
+                    <span id="acidReviveTimer" class="px-2 py-0.5 rounded-full bg-rose-600 text-white">12초</span>
+                  </div>
+                  <div id="acidReviveSentence" class="font-serif text-sm sm:text-base font-bold text-white bg-white/10 px-3 py-1 rounded-xl border border-rose-400/50">
+                    죽는 날까지 하늘을 우러러
+                  </div>
+                  <div class="w-full max-w-md flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      id="acidReviveInput"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="위 문장을 그대로 입력하고 Enter ↵"
+                      class="flex-1 text-xs sm:text-sm font-bold text-ink bg-white px-3 py-1.5 rounded-xl focus:outline-none"
+                    />
+                    <button type="button" id="acidReviveSubmitBtn" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold cursor-pointer shrink-0">
+                      부활 도전
+                    </button>
+                  </div>
+                </div>
                 <!-- JS로 낙하하는 국어 핵심 용어 방울 렌더링 -->
                 <div class="absolute bottom-0 inset-x-0 h-2 bg-red-500/80"></div>
               </div>
@@ -1630,6 +1659,10 @@
         acidWords: [],
         acidLives: 5,
         acidScore: 0,
+        acidReviving: false,
+        acidReviveSentence: '',
+        acidReviveDeadline: 0,
+        acidReviveTimerId: null,
         lastLeaderId: null
       }
     };
@@ -1719,6 +1752,12 @@
       acidLivesDisplay: document.getElementById('acidLivesDisplay'),
       acidScoreDisplay: document.getElementById('acidScoreDisplay'),
       acidRainArena: document.getElementById('acidRainArena'),
+      acidCloudOverlay: document.getElementById('acidCloudOverlay'),
+      acidReviveOverlay: document.getElementById('acidReviveOverlay'),
+      acidReviveTimer: document.getElementById('acidReviveTimer'),
+      acidReviveSentence: document.getElementById('acidReviveSentence'),
+      acidReviveInput: document.getElementById('acidReviveInput'),
+      acidReviveSubmitBtn: document.getElementById('acidReviveSubmitBtn'),
       acidRainInput: document.getElementById('acidRainInput'),
       battleResultCard: document.getElementById('battleResultCard'),
       battleResultHeadline: document.getElementById('battleResultHeadline'),
@@ -3037,6 +3076,13 @@
         clearInterval(state.battle.acidTimerId);
         state.battle.acidTimerId = null;
       }
+      if (state.battle.acidReviveTimerId) {
+        clearInterval(state.battle.acidReviveTimerId);
+        state.battle.acidReviveTimerId = null;
+      }
+      state.battle.acidReviving = false;
+      if (els.acidReviveOverlay) els.acidReviveOverlay.classList.add('hidden');
+      if (els.acidCloudOverlay) els.acidCloudOverlay.classList.add('hidden');
     }
 
     function leaveCurrentBattleRoom() {
@@ -3147,7 +3193,9 @@
       if (ev.ticker) {
         pushBattleTicker(ev.ticker);
       }
-      if (ev.targetId === state.battle.playerId) {
+      const isTargetedToMe = ev.targetId === state.battle.playerId
+        || (ev.targetId === 'ALL_OTHERS' && ev.senderId !== state.battle.playerId);
+      if (isTargetedToMe) {
         if (ev.effect === 'cloud') {
           state.battle.cloudUntil = Date.now() + 3500;
           playSfx('attacked');
@@ -3166,9 +3214,11 @@
 
       if (now < state.battle.cloudUntil) {
         els.battleCloudOverlay.classList.remove('hidden');
+        if (els.acidCloudOverlay) els.acidCloudOverlay.classList.remove('hidden');
         needRecheck = true;
       } else {
         els.battleCloudOverlay.classList.add('hidden');
+        if (els.acidCloudOverlay) els.acidCloudOverlay.classList.add('hidden');
       }
 
       if (now < state.battle.shakeUntil) {
@@ -3592,91 +3642,104 @@
         state.battle.perfectStreak = 0;
         state.battle.errorStreak = 0;
         state.battle.itemCharges = 0;
-        state.battle.mudUntil = 0;
-        state.battle.snailUntil = 0;
-        state.battle.feverUntil = 0;
-        state.completedLineStrokes = 0;
-        state.completedLineChars = 0;
-        state.completedLineCorrectChars = 0;
-      } else if (room.status === 'countdown' && !state.battle.countdownTimerId) {
-        beginBattleCountdown(room.countdownStartAt || Date.now());
-      } else if (room.status === 'racing') {
-        if (state.battle.countdownTimerId) {
-          clearInterval(state.battle.countdownTimerId);
-          state.battle.countdownTimerId = null;
-        }
-        els.battleCountdownBanner.classList.add('hidden');
-        startTimerIfNeeded();
-        if (room.workKind === 'acid') {
-          els.battleTypingBox.classList.add('hidden');
-          els.acidRainBox.classList.remove('hidden');
-          if (!state.battle.acidTimerId && !state.battle.finished) {
-            startAcidRainGame();
-          }
-        } else if (!state.battle.finished) {
-          els.acidRainBox.classList.add('hidden');
-          els.battleTypingBox.classList.remove('hidden');
-          els.battleInput.disabled = false;
-        }
+        els.battleResultCard.classList.add('hidden');
+        els.battleQuizBanner.classList.add('hidden');
+      } else if (room.status === 'countdown' && room.countdownStartAt && !state.battle.countdownTimerId) {
+        beginBattleCountdown(room.countdownStartAt);
+      } else if (room.status === 'racing' && room.workKind === 'acid' && !state.battle.acidTimerId && !state.battle.finished && !state.battle.acidReviving) {
+        els.battleTypingBox.classList.add('hidden');
+        els.acidRainBox.classList.remove('hidden');
+        startAcidRainGame();
       }
 
       renderBattleView();
     }
 
-    function schedulePopQuiz() {
-      if (state.battle.quizTimerId) clearTimeout(state.battle.quizTimerId);
-      state.battle.quizTimerId = setTimeout(() => {
-        const room = state.battle.roomData;
-        if (!room || room.status !== 'racing' || state.battle.finished || room.workKind === 'acid') return;
-        const quiz = POP_QUIZ_BANK[Math.floor(Math.random() * POP_QUIZ_BANK.length)];
-        state.battle.activeQuiz = quiz;
-        els.battleQuizQuestion.textContent = quiz.q;
-        els.battleQuizInput.value = '';
-        els.battleQuizBanner.classList.remove('hidden');
-        playSfx('combo');
-        pushBattleTicker(`⚡ 돌발 문학 퀴즈 등장! 정답을 맞히면 진행률 +10% 보너스!`);
+    const ACID_REVIVE_SENTENCES = [
+      '죽는 날까지 하늘을 우러러',
+      '별을 노래하는 마음으로',
+      '산에는 꽃 피네 갈 봄 여름 없이',
+      '내를 건너서 숲으로 고개를 넘어서 마을로',
+      '오늘 밤에도 별이 바람에 스치운다.'
+    ];
 
-        setTimeout(() => {
-          if (state.battle.activeQuiz === quiz) {
-            state.battle.activeQuiz = null;
-            els.battleQuizBanner.classList.add('hidden');
-          }
-        }, 12000);
-      }, 9000);
+    function startAcidReviveChallenge() {
+      if (state.battle.acidReviving || state.battle.finished) return;
+      state.battle.acidReviving = true;
+      state.battle.acidWords = [];
+      renderAcidRainArena();
+
+      const sentence = ACID_REVIVE_SENTENCES[Math.floor(Math.random() * ACID_REVIVE_SENTENCES.length)];
+      state.battle.acidReviveSentence = sentence;
+      state.battle.acidReviveDeadline = Date.now() + 12000;
+
+      els.acidRainInput.disabled = true;
+      els.acidReviveSentence.textContent = sentence;
+      els.acidReviveInput.value = '';
+      els.acidReviveTimer.textContent = '12초';
+      els.acidReviveOverlay.classList.remove('hidden');
+      setTimeout(() => els.acidReviveInput.focus(), 20);
+      playSfx('attacked');
+      pushBattleTicker(`⚡ [${state.studentName}]님 생명 소진! 패자부활전 문장 미션에 도전합니다!`);
+
+      if (state.battle.acidReviveTimerId) clearInterval(state.battle.acidReviveTimerId);
+      state.battle.acidReviveTimerId = setInterval(() => {
+        if (!state.battle.acidReviving) {
+          clearInterval(state.battle.acidReviveTimerId);
+          state.battle.acidReviveTimerId = null;
+          return;
+        }
+        const remainSec = Math.max(0, Math.ceil((state.battle.acidReviveDeadline - Date.now()) / 1000));
+        els.acidReviveTimer.textContent = `${remainSec}초`;
+        if (remainSec <= 0) {
+          clearInterval(state.battle.acidReviveTimerId);
+          state.battle.acidReviveTimerId = null;
+          state.battle.acidReviving = false;
+          els.acidReviveOverlay.classList.add('hidden');
+          state.battle.finished = true;
+          els.acidRainInput.disabled = true;
+          emitBattleEvent({
+            ticker: `💧 [${state.studentName}]님이 패자부활전 시간 초과로 최종 ${state.battle.acidScore}점으로 마감했습니다.`
+          });
+          syncMyBattleProgress(true);
+        }
+      }, 200);
     }
 
-    function submitPopQuizAnswer() {
-      const quiz = state.battle.activeQuiz;
-      const room = state.battle.roomData;
-      if (!quiz || !room) return;
-      const ans = (els.battleQuizInput.value || '').trim();
-      if (!ans) return;
+    function submitAcidReviveSentence() {
+      if (!state.battle.acidReviving) return;
+      const typed = (els.acidReviveInput.value || '').trim();
+      if (!typed) return;
 
-      if (ans === quiz.a) {
-        state.battle.activeQuiz = null;
-        els.battleQuizBanner.classList.add('hidden');
-        playSfx('item');
-        const lines = room.lines || [];
-        if (state.battle.linePos + 1 < lines.length) {
-          state.battle.linePos++;
-          els.battleInput.value = '';
-          renderBattleTypingStep();
+      if (typed === state.battle.acidReviveSentence) {
+        if (state.battle.acidReviveTimerId) {
+          clearInterval(state.battle.acidReviveTimerId);
+          state.battle.acidReviveTimerId = null;
         }
+        state.battle.acidReviving = false;
+        state.battle.acidLives = 3;
+        els.acidReviveOverlay.classList.add('hidden');
+        els.acidRainInput.disabled = false;
+        els.acidRainInput.focus();
+        updateAcidRainHud();
+        playSfx('win');
         emitBattleEvent({
-          ticker: `🎉 [${state.studentName}]님이 돌발 퀴즈 정답('${quiz.a}')을 맞혀 보너스 점프를 획득했습니다!`
+          ticker: `🔥 기적의 부활! [${state.studentName}]님이 패자부활전을 통과해 생명 3/5로 복귀했습니다!`
         });
         syncMyBattleProgress(true);
-        els.battleInput.focus();
       } else {
         playSfx('attacked');
-        els.battleQuizInput.value = '';
-        els.battleQuizInput.placeholder = '오답! 다시 도전';
+        els.acidReviveInput.value = '';
+        els.acidReviveInput.placeholder = '오타가 있어요! 문장을 끝까지 정확히 입력해 주세요';
       }
     }
 
     // 산성비 서바이벌 게임 루프
     function startAcidRainGame() {
       if (state.battle.acidTimerId) clearInterval(state.battle.acidTimerId);
+      if (state.battle.acidReviveTimerId) clearInterval(state.battle.acidReviveTimerId);
+      state.battle.acidReviving = false;
+      els.acidReviveOverlay.classList.add('hidden');
       const roomForWords = state.battle.roomData;
       const wordPool = (roomForWords && Array.isArray(roomForWords.lines) && roomForWords.lines.length > 0)
         ? roomForWords.lines
@@ -3717,6 +3780,10 @@
           return;
         }
 
+        if (state.battle.acidReviving) {
+          return;
+        }
+
         tickCount++;
         // 새 단어 생성 (약 1.8초마다)
         if (tickCount % 9 === 0 && state.battle.acidWords.length < 7) {
@@ -3739,12 +3806,7 @@
         renderAcidRainArena();
 
         if (state.battle.acidLives <= 0) {
-          state.battle.finished = true;
-          els.acidRainInput.disabled = true;
-          emitBattleEvent({
-            ticker: `💧 [${state.studentName}]님이 산성비 서바이벌에서 최종 ${state.battle.acidScore}점을 기록했습니다!`
-          });
-          syncMyBattleProgress(true);
+          startAcidReviveChallenge();
         } else if (tickCount % 5 === 0) {
           syncMyBattleProgress(false);
         }
@@ -3794,9 +3856,10 @@
           const sorted = getSortedBattlePlayers();
           const target = sorted.find((p) => p.id !== state.battle.playerId);
           emitBattleEvent({
-            targetId: target ? target.id : null,
+            senderId: state.battle.playerId,
+            targetId: target ? target.id : 'ALL_OTHERS',
             effect: 'cloud',
-            ticker: `★ [${state.studentName}]님이 황금 용어 '${hit.word}'(+150점)를 격추했습니다!`
+            ticker: `★ [${state.studentName}]님이 황금 용어 '${hit.word}'(+150점) 격추! 상대 하늘에 먹구름 발사!`
           });
         }
         syncMyBattleProgress(true);
@@ -4520,37 +4583,73 @@
       }
     });
 
-    // Firebase 실시간 명예의 전당 연결
-    async function initRealtimeLeaderboard() {
-      loadLocalLeaderboard();
+    els.acidReviveSubmitBtn.addEventListener('click', submitAcidReviveSentence);
+    els.acidReviveInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAcidReviveSentence();
+      }
+    });
 
+    function schedulePopQuiz() {
+      if (state.battle.quizTimerId) clearTimeout(state.battle.quizTimerId);
+      state.battle.quizTimerId = setTimeout(() => {
+        const room = state.battle.roomData;
+        if (!room || room.status !== 'racing' || room.workKind === 'acid' || state.battle.finished) return;
+        const quiz = POP_QUIZ_BANK[Math.floor(Math.random() * POP_QUIZ_BANK.length)];
+        state.battle.activeQuiz = quiz;
+        els.battleQuizQuestion.textContent = quiz.q;
+        els.battleQuizInput.value = '';
+        els.battleQuizBanner.classList.remove('hidden');
+      }, 9000);
+    }
+
+    function submitPopQuizAnswer() {
+      const quiz = state.battle.activeQuiz;
+      if (!quiz) return;
+      const ans = (els.battleQuizInput.value || '').trim();
+      if (!ans) return;
+      if (ans === quiz.a) {
+        state.battle.activeQuiz = null;
+        els.battleQuizBanner.classList.add('hidden');
+        const room = state.battle.roomData;
+        const lines = room ? (room.lines || []) : [];
+        if (state.battle.linePos + 1 < lines.length) {
+          state.battle.linePos++;
+          renderBattleTypingStep();
+        }
+        playSfx('item');
+        showBattleEventBanner('⚡ 돌발 퀴즈 정답! 한 줄 점프 보너스를 획득했습니다!', 'reward');
+        emitBattleEvent({
+          ticker: `⚡ [${state.studentName}]님이 돌발 문학 퀴즈 정답('${quiz.a}')을 맞혀 앞으로 점프했습니다!`
+        });
+        syncMyBattleProgress(true);
+      } else {
+        playSfx('attacked');
+        els.battleQuizInput.value = '';
+      }
+    }
+
+    function initRealtimeLeaderboard() {
+      loadLocalLeaderboard();
       if (!firebaseConfig) {
         els.liveSyncBadge.textContent = '이 기기 기록 모드';
         return;
       }
-
       try {
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
+        els.liveSyncBadge.textContent = '전교 실시간 연동';
 
-        authReadyPromise = (async () => {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const res = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = res.user;
-          } else {
-            const res = await signInAnonymously(auth);
-            currentUser = res.user;
-          }
-        })();
-
-        await authReadyPromise;
+        authReadyPromise = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+          ? signInWithCustomToken(auth, __initial_auth_token)
+          : signInAnonymously(auth);
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user;
-          if (!user || !db) return;
-
-          els.liveSyncBadge.textContent = '전교 실시간 연동';
+          if (!user) return;
           const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
           onSnapshot(
             colRef,
