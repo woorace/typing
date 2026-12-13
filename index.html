@@ -3600,6 +3600,24 @@
         state.completedLineCorrectChars = 0;
       } else if (room.status === 'countdown' && !state.battle.countdownTimerId) {
         beginBattleCountdown(room.countdownStartAt || Date.now());
+      } else if (room.status === 'racing') {
+        if (state.battle.countdownTimerId) {
+          clearInterval(state.battle.countdownTimerId);
+          state.battle.countdownTimerId = null;
+        }
+        els.battleCountdownBanner.classList.add('hidden');
+        startTimerIfNeeded();
+        if (room.workKind === 'acid') {
+          els.battleTypingBox.classList.add('hidden');
+          els.acidRainBox.classList.remove('hidden');
+          if (!state.battle.acidTimerId && !state.battle.finished) {
+            startAcidRainGame();
+          }
+        } else if (!state.battle.finished) {
+          els.acidRainBox.classList.add('hidden');
+          els.battleTypingBox.classList.remove('hidden');
+          els.battleInput.disabled = false;
+        }
       }
 
       renderBattleView();
@@ -3826,7 +3844,9 @@
           if (room && room.workKind === 'acid') {
             els.battleTypingBox.classList.add('hidden');
             els.acidRainBox.classList.remove('hidden');
-            startAcidRainGame();
+            if (!state.battle.acidTimerId && !state.battle.finished) {
+              startAcidRainGame();
+            }
           } else {
             els.acidRainBox.classList.add('hidden');
             els.battleTypingBox.classList.remove('hidden');
