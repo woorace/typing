@@ -3677,6 +3677,25 @@
     // 산성비 서바이벌 게임 루프
     function startAcidRainGame() {
       if (state.battle.acidTimerId) clearInterval(state.battle.acidTimerId);
+      const roomForWords = state.battle.roomData;
+      const wordPool = (roomForWords && Array.isArray(roomForWords.lines) && roomForWords.lines.length > 0)
+        ? roomForWords.lines
+        : CORE_TERMS.map((t) => t.word);
+
+      let tickCount = 0;
+      const spawnAcidWord = (initialY = 0) => {
+        const term = wordPool[Math.floor(Math.random() * wordPool.length)];
+        const isGolden = Math.random() < 0.22;
+        state.battle.acidWords.push({
+          id: `w_${Date.now()}_${Math.random()}`,
+          word: term,
+          x: 8 + Math.random() * 72,
+          y: initialY,
+          speed: 1.5 + Math.min(2.2, tickCount * 0.008),
+          isGolden
+        });
+      };
+
       state.battle.acidWords = [];
       state.battle.acidLives = 5;
       state.battle.acidScore = 0;
@@ -3685,10 +3704,14 @@
       els.acidRainInput.focus();
       updateAcidRainHud();
 
-      let tickCount = 0;
+      // 시작 직후 참가 학생 화면에서도 첫 단어 2개가 즉시 내려오도록 배치
+      spawnAcidWord(4);
+      spawnAcidWord(18);
+      renderAcidRainArena();
+
       state.battle.acidTimerId = setInterval(() => {
         const room = state.battle.roomData;
-        if (!room || room.status !== 'racing' || state.battle.finished) {
+        if (!room || room.status === 'waiting' || state.battle.finished) {
           clearInterval(state.battle.acidTimerId);
           state.battle.acidTimerId = null;
           return;
@@ -3696,17 +3719,8 @@
 
         tickCount++;
         // 새 단어 생성 (약 1.8초마다)
-        if (tickCount % 9 === 1 && state.battle.acidWords.length < 7) {
-          const term = CORE_TERMS[Math.floor(Math.random() * CORE_TERMS.length)].word;
-          const isGolden = Math.random() < 0.22;
-          state.battle.acidWords.push({
-            id: `w_${Date.now()}_${Math.random()}`,
-            word: term,
-            x: 8 + Math.random() * 76,
-            y: 0,
-            speed: 1.5 + Math.min(2.2, tickCount * 0.008),
-            isGolden
-          });
+        if (tickCount % 9 === 0 && state.battle.acidWords.length < 7) {
+          spawnAcidWord(0);
         }
 
         // 낙하 이동 및 바닥 충돌 체크
@@ -3826,19 +3840,24 @@
           playSfx('combo');
 
           const room = state.battle.roomData;
-          if (room && state.battle.isHost && room.status === 'countdown') {
-            if (db && currentUser) {
-              try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
-                await updateDoc(roomRef, { status: 'racing' });
-              } catch (e) {
+          if (room && room.status === 'countdown') {
+            if (state.battle.isHost) {
+              if (db && currentUser) {
+                try {
+                  const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_rooms', room.roomCode);
+                  await updateDoc(roomRef, { status: 'racing' });
+                } catch (e) {
+                  room.status = 'racing';
+                }
+              } else {
                 room.status = 'racing';
+                broadcastLocalRoomState();
               }
+              startAiBotsSimulation();
             } else {
+              // 참가 학생 기기도 서버 스냅샷 도착 전 카운트다운 종료 시 즉시 진행 상태로 전환
               room.status = 'racing';
-              broadcastLocalRoomState();
             }
-            startAiBotsSimulation();
           }
 
           if (room && room.workKind === 'acid') {
