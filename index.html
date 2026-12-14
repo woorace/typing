@@ -664,18 +664,22 @@
                 <span class="text-[11px] text-sky-200">★ 황금 용어를 맞히면 상대방에게 먹구름 방해 발사!</span>
               </div>
               <div id="acidRainArena" class="relative w-full h-44 bg-gradient-to-b from-sky-900 via-sky-800 to-slate-900 rounded-2xl border-2 border-sky-700 overflow-hidden select-none">
-                <!-- 산성비 전용 먹구름 방해 오버레이 -->
-                <div id="acidCloudOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/90 backdrop-blur-xs flex items-center justify-center text-white text-xs sm:text-sm font-extrabold px-4 text-center">
-                  ☁️ 상대방의 황금 용어 격추! 3.5초간 먹구름이 산성비 하늘을 가립니다!
+                <!-- 상대방 황금 용어 격추 시 발동되는 먹구름 방해 오버레이 -->
+                <div id="acidCloudOverlay" class="hidden pointer-events-none absolute inset-0 z-20 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center text-white text-xs sm:text-sm font-extrabold gap-2 px-3 text-center">
+                  <span>☁️ 상대방이 황금 용어를 맞혀 소나기 먹구름이 하늘을 가렸습니다!</span>
                 </div>
-                <!-- 패자부활전 오버레이 (생명 0/5 도달 시 제한 시간 내 문장 입력으로 부활) -->
+                <!-- 패자부활전 오버레이 (생명 0/5 도달 시 목표 타수 이상으로 문장 입력 시 부활) -->
                 <div id="acidReviveOverlay" class="hidden absolute inset-0 z-30 bg-rose-950/95 p-3 flex flex-col items-center justify-center gap-1.5 text-center text-white">
-                  <div class="flex items-center gap-2 text-xs font-extrabold text-amber-300">
-                    <span>⚡ 패자부활전! 제한 시간 안에 아래 문장을 정확히 치면 부활 (생명 3/5)</span>
+                  <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-amber-300">
+                    <span>⚡ 패자부활전! 목표 180타/분 이상으로 문장을 완성하면 부활 (생명 3/5)</span>
+                    <span id="acidReviveCpmBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">현재 0타/분</span>
                     <span id="acidReviveTimer" class="px-2 py-0.5 rounded-full bg-rose-600 text-white">12초</span>
                   </div>
                   <div id="acidReviveSentence" class="font-serif text-sm sm:text-base font-bold text-white bg-white/10 px-3 py-1 rounded-xl border border-rose-400/50">
                     죽는 날까지 하늘을 우러러
+                  </div>
+                  <div id="acidReviveStatus" class="text-[11px] font-bold text-rose-200 h-4">
+                    입력을 시작하면 타수가 실시간으로 측정됩니다.
                   </div>
                   <div class="w-full max-w-md flex items-center gap-1.5">
                     <input
@@ -685,7 +689,7 @@
                       autocorrect="off"
                       autocapitalize="off"
                       spellcheck="false"
-                      placeholder="위 문장을 그대로 입력하고 Enter ↵"
+                      placeholder="위 문장을 목표 타수 이상으로 정확히 입력하고 Enter ↵"
                       class="flex-1 text-xs sm:text-sm font-bold text-ink bg-white px-3 py-1.5 rounded-xl focus:outline-none"
                     />
                     <button type="button" id="acidReviveSubmitBtn" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold cursor-pointer shrink-0">
@@ -1661,6 +1665,8 @@
         acidScore: 0,
         acidReviving: false,
         acidReviveSentence: '',
+        acidReviveStartedAt: 0,
+        acidReviveTargetCpm: 180,
         acidReviveDeadline: 0,
         acidReviveTimerId: null,
         lastLeaderId: null
@@ -1754,8 +1760,10 @@
       acidRainArena: document.getElementById('acidRainArena'),
       acidCloudOverlay: document.getElementById('acidCloudOverlay'),
       acidReviveOverlay: document.getElementById('acidReviveOverlay'),
+      acidReviveCpmBadge: document.getElementById('acidReviveCpmBadge'),
       acidReviveTimer: document.getElementById('acidReviveTimer'),
       acidReviveSentence: document.getElementById('acidReviveSentence'),
+      acidReviveStatus: document.getElementById('acidReviveStatus'),
       acidReviveInput: document.getElementById('acidReviveInput'),
       acidReviveSubmitBtn: document.getElementById('acidReviveSubmitBtn'),
       acidRainInput: document.getElementById('acidRainInput'),
@@ -3670,17 +3678,26 @@
       renderAcidRainArena();
 
       const sentence = ACID_REVIVE_SENTENCES[Math.floor(Math.random() * ACID_REVIVE_SENTENCES.length)];
+      const strokes = countKeystrokes(sentence);
+      // 문장 길이에 맞춰 현실적인 제한 시간 계산 (목표 180타/분 기준 + 여유 시간)
+      const targetCpm = 180;
+      const maxSec = Math.max(10, Math.min(18, Math.ceil((strokes / targetCpm) * 60) + 4));
+
       state.battle.acidReviveSentence = sentence;
-      state.battle.acidReviveDeadline = Date.now() + 12000;
+      state.battle.acidReviveTargetCpm = targetCpm;
+      state.battle.acidReviveStartedAt = 0;
+      state.battle.acidReviveDeadline = Date.now() + maxSec * 1000;
 
       els.acidRainInput.disabled = true;
       els.acidReviveSentence.textContent = sentence;
       els.acidReviveInput.value = '';
-      els.acidReviveTimer.textContent = '12초';
+      els.acidReviveCpmBadge.textContent = `현재 0타/분 (목표 ${targetCpm}타↑)`;
+      els.acidReviveStatus.textContent = `제한 시간 ${maxSec}초 안에 ${targetCpm}타/분 이상으로 정확히 입력하세요!`;
+      els.acidReviveTimer.textContent = `${maxSec}초`;
       els.acidReviveOverlay.classList.remove('hidden');
       setTimeout(() => els.acidReviveInput.focus(), 20);
       playSfx('attacked');
-      pushBattleTicker(`⚡ [${state.studentName}]님 생명 소진! 패자부활전 문장 미션에 도전합니다!`);
+      pushBattleTicker(`⚡ [${state.studentName}]님 생명 소진! 패자부활전(${targetCpm}타/분 도전)을 시작합니다!`);
 
       if (state.battle.acidReviveTimerId) clearInterval(state.battle.acidReviveTimerId);
       state.battle.acidReviveTimerId = setInterval(() => {
@@ -3691,6 +3708,11 @@
         }
         const remainSec = Math.max(0, Math.ceil((state.battle.acidReviveDeadline - Date.now()) / 1000));
         els.acidReviveTimer.textContent = `${remainSec}초`;
+        if (state.battle.acidReviveStartedAt) {
+          const elapsed = Math.max(0.5, (Date.now() - state.battle.acidReviveStartedAt) / 1000);
+          const liveCpm = Math.round((countKeystrokes(els.acidReviveInput.value || '') / elapsed) * 60);
+          els.acidReviveCpmBadge.textContent = `현재 ${liveCpm}타/분 (목표 ${targetCpm}타↑)`;
+        }
         if (remainSec <= 0) {
           clearInterval(state.battle.acidReviveTimerId);
           state.battle.acidReviveTimerId = null;
@@ -3699,6 +3721,7 @@
           state.battle.finished = true;
           els.acidRainInput.disabled = true;
           emitBattleEvent({
+            senderId: state.battle.playerId,
             ticker: `💧 [${state.studentName}]님이 패자부활전 시간 초과로 최종 ${state.battle.acidScore}점으로 마감했습니다.`
           });
           syncMyBattleProgress(true);
@@ -3711,27 +3734,42 @@
       const typed = (els.acidReviveInput.value || '').trim();
       if (!typed) return;
 
-      if (typed === state.battle.acidReviveSentence) {
-        if (state.battle.acidReviveTimerId) {
-          clearInterval(state.battle.acidReviveTimerId);
-          state.battle.acidReviveTimerId = null;
-        }
-        state.battle.acidReviving = false;
-        state.battle.acidLives = 3;
-        els.acidReviveOverlay.classList.add('hidden');
-        els.acidRainInput.disabled = false;
-        els.acidRainInput.focus();
-        updateAcidRainHud();
-        playSfx('win');
-        emitBattleEvent({
-          ticker: `🔥 기적의 부활! [${state.studentName}]님이 패자부활전을 통과해 생명 3/5로 복귀했습니다!`
-        });
-        syncMyBattleProgress(true);
-      } else {
+      if (typed !== state.battle.acidReviveSentence) {
         playSfx('attacked');
-        els.acidReviveInput.value = '';
-        els.acidReviveInput.placeholder = '오타가 있어요! 문장을 끝까지 정확히 입력해 주세요';
+        els.acidReviveStatus.textContent = '오타가 있습니다! 지우지 않고 틀린 글자만 고쳐 다시 Enter를 누르세요.';
+        return;
       }
+
+      const started = state.battle.acidReviveStartedAt || (Date.now() - 3000);
+      const elapsedSec = Math.max(0.8, (Date.now() - started) / 1000);
+      const achievedCpm = Math.round((countKeystrokes(typed) / elapsedSec) * 60);
+      const targetCpm = state.battle.acidReviveTargetCpm || 180;
+
+      if (achievedCpm < targetCpm) {
+        playSfx('attacked');
+        state.battle.acidReviveStartedAt = 0;
+        els.acidReviveInput.value = '';
+        els.acidReviveCpmBadge.textContent = `기록 ${achievedCpm}타/분 (미달)`;
+        els.acidReviveStatus.textContent = `아쉽습니다! ${achievedCpm}타/분입니다. ${targetCpm}타/분 이상으로 다시 빠르게 도전하세요!`;
+        return;
+      }
+
+      if (state.battle.acidReviveTimerId) {
+        clearInterval(state.battle.acidReviveTimerId);
+        state.battle.acidReviveTimerId = null;
+      }
+      state.battle.acidReviving = false;
+      state.battle.acidLives = 3;
+      els.acidReviveOverlay.classList.add('hidden');
+      els.acidRainInput.disabled = false;
+      els.acidRainInput.focus();
+      updateAcidRainHud();
+      playSfx('win');
+      emitBattleEvent({
+        senderId: state.battle.playerId,
+        ticker: `🔥 기적의 부활! [${state.studentName}]님이 ${achievedCpm}타/분으로 패자부활전을 통과해 생명 3/5로 복귀했습니다!`
+      });
+      syncMyBattleProgress(true);
     }
 
     // 산성비 서바이벌 게임 루프
@@ -3748,7 +3786,7 @@
       let tickCount = 0;
       const spawnAcidWord = (initialY = 0) => {
         const term = wordPool[Math.floor(Math.random() * wordPool.length)];
-        const isGolden = Math.random() < 0.22;
+        const isGolden = Math.random() < 0.35;
         state.battle.acidWords.push({
           id: `w_${Date.now()}_${Math.random()}`,
           word: term,
@@ -3838,6 +3876,9 @@
       const typed = (els.acidRainInput.value || '').trim();
       if (!typed || state.battle.finished) return;
       els.acidRainInput.value = '';
+      setTimeout(() => {
+        if (!state.battle.finished) els.acidRainInput.value = '';
+      }, 0);
 
       const idx = state.battle.acidWords.findIndex((w) => w.word === typed);
       if (idx !== -1) {
@@ -3853,13 +3894,11 @@
         updateBattleComboAndItemUI();
 
         if (hit.isGolden) {
-          const sorted = getSortedBattlePlayers();
-          const target = sorted.find((p) => p.id !== state.battle.playerId);
           emitBattleEvent({
             senderId: state.battle.playerId,
-            targetId: target ? target.id : 'ALL_OTHERS',
+            targetId: 'ALL_OTHERS',
             effect: 'cloud',
-            ticker: `★ [${state.studentName}]님이 황금 용어 '${hit.word}'(+150점) 격추! 상대 하늘에 먹구름 발사!`
+            ticker: `★ [${state.studentName}]님이 황금 용어 '${hit.word}'(+150점) 격추! 모든 상대방 하늘에 먹구름 발사!`
           });
         }
         syncMyBattleProgress(true);
@@ -4151,6 +4190,7 @@
           renderBattleTypingStep();
         }
       }
+      applyBattleDebuffVisuals();
       checkBattleAllFinished();
     }
 
@@ -4575,6 +4615,14 @@
       }
     });
 
+    els.acidRainInput.addEventListener('input', () => {
+      if (state.battle.finished || state.battle.acidReviving) return;
+      const typed = (els.acidRainInput.value || '').trim();
+      if (typed && state.battle.acidWords.some((w) => w.word === typed)) {
+        submitAcidRainWord();
+      }
+    });
+
     els.acidRainInput.addEventListener('keydown', (e) => {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter' || e.key === ' ') {
@@ -4584,6 +4632,15 @@
     });
 
     els.acidReviveSubmitBtn.addEventListener('click', submitAcidReviveSentence);
+    els.acidReviveInput.addEventListener('input', () => {
+      if (!state.battle.acidReviving) return;
+      if (!state.battle.acidReviveStartedAt && els.acidReviveInput.value.length > 0) {
+        state.battle.acidReviveStartedAt = Date.now();
+      }
+      if ((els.acidReviveInput.value || '').trim() === state.battle.acidReviveSentence) {
+        submitAcidReviveSentence();
+      }
+    });
     els.acidReviveInput.addEventListener('keydown', (e) => {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter') {
