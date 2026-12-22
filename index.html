@@ -1011,7 +1011,7 @@ function confetti(big){
 function openEgg(){
  if($('#egg'))return;
  const d=document.createElement('div');d.id='egg';
- d.innerHTML='<div class="eggbox"><div class="env">✉️</div><div class="letter"><p class="lt">그동안 수고 많았어요</p><p class="sig">-경주T</p></div><button class="btn" id="eggx">닫기</button></div>';
+ d.innerHTML='<div class="eggbox"><div class="env">✉️</div><div class="letter"><p class="lt">그동안 수고 많았어요</p><p class="sig">- 경주T</p></div><button class="btn" id="eggx">닫기</button></div>';
  document.body.appendChild(d);
  const close=()=>{d.remove();};
  d.addEventListener('click',e=>{if(e.target===d||e.target.id==='eggx')close();});
@@ -1031,7 +1031,7 @@ const SEATN=['손 올리기'].concat(SEAT.map(s=>s.name));
 let GSR={};
 const srGet=()=>(ME&&ME.sr)||GSR;
 function srSet(k,v){const o=srGet();if((o[k]||0)>=v)return;if(ME){ME.sr=ME.sr||{};ME.sr[k]=v;persist(true);}else GSR[k]=v;}
-function seatNames(){const s=srGet();return SEATN.map((n,i)=>{if(i===0)return (s.i?'✅ ':'👐 ')+n;const v=s['s'+i]||0;return n+(v?' '+'★'.repeat(v):'');});}
+function seatNames(){const s=srGet();return SEATN.map((n,i)=>{if(i===0)return (s.i?'✅ ':'👐 ')+n;const v=s['s'+i]||0;return n;});}
 function seatStart(){const s=srGet();if(!s.i)return 0;for(let k=1;k<=3;k++)if((s['s'+k]||0)<2)return k;return 1;}
 const WCOMMON=('나 너 노 라 러 로 아 어 오 이 하 허 호 마 머 모 나라 나이 너머 노인 아니 아이 아하 어이 어머니 오리 오이 이어 하나 하하 머리 마리 모아 모임 마음 아침 아홉 올해 어른 오로지 우리 나무 노래 소리 구름 바람 하늘 사랑 이야기 소나기 메밀꽃 이름 마을 고향 친구 가족 아버지 할머니 할아버지 선생님 학교 교실 연필 공책 가방 겨울 눈사람 선물 산타 눈싸움 물고기 썰매 방학 눈송이 호수 노을 저녁 하루 오늘 내일 어제 소망 희망 용기 우정 웃음 미소 한라산 낙동강 모두 나눔 이웃 홀로 달 말 물 불 산 강 봄 꽃 별 눈 비 해 밤 숲 길 집 꿈 책 글 시 시인 화자 비유 은유 직유 운율 반어 역설 풍자 해학 갈등 배경 인물 사건 주제 서사 서정 교훈 감동 상상 표현 운문 산문 동시 수필 희곡 시조 가사 민요 설화 신화 전설 우화 고전 현대 모양 하나 놀이 노을 마라 아래 아들 알림 얼음 언니 안녕 하늘 한글 한강 호랑이 라면 나눔 논 놈 눈물 안아 안내 마당 모래 나라 낙엽 구멍 그림 글씨 기쁨 슬픔 사진 사과 포도 딸기 수박 바다 파도 하루 도시 마차 차례 차가워 코끼리 토끼 쿠키 치마 풍선 피리 프로 포근 푸른 파랑 두꺼비 꿈속 까치 뿌리 쓰기 짜다 꾀꼬리 예쁜 뜨개 빠른 쏘다 얘기 계절 예의').split(' ');
 const HGUL=/^[가-힣]+$/;
@@ -1135,7 +1135,7 @@ function handDiagram(){
 function viewHands(){
  const s=srGet();
  V.innerHTML=stageTabs(seatNames(),0,'','')+'<div class="panel intro">'+
- '<h2>열 손가락으로 치면 눈이 덜 바빠요</h2>'+
+ '<h2>열 손가락으로 치면 자판을 보지 않아도 돼요</h2>'+
  '<div class="cmp"><div class="c1"><b>🦅 독수리 타법</b>한 손가락으로 글쇠를 눈으로 찾아요.<br>자판을 계속 쳐다봐야 해서 느리고 눈이 피곤해요.</div><div class="c2"><b>🖐️ 열 손가락 타법</b>손가락마다 맡은 글쇠가 있어요.<br>자판을 안 보고도 칠 수 있어서 빨라져요.</div></div>'+
  '<h3>손가락을 올려 두는 자리 (기본 자리)</h3>'+handDiagram()+
  '<ul class="rules"><li><b>왼손은 자음, 오른손은 모음</b>을 쳐요. 글자는 자음 → 모음 순서라 두 손이 번갈아 움직여요.</li><li><b>ㄹ과 ㅓ에는 작은 돌기</b>가 있어요. 키보드를 안 보고도 검지가 제자리를 찾게 해 주는 표시예요.</li><li><b>같은 색 글쇠는 같은 손가락</b> 담당이에요. 아래 자판의 색깔을 한번 보세요.</li><li>한 글쇠를 친 뒤에는 손가락을 <b>다시 기본 자리로</b> 돌려놓아요.</li></ul>'+
