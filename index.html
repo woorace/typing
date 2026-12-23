@@ -577,6 +577,40 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes crawl{0%{transform:rotate(-100deg)}100%{transform:rotate(260deg)}}
 .pw .kk{animation:kick calc(var(--cd,1.2s)/3) ease-in-out infinite alternate}.pw .kk.b{animation-direction:alternate-reverse}@keyframes kick{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 .swm{width:78px;height:38px;top:1px}.swm b{line-height:0}.swt::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:rgba(70,170,240,.45);z-index:2;pointer-events:none}
+
+.swarm{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,36px);margin-bottom:4px}
+.swmid{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nxw{font-size:13px;font-weight:800;color:#3b6f99;background:rgba(255,255,255,.7);border-radius:999px;padding:1px 12px}
+.armc{position:relative;width:78px;height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:.6;transition:opacity .15s}
+.armc em{position:absolute;bottom:-2px;font-style:normal;font-size:12px;font-weight:900;background:#fff;border:2px solid #bcd6ec;border-radius:999px;padding:0 9px;color:#5a7f9c;z-index:2}
+.armc.on{opacity:1}.armc.on em{background:#2f8be0;border-color:#2f8be0;color:#fff;animation:brp .35s infinite alternate}
+.armc .am{width:60px;height:104px;transform-origin:50% 94%;transform:rotate(-155deg);margin-bottom:12px}
+.armc.R .am{transform:rotate(155deg)}
+.armc svg{width:100%;height:100%;overflow:visible}.armc.R svg{transform:scaleX(-1)}
+.armc.go.L .am{animation:stL .5s ease-out}.armc.go.R .am{animation:stR .5s ease-out}
+@keyframes stL{0%{transform:rotate(-155deg)}32%{transform:rotate(6deg)}55%{transform:rotate(6deg)}100%{transform:rotate(-155deg)}}
+@keyframes stR{0%{transform:rotate(155deg)}32%{transform:rotate(-6deg)}55%{transform:rotate(-6deg)}100%{transform:rotate(155deg)}}
+.armc.go::after{content:'💦';position:absolute;top:-4px;font-size:24px;animation:spo .5s ease-out forwards;pointer-events:none}.armc.L.go::after{left:12px}.armc.R.go::after{right:12px}
+@keyframes spo{0%{opacity:0;transform:translateY(14px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-8px) scale(1.3)}}
+.armc.br .am{transform:rotate(-155deg)}
+.swrow{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+
+.acpl{position:absolute;left:0;right:0;bottom:2px;height:26px;display:flex;justify-content:space-around;align-items:center;z-index:4;pointer-events:none;gap:2px;padding:0 4px}
+.acp{display:flex;align-items:center;gap:4px;background:rgba(10,30,20,.72);border:2px solid var(--c);border-radius:999px;padding:0 9px 0 3px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;max-width:170px;overflow:hidden}
+.acp .av{font-style:normal;font-size:14px;background:var(--c);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}.acp b{overflow:hidden;text-overflow:ellipsis}.acp u{text-decoration:none;font-size:11px}
+.acp.me{box-shadow:0 0 0 2px #fff6}.acp.dead{opacity:.45}.acp.zap{animation:zap .35s}@keyframes zap{40%{transform:translateY(-5px) scale(1.15)}}
+.acb{position:absolute;height:5px;margin-top:-2px;transform-origin:0 50%;background:linear-gradient(90deg,var(--c),#fff);box-shadow:0 0 10px var(--c);border-radius:3px;z-index:3;animation:acbf .4s forwards;pointer-events:none}@keyframes acbf{0%{opacity:1}100%{opacity:0;height:1px}}
+.flake.by{border-color:var(--c);box-shadow:0 0 18px var(--c)}
+.flake.aiT{outline:2px dashed #9be15d;outline-offset:2px}.flake.aiT::after{content:'🤖';position:absolute;right:-8px;top:-14px;font-size:15px}
+.acid.storm{box-shadow:inset 0 0 70px rgba(120,170,255,.55);animation:stm .6s infinite alternate}@keyframes stm{to{box-shadow:inset 0 0 110px rgba(160,200,255,.8)}}
+
+.rvs{position:absolute;left:330px;right:10px;top:46px;display:flex;justify-content:space-around;align-items:flex-end;z-index:3;pointer-events:none}
+.rv{position:relative;display:flex;flex-direction:column;align-items:center;min-width:56px}
+.rv::after{content:'';position:absolute;left:-6px;right:-6px;bottom:22px;height:14px;border-radius:50%;background:rgba(255,255,255,.75);z-index:0}
+.rvk{position:relative;z-index:1;width:48px;height:60px;margin-bottom:8px;animation:rvb 1.4s infinite ease-in-out}.rvk svg{width:100%;height:100%;display:block}@keyframes rvb{50%{transform:translateY(-4px)}}
+.rvk .m1,.rvk .m2,.rvk .tr{display:none}.rvk.open .m0{display:none}.rvk.open .m1{display:block}.rvk.chew .m0{animation:chw .2s 3}.rvk.cry .m0{display:none}.rvk.cry .m2{display:block}.rvk.cry .tr{display:block}.rvk.grow{animation:kg .8s}
+.rvn{position:relative;z-index:1;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);border-radius:999px;padding:0 8px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvt{font-size:11px;font-weight:800;color:#2a5c8a;margin-top:1px}
+.rvc{display:none;position:absolute;top:-14px;font-style:normal;font-size:18px;z-index:2}
 @media (prefers-reduced-motion:reduce){.flake,.ub,.jp b,.gd{animation:none}}
 </style>
 </head>
@@ -1003,6 +1037,7 @@ const norm=s=>s.replace(/…+/g,'...').replace(/[“”]/g,'"').replace(/[‘’
 // ---------- 영어 연습 자료 ----------
 const EWNAMES=['1단계 · 짧은 낱말','2단계 · 중간 낱말','3단계 · 긴 낱말'];
 const EWORDS=[[["age", "시대, 나이"], ["bog", "늪"], ["fox", "여우"], ["nap", "낮잠"], ["wit", "재치"], ["dogs", "개들"], ["fear", "두려움"], ["frog", "개구리"], ["gods", "신들"], ["gold", "금"], ["hare", "산토끼"], ["hope", "희망"], ["jump", "뛰다"], ["lazy", "게으른"], ["leap", "껑충 뛰다"], ["liar", "거짓말쟁이"], ["life", "삶"], ["luck", "행운"], ["oaks", "참나무"], ["pink", "분홍색의"], ["pure", "순수한"], ["race", "경주"], ["ripe", "잘 익은"], ["roof", "지붕"], ["ruby", "루비"], ["slow", "느린"], ["soul", "영혼, 마음"], ["sour", "신, 시큼한"], ["tune", "곡조"], ["vine", "덩굴"], ["wall", "벽, 담"], ["wise", "현명한"], ["wolf", "늑대"], ["birds", "새들"], ["bored", "지루한"], ["crumb", "부스러기"], ["cynic", "냉소가"], ["early", "일찍"], ["exist", "존재하다"], ["fatal", "치명적인"], ["fleas", "벼룩"], ["flock", "떼, 무리"], ["gains", "이득"], ["haste", "서두름"], ["judge", "심판, 판단하다"], ["night", "밤"], ["noble", "고귀한"], ["pains", "고통, 수고"], ["peace", "평화"], ["penny", "1페니 동전"], ["price", "가격"], ["reach", "닿다"], ["sheep", "양"], ["souls", "영혼"], ["stars", "별들"], ["storm", "폭풍"], ["swing", "그네"], ["tired", "피곤한"], ["trick", "속임수, 요령"], ["truth", "진실"], ["union", "결합, 연합"], ["value", "가치"]], [["annoys", "짜증나게 하다"], ["bright", "밝은"], ["cattle", "소 떼"], ["clever", "영리한"], ["column", "기둥"], ["dreary", "따분한, 음울한"], ["excess", "지나침"], ["finish", "끝내다, 결승"], ["flying", "날아가는"], ["garden", "정원"], ["gilded", "금박을 입힌"], ["grapes", "포도"], ["gutter", "시궁창"], ["hungry", "배고픈"], ["policy", "방침"], ["prince", "왕자"], ["proper", "알맞은, 제대로 된"], ["public", "공개된, 대중의"], ["rabbit", "토끼"], ["rarely", "좀처럼 ~않는"], ["resist", "저항하다"], ["rivers", "강들"], ["shadow", "그림자"], ["simple", "단순한"], ["sister", "자매"], ["sleepy", "졸린"], ["slowly", "천천히"], ["statue", "동상"], ["steady", "꾸준한"], ["tastes", "취향"], ["united", "하나가 된"], ["wasted", "헛된, 낭비된"], ["admired", "존경받는"], ["burning", "불타는"], ["conquer", "정복하다"], ["daisies", "데이지"], ["despise", "경멸하다"], ["divided", "나뉜"], ["enemies", "적들"], ["fearful", "무서운"], ["forests", "숲들"], ["forgive", "용서하다"], ["hatched", "부화한"], ["healthy", "건강한"], ["honesty", "정직"], ["morning", "아침"], ["perches", "앉다, 걸터앉다"], ["prepare", "준비하다"], ["village", "마을"], ["wealthy", "부유한"]], [["admiring", "감탄하는"], ["artistic", "예술적인"], ["believed", "믿어진"], ["chickens", "병아리, 닭"], ["chillest", "가장 차가운"], ["contempt", "경멸"], ["expenses", "비용"], ["feathers", "깃털"], ["funniest", "가장 웃기는"], ["immortal", "불멸의"], ["interest", "이자, 관심"], ["kindness", "친절"], ["mistakes", "실수"], ["pictures", "그림들"], ["pleasure", "즐거움"], ["shepherd", "양치기"], ["squander", "낭비하다"], ["steadily", "꾸준히"], ["suddenly", "갑자기"], ["symmetry", "대칭"], ["tomorrow", "내일"], ["visitors", "방문객"], ["beautiful", "아름다운"], ["buttercup", "미나리아재비"], ["diligence", "부지런함"], ["gratitude", "감사"], ["important", "중요한"], ["knowledge", "지식"], ["necessity", "필요"], ["sapphires", "사파이어"], ["scattered", "흩어진"], ["seriously", "진지하게"], ["strangest", "가장 이상한"], ["villagers", "마을 사람들"], ["experience", "경험"], ["investment", "투자"], ["moderation", "절제"], ["remarkable", "놀라운, 주목할 만한"], ["reputation", "평판"], ["temptation", "유혹"], ["understand", "이해하다"], ["appearances", "겉모습"], ["considering", "고려하는"], ["councillors", "시의원들"], ["familiarity", "친숙함"], ["necessities", "필수품"], ["persistence", "끈기"], ["unnecessary", "불필요한"], ["unpractical", "비실용적인"], ["weathercock", "풍향계"], ["conversations", "대화들"]]];
+const EBATTLE=["cat", "dog", "pig", "cow", "hen", "fox", "owl", "bat", "ant", "bee", "elk", "emu", "yak", "ram", "rat", "eel", "cod", "sun", "sky", "sea", "sand", "wind", "rain", "snow", "rock", "tree", "leaf", "moon", "star", "cloud", "river", "lake", "hill", "cave", "rose", "lily", "pine", "palm", "fern", "moss", "reed", "bread", "cake", "pie", "jam", "milk", "egg", "rice", "soup", "salt", "corn", "bean", "pear", "plum", "lime", "peach", "apple", "grape", "lemon", "melon", "mango", "candy", "honey", "pizza", "pasta", "red", "blue", "pink", "gray", "gold", "green", "white", "black", "brown", "run", "jump", "swim", "walk", "skip", "hop", "dance", "climb", "throw", "catch", "kick", "pass", "dive", "slide", "roll", "spin", "book", "pen", "desk", "chair", "board", "paper", "ruler", "eraser", "class", "study", "learn", "read", "write", "spell", "math", "art", "music", "hat", "cap", "coat", "shoe", "sock", "boot", "belt", "scarf", "glove", "dress", "shirt", "pants", "bed", "lamp", "door", "wall", "roof", "floor", "stair", "clock", "mirror", "window", "table", "couch", "rug", "car", "bus", "train", "bike", "boat", "ship", "plane", "truck", "taxi", "road", "bridge", "street", "happy", "sad", "angry", "proud", "brave", "shy", "kind", "calm", "eager", "lucky", "silly", "funny", "clever", "gentle", "fierce", "humble", "big", "small", "tall", "short", "long", "wide", "thin", "thick", "fast", "slow", "loud", "quiet", "soft", "hard", "warm", "cool", "hot", "cold", "dry", "wet", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "joy", "fun", "play", "game", "team", "win", "goal", "score", "prize", "medal", "coach", "crowd", "cheer", "mom", "dad", "aunt", "uncle", "cousin", "friend", "neighbor", "teacher", "doctor", "farmer", "baker", "singer", "piece", "break", "leg", "raining", "cats", "dogs", "spill", "beans", "bite", "bullet", "once", "cost", "arm", "hit", "hay", "sack", "bucket", "feet", "cut", "corner", "better", "late", "never", "bird", "fish", "frog", "duck", "goose", "swan", "eagle", "hawk", "crow", "dove", "robin", "parrot", "sparrow", "penguin", "pigeon", "lion", "tiger", "bear", "wolf", "deer", "horse", "zebra", "camel", "panda", "koala", "monkey", "rabbit", "turtle", "snake", "lizard", "dolphin", "whale", "shark", "squid", "crab", "seal", "otter", "beaver", "spring", "summer", "autumn", "winter", "season", "morning", "evening", "night", "noon", "dawn", "dusk", "heart", "mind", "brain", "hand", "foot", "knee", "elbow", "finger", "thumb", "shoulder", "tooth", "smile", "story", "tale", "myth", "dream", "wish", "hope", "fear", "love", "peace", "truth", "faith", "trust", "castle", "knight", "dragon", "wizard", "witch", "fairy", "giant", "pirate", "treasure", "island", "ocean", "desert", "jungle", "forest", "valley", "mountain", "meadow", "harbor", "rocket", "planet", "comet", "orbit", "galaxy", "space", "alien", "robot", "laser", "magnet", "engine", "gadget", "guitar", "piano", "drum", "flute", "violin", "melody", "rhythm", "harmony", "chorus", "lyric", "pencil", "crayon", "marker", "brush", "paint", "canvas", "sketch", "poster", "poem", "novel", "essay", "diary", "letter", "camera", "movie", "photo", "video", "radio", "phone", "email", "text", "click", "mouse", "screen", "laptop", "ticket", "market", "store", "coin", "cash", "price", "sale", "bank", "budget", "shop", "garden", "flower", "seed", "root", "branch", "bloom", "petal", "thorn", "bush", "grass", "thunder", "storm", "breeze", "frost", "fog", "mist", "shower", "rainbow", "sunshine", "blizzard", "tunnel", "tower", "temple", "palace", "museum", "library", "school", "office", "hotel", "airport", "station", "adventure", "journey", "voyage", "quest", "mission", "secret", "mystery", "puzzle", "riddle", "clue", "whisper", "shout", "laugh", "cry", "giggle", "sing", "hum", "yell", "mumble", "gossip", "sweet", "sour", "bitter", "salty", "spicy", "crisp", "fresh", "juicy", "tasty", "crunchy", "gift", "ribbon", "candle", "balloon", "party", "parade", "festival", "holiday", "picnic", "camping", "cozy", "shiny", "dusty", "rusty", "sticky", "fluffy", "bumpy", "gloomy", "breezy", "sunny", "cloudy", "rainy", "snowy", "windy", "stormy", "quick", "quiz", "test", "exam", "grade", "mark", "skill", "talent", "genius", "expert", "beginner", "shadow", "echo", "bubble", "feather", "pebble", "marble", "ladder", "basket", "blanket", "pillow", "yellow", "orange", "purple", "silver", "bronze", "crimson", "violet", "indigo", "scarlet", "turquoise", "borrow", "lend", "share", "trade", "invest", "save", "spend", "earn", "imagine", "create", "invent", "design", "build", "repair", "explore", "discover", "observe", "measure", "active", "careful", "curious", "patient", "honest", "polite", "creative", "generous", "cheerful", "confident", "yesterday", "today", "tomorrow", "weekend", "monday", "friday", "birthday", "vacation", "banana", "cherry", "pumpkin", "tomato", "potato", "carrot", "onion", "garlic", "pepper", "cucumber", "broccoli", "kitten", "puppy", "chick", "lamb", "calf", "foal", "cub", "smooth", "rough", "sharp", "blunt", "tight", "loose", "heavy", "light", "empty", "full", "dash", "sprint", "stroll", "march", "hike", "wander", "roam", "drift", "float", "glide", "soar", "fable", "proverb", "legend", "saying", "quote", "slogan", "motto"];
 const ESNAMES=['1단계 · 이솝 우화 교훈','2단계 · 프랭클린 격언','3단계 · 와일드 경구'];
 const ESENT=[[["Slow and steady wins the race.", "Aesop's Fables", "천천히 꾸준히 가는 쪽이 경주에서 이겨요."], ["No act of kindness, no matter how small, is ever wasted.", "Aesop's Fables", "아무리 작은 친절이라도 결코 헛되지 않아요."], ["A liar will not be believed, even when he speaks the truth.", "Aesop's Fables", "거짓말쟁이는 진실을 말해도 믿어 주지 않아요."], ["It is easy to despise what you cannot get.", "Aesop's Fables", "가질 수 없는 것을 깎아내리기는 쉬워요."], ["Look before you leap.", "Aesop's Fables", "뛰기 전에 먼저 살펴보세요."], ["United we stand, divided we fall.", "Aesop's Fables", "뭉치면 서고, 흩어지면 쓰러져요."], ["The gods help those who help themselves.", "Aesop's Fables", "하늘은 스스로 돕는 자를 도와요."], ["Do not count your chickens before they are hatched.", "Aesop's Fables", "병아리가 부화하기 전에 세지 마세요. (김칫국부터 마시지 마세요)"], ["Appearances are often deceiving.", "Aesop's Fables", "겉모습은 종종 사람을 속여요."], ["Little by little does the trick.", "Aesop's Fables", "조금씩 하다 보면 해낼 수 있어요."], ["Familiarity breeds contempt.", "Aesop's Fables", "너무 친해지면 존중하는 마음이 줄어들어요."], ["It is best to prepare for the days of necessity.", "Aesop's Fables", "어려운 날에 대비해 미리 준비하는 것이 가장 좋아요."], ["Better beans and bacon in peace than cakes and ale in fear.", "Aesop's Fables", "두려움 속의 케이크와 맥주보다 평화로운 콩과 베이컨이 나아요."], ["Self-help is the best help.", "Aesop's Fables", "스스로 돕는 것이 가장 좋은 도움이에요."], ["Birds of a feather flock together.", "Aesop's Fables", "깃털이 같은 새끼리 모여요. (유유상종)"], ["In union there is strength.", "Aesop's Fables", "뭉치면 힘이 생겨요."], ["Gratitude is the sign of noble souls.", "Aesop's Fables", "감사할 줄 아는 것은 고귀한 마음의 표시예요."], ["One good turn deserves another.", "Aesop's Fables", "좋은 일에는 좋은 일로 갚아야 해요."], ["It is not only fine feathers that make fine birds.", "Aesop's Fables", "고운 깃털만이 멋진 새를 만드는 건 아니에요."], ["Beware lest you lose the substance by grasping at the shadow.", "Aesop's Fables", "그림자를 잡으려다 진짜를 잃지 않도록 조심하세요."], ["Do not trust flatterers.", "Aesop's Fables", "아첨하는 사람을 믿지 마세요."], ["We often give our enemies the means for our own destruction.", "Aesop's Fables", "우리는 종종 적에게 스스로를 무너뜨릴 수단을 쥐여 줘요."]], [["Early to bed and early to rise makes a man healthy, wealthy, and wise.", "Benjamin Franklin", "일찍 자고 일찍 일어나면 건강하고 부유하고 현명해져요."], ["A penny saved is a penny earned.", "Benjamin Franklin", "아낀 1페니는 번 1페니와 같아요."], ["Well done is better than well said.", "Benjamin Franklin", "잘 해낸 일이 잘한 말보다 나아요."], ["Lost time is never found again.", "Benjamin Franklin", "잃어버린 시간은 다시 찾을 수 없어요."], ["Do not squander time, for that is the stuff life is made of.", "Benjamin Franklin", "시간을 낭비하지 마세요. 시간은 삶을 이루는 재료니까요."], ["Never leave that till tomorrow which you can do today.", "Benjamin Franklin", "오늘 할 수 있는 일을 내일로 미루지 마세요."], ["Beware of little expenses; a small leak will sink a great ship.", "Benjamin Franklin", "작은 지출을 조심하세요. 작은 구멍이 큰 배를 가라앉혀요."], ["An investment in knowledge pays the best interest.", "Benjamin Franklin", "지식에 대한 투자가 가장 큰 이자를 줘요."], ["Honesty is the best policy.", "Benjamin Franklin", "정직이 최선의 방법이에요."], ["Haste makes waste.", "Benjamin Franklin", "서두르면 일을 그르쳐요."], ["He that lies down with dogs, shall rise up with fleas.", "Benjamin Franklin", "개와 함께 누우면 벼룩과 함께 일어나요. (나쁜 친구를 사귀면 물들어요)"], ["Diligence is the mother of good luck.", "Benjamin Franklin", "부지런함은 행운의 어머니예요."], ["Eat to live, and not live to eat.", "Benjamin Franklin", "살기 위해 먹고, 먹기 위해 살지 마세요."], ["Words may show a man's wit, but actions his meaning.", "Benjamin Franklin", "말은 재치를 보여 주지만, 행동은 그 사람의 뜻을 보여 줘요."], ["There are no gains without pains.", "Benjamin Franklin", "수고 없이는 얻는 것도 없어요."], ["Little strokes fell great oaks.", "Benjamin Franklin", "작은 도끼질도 모이면 큰 참나무를 쓰러뜨려요."], ["Fish and visitors smell in three days.", "Benjamin Franklin", "생선과 손님은 사흘이면 냄새가 나요. (손님도 오래 머물면 불편해져요)"], ["Energy and persistence conquer all things.", "Benjamin Franklin", "열정과 끈기는 모든 것을 이겨 내요."], ["The used key is always bright.", "Benjamin Franklin", "자주 쓰는 열쇠는 늘 반짝여요."], ["If you would be loved, love and be lovable.", "Benjamin Franklin", "사랑받고 싶다면 사랑하고, 사랑스러운 사람이 되세요."], ["Wish not so much to live long as to live well.", "Benjamin Franklin", "오래 살기보다 잘 살기를 바라세요."]], [["I can resist everything except temptation.", "Oscar Wilde", "나는 유혹만 빼고 모든 것을 물리칠 수 있어요."], ["Experience is merely the name men gave to their mistakes.", "Oscar Wilde", "경험이란 사람들이 자신의 실수에 붙인 이름일 뿐이에요."], ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde", "우리는 모두 시궁창에 있지만, 그중 몇몇은 별을 바라보고 있어요."], ["I am so clever that sometimes I don't understand a single word of what I am saying.", "Oscar Wilde", "나는 너무 영리해서 내가 하는 말을 한 마디도 이해하지 못할 때가 있어요."], ["The only way to get rid of temptation is to yield to it.", "Oscar Wilde", "유혹을 없애는 유일한 방법은 그것에 넘어가는 거예요."], ["A cynic is a man who knows the price of everything and the value of nothing.", "Oscar Wilde", "냉소가란 모든 것의 가격은 알지만 아무것의 가치도 모르는 사람이에요."], ["The truth is rarely pure and never simple.", "Oscar Wilde", "진실은 좀처럼 순수하지 않고, 결코 단순하지 않아요."], ["To live is the rarest thing in the world. Most people exist, that is all.", "Oscar Wilde", "사는 것은 세상에서 가장 드문 일이에요. 대부분의 사람은 그저 존재할 뿐이에요."], ["Moderation is a fatal thing. Nothing succeeds like excess.", "Oscar Wilde", "절제는 치명적이에요. 지나침만큼 성공하는 것도 없어요."], ["We live in an age when unnecessary things are our only necessities.", "Oscar Wilde", "우리는 불필요한 것이 유일한 필수품이 된 시대에 살고 있어요."], ["There is only one thing in the world worse than being talked about, and that is not being talked about.", "Oscar Wilde", "세상에는 남의 입에 오르내리는 것보다 나쁜 일이 딱 하나 있는데, 바로 아무도 말해 주지 않는 거예요."], ["Always forgive your enemies; nothing annoys them so much.", "Oscar Wilde", "적을 늘 용서하세요. 그만큼 그들을 짜증나게 하는 건 없으니까요."], ["Life is far too important a thing ever to talk seriously about it.", "Oscar Wilde", "삶은 너무나 중요해서 진지하게 이야기할 수 없어요."], ["Memory is the diary that we all carry about with us.", "Oscar Wilde", "기억은 우리 모두가 들고 다니는 일기장이에요."], ["Ambition is the last refuge of the failure.", "Oscar Wilde", "야망은 실패한 사람의 마지막 도피처예요."], ["Anyone can sympathise with the sufferings of a friend, but it requires a very fine nature to sympathise with a friend's success.", "Oscar Wilde", "친구의 고통에 공감하는 건 누구나 할 수 있지만, 친구의 성공에 공감하려면 아주 훌륭한 성품이 필요해요."], ["One should always play fairly when one has the winning cards.", "Oscar Wilde", "이길 카드를 쥐고 있을 때일수록 늘 공정하게 겨뤄야 해요."], ["Education is an admirable thing, but it is well to remember from time to time that nothing that is worth knowing can be taught.", "Oscar Wilde", "교육은 훌륭한 일이지만, 알 만한 가치가 있는 것은 가르칠 수 없다는 걸 가끔 떠올리는 게 좋아요."], ["There is no sin except stupidity.", "Oscar Wilde", "어리석음 말고는 죄가 없어요."], ["Fashion is a form of ugliness so intolerable that we have to alter it every six months.", "Oscar Wilde", "유행은 너무 참기 힘든 추함이라서 여섯 달마다 바꿔야 해요."], ["I like persons better than principles.", "Oscar Wilde", "나는 원칙보다 사람이 더 좋아요."]]];
 const EPOEMS=[{"t": "My Shadow", "a": "Robert Louis Stevenson", "y": "1885", "text": "I have a little shadow that goes in and out with me,\nAnd what can be the use of him is more than I can see.\nHe is very, very like me from the heels up to the head;\nAnd I see him jump before me, when I jump into my bed.\n\nThe funniest thing about him is the way he likes to grow -\nNot at all like proper children, which is always very slow;\nFor he sometimes shoots up taller like an india-rubber ball,\nAnd he sometimes gets so little that there's none of him at all.\n\nOne morning, very early, before the sun was up,\nI rose and found the shining dew on every buttercup;\nBut my lazy little shadow, like an arrant sleepy-head,\nHad stayed at home behind me and was fast asleep in bed.", "note": [["personification", "의인법: 그림자를 말하고 움직이는 친구처럼 그려요."], ["humor", "유머: 그림자가 커졌다 작아지는 모습을 재미있게 표현해요."], ["rhyme", "운: me/see, head/bed처럼 줄 끝소리가 짝을 이뤄요."]], "kol": ["나에게는 나와 함께 들락날락하는 작은 그림자가 있어요.", "그게 무슨 쓸모가 있는지는 나도 알 수 없어요.", "발뒤꿈치부터 머리까지 나와 꼭 닮았고,", "내가 침대로 뛰어들면 그림자가 내 앞에서 뛰는 게 보여요.", null, "그림자의 가장 웃긴 점은 자라는 방식이에요.", "아이들처럼 늘 아주 천천히 자라는 게 아니라,", "어떤 때는 고무공처럼 쑥 커지고,", "어떤 때는 너무 작아져서 아예 보이지 않아요.", null, "어느 이른 아침, 해가 뜨기 전에", "일어나 보니 미나리아재비마다 반짝이는 이슬이 맺혀 있었는데,", "게으른 내 그림자는 영락없는 잠꾸러기처럼", "집에 남아 침대에서 깊이 잠들어 있었어요."]}, {"t": "The Swing", "a": "Robert Louis Stevenson", "y": "1885", "text": "How do you like to go up in a swing,\nUp in the air so blue?\nOh, I do think it the pleasantest thing\nEver a child can do!\n\nUp in the air and over the wall,\nTill I can see so wide,\nRivers and trees and cattle and all\nOver the countryside -\n\nTill I look down on the garden green,\nDown on the roof so brown -\nUp in the air I go flying again,\nUp in the air and down!", "note": [["repetition", "반복: 'Up in the air'가 되풀이되어 그네의 오르내림이 느껴져요."], ["rhythm", "운율: 짧은 행이 그네처럼 흔들리는 가락을 만들어요."], ["imagery", "심상: 강, 나무, 정원, 지붕이 눈앞에 그려져요."]], "kol": ["그네를 타고 올라가는 거 좋아하니?", "푸른 하늘 높이 말이야.", "아, 내 생각엔 이게 가장 즐거운 일이야,", "아이가 할 수 있는 일 중에서!", null, "하늘 높이, 담장을 넘어서", "아주 넓게 보일 때까지 올라가요.", "강과 나무와 소들과 모든 것이", "시골 들판 위로 펼쳐져요 -", null, "초록빛 정원을 내려다보고,", "갈색 지붕을 내려다볼 때까지 -", "나는 다시 하늘 높이 날아올라요,", "하늘 높이, 그리고 아래로!"]}, {"t": "\"Hope\" is the thing with feathers", "a": "Emily Dickinson", "y": "1861", "text": "\"Hope\" is the thing with feathers -\nThat perches in the soul -\nAnd sings the tune without the words -\nAnd never stops - at all -\n\nAnd sweetest - in the Gale - is heard -\nAnd sore must be the storm -\nThat could abash the little Bird\nThat kept so many warm -\n\nI've heard it in the chillest land -\nAnd on the strangest Sea -\nYet - never - in Extremity,\nIt asked a crumb - of me.", "note": [["metaphor", "은유: 희망을 깃털 달린 작은 새에 빗대요."], ["personification", "의인법: 희망이 노래하는 새처럼 그려져요."], ["symbol", "상징: 새는 포기하지 않는 마음을 뜻해요."]], "kol": ["'희망'은 깃털 달린 것이에요 -", "영혼에 앉아서", "가사 없는 노래를 부르고", "결코 멈추지 않아요 - 절대로 -", null, "거센 바람 속에서 가장 달콤하게 들려요 -", "폭풍은 아주 모질어야 할 거예요 -", "그 작은 새를 당황하게 하려면 -", "그 새는 수많은 이를 따뜻하게 해 주었으니까요 -", null, "가장 추운 땅에서도 그 노래를 들었고 -", "가장 낯선 바다에서도 들었어요 -", "하지만 아무리 절박해도 -", "그 새는 내게 빵 부스러기 하나 청하지 않았어요."]}, {"t": "I'm Nobody! Who are you?", "a": "Emily Dickinson", "y": "1891", "text": "I'm Nobody! Who are you?\nAre you - Nobody - too?\nThen there's a pair of us!\nDon't tell! they'd advertise - you know!\n\nHow dreary - to be - Somebody!\nHow public - like a Frog -\nTo tell one's name - the livelong June -\nTo an admiring Bog!", "note": [["simile", "직유: 유명한 사람을 'like a Frog'(개구리처럼)라고 빗대요."], ["tone", "어조: 친구에게 속삭이듯 장난스럽고 다정해요."], ["theme", "주제: 유명해지는 것보다 평범한 자유로움이 더 즐겁다고 말해요."]], "kol": ["나는 아무도 아니야! 너는 누구니?", "너도 - 아무도 아니니?", "그럼 우리는 한 쌍이네!", "쉿! 소문나면 큰일이야 - 알지!", null, "유명인이 되는 건 - 얼마나 따분한지!", "개구리처럼 - 얼마나 요란한지 -", "기나긴 6월 내내 - 자기 이름을 떠벌리다니 -", "감탄하는 늪을 향해서!"]}, {"t": "The Tyger", "a": "William Blake", "y": "1794", "text": "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?", "note": [["question", "질문: 누가 이렇게 무서운 호랑이를 만들었을까 묻고 있어요."], ["imagery", "심상: 어둠 속에서 불타는 듯 빛나는 호랑이가 떠올라요."], ["rhyme", "운: bright/night, eye/symmetry가 짝을 이뤄요."]], "kol": ["호랑이야, 호랑이야, 밝게 타오르는구나,", "밤의 숲속에서,", "어떤 불멸의 손과 눈이", "너의 무서운 균형을 만들 수 있었을까?"]}];
@@ -1673,7 +1708,7 @@ const CROWN='<svg width="18" height="14" viewBox="0 0 18 14" style="vertical-ali
 const FLAKE='<svg width="24" height="24" viewBox="0 0 24 24"><g stroke="#6aa6e0" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></g></svg>';
 // ---------- 타자 대결 ----------
 const LV={'하수':{cpm:150,err:.08},'중수':{cpm:310,err:.05},'고수':{cpm:460,err:.025},'초고수':{cpm:800,err:.015,rx:.45}};
-const CFG={lv:'중수',mode:'solo',vs:'ai',fm:'ind',rg:'poem',p1:'1번 선수',p2:'2번 선수',tb:'청팀',tw:'백팀',src:'all',rw:{poem:'',prose:''}};
+const CFG={lv:(['하수','중수','고수','초고수'].includes(LS.get('mtAiLv','중수'))?LS.get('mtAiLv','중수'):'중수'),mode:'solo',vs:'ai',fm:'ind',rg:'poem',p1:'1번 선수',p2:'2번 선수',tb:'청팀',tw:'백팀',src:'all',rw:{poem:'',prose:''}};
 const TEAMN=[['청팀','백팀'],['🐉 용팀','🐍 뱀팀'],['🐴 말팀','🐑 양팀'],['🦁 사자팀','🐯 호랑이팀'],['🔥 불꽃팀','❄️ 얼음팀']];
 const NETS={on:false,room:null,code:'',uid:'',mode:'ind'};
 function rsel(id){if(id!=='poem'&&id!=='prose')return '';const L=LP(id);return '<select class="rsel" data-rw="'+id+'" aria-label="레이스 작품 고르기"><option value="">작품: 무작위</option>'+L.map((w,i)=>'<option value="'+i+'"'+(String(CFG.rw[id])===String(i)?' selected':'')+'>'+esc(w.t)+' · '+esc(w.a)+'</option>').join('')+'</select>';}
@@ -1729,7 +1764,7 @@ function viewLobby(){
   :'<label>방식 <span class="seg" id="fm"><button data-v="ind" class="'+(CFG.fm==='ind'?'on':'')+'">개인전</button><button data-v="team" class="'+(CFG.fm==='team'?'on':'')+'">팀전</button></span></label>')+'</div>'+
  (ai?'<div class="lobby" style="margin-top:6px">'+GAMES.map(g=>'<div class="gcard">'+icon(g.id)+'<div><h3>'+g.t+'</h3><p>'+g.d+'</p><div class="row"><button class="btn" data-g="'+g.id+'">시작</button></div>'+'</div></div>').join('')+'</div>':friendPanel());
  V.querySelector('#vs').onclick=e=>{const b=e.target.closest('button');if(b){CFG.vs=b.dataset.v;viewLobby();refresh();}};
- const lv=V.querySelector('#lv');if(lv)lv.onclick=e=>{const b=e.target.closest('button');if(b){CFG.lv=b.dataset.v;viewLobby();refresh();}};
+ const lv=V.querySelector('#lv');if(lv)lv.onclick=e=>{const b=e.target.closest('button');if(b){CFG.lv=b.dataset.v;LS.set('mtAiLv',CFG.lv);viewLobby();refresh();}};
  const fm=V.querySelector('#fm');if(fm)fm.onclick=e=>{const b=e.target.closest('button');if(b){CFG.fm=b.dataset.v;viewLobby();refresh();}};
  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
  V.querySelectorAll('.rsel').forEach(s=>s.onchange=()=>{CFG.rw[s.dataset.rw]=s.value;});
@@ -1941,7 +1976,7 @@ function viewRoom(force){
 // ---------- 새 게임: 산성 눈 · 썰매 타기 · 선물 쌓기 · 아기 키우기 · 단체 줄넘기 · 박 터뜨리기 ----------
 const arena={
  R:()=>CFG.mode==='net'?rngOf(NETS.curG.seed):Math.random,
- pool(max){let p=SRCP(8).filter(w=>!/\s/.test(w)&&Array.from(w).length<=max);if(p.length<10)p=SRCP(8).filter(w=>!/\s/.test(w));return Array.from(new Set(p));},
+ pool(max){if(LANG==='en'){const all=Array.from(new Set(EBATTLE.concat(SRCP(8)).filter(w=>/^[a-z]+$/.test(w)))),p=all.filter(w=>w.length<=max);return p.length>=30?p:all;}let p=SRCP(8).filter(w=>!/\s/.test(w)&&Array.from(w).length<=max);if(p.length<10)p=SRCP(8).filter(w=>!/\s/.test(w));return Array.from(new Set(p));},
  shell(title,dur,hud,cls,stage,tip){
   const mode=CFG.mode;
   V.innerHTML=gameHead(title,'<span>남은 시간 <b id="tm">'+dur+'</b>초</span>'+hud+'<span><span class="dot b"></span> 나 <b id="s1">0</b></span>'+(mode==='solo'?'<span><span class="dot w"></span> AI '+esc(CFG.lv)+' <b id="s2">0</b></span>':''))+
@@ -1968,49 +2003,97 @@ const arena={
 
 // --- 산성 눈 ---
 function gameAcid(){
- const mode=CFG.mode,DUR=75,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(6);
- const stg=arena.shell('산성 눈',DUR,'<span>목숨 <b id="lf"></b></span><span>콤보 <b id="cb">0</b></span>','acid','<div class="moon"></div><div class="acgr"></div><div class="acmsg" id="acm"></div>',
-  '산성 눈송이 낱말을 쳐서 녹여요. 땅에 닿으면 목숨이 줄어요! '+CROWN+'황금 눈을 치면 눈이 5초 멈추고, 💣 지뢰를 치면 눈이 빨라져요.');
- const st={over:false};let F=[],sc=[0,0],lives=5,combo=0,fast=0,spawnT=.4,goldT=13,mineT=7,t0=0,recent=[],typed=[],dead=false;
- const A={q:0,cur:null,t:0,dur:0,lives:5};
+ const mode=CFG.mode,DUR=75,STORM=10,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(6);
+ const PC=['#4c8dff','#ff6b6b','#2bd1a5','#ffb020','#a56bff','#ff7ac8','#4cc9f0','#8bd450','#ff8c42','#c0c6d0','#00b894','#e17055'];
+ const pls=(mode==='net'?NETS.roster.map(r=>({name:r.uid===NETS.uid?'나':r.n,uid:r.uid,me:r.uid===NETS.uid})):[{name:'나',me:true},{name:'AI '+CFG.lv,ai:true}]).map((r,i)=>Object.assign(r,{i,col:PC[i%PC.length],lf:5,seen:{},base:undefined}));
+ const meP=pls.find(p=>p.me)||pls[0];
+ const chips='<div class="acpl" id="acpl">'+pls.map(p=>'<span class="acp'+(p.me?' me':'')+'" id="pc'+p.i+'" style="--c:'+p.col+'"><i class="av">'+(p.ai?'🤖':p.me?'🙂':'😀')+'</i><b>'+esc(p.name)+'</b><u id="ph'+p.i+'">❤️5</u></span>').join('')+'</div>';
+ const stg=arena.shell('산성 눈',DUR,'<span>목숨 <b id="lf"></b></span><span>콤보 <b id="cb">0</b></span>','acid','<div class="moon"></div><div class="acgr"></div><div class="acmsg" id="acm"></div>'+chips,
+  '모두 <b>같은 하늘</b>에서 산성 눈을 녹여요! 먼저 친 사람이 녹이고, 땅에 닿으면 목숨이 줄어요. '+CROWN+'🌟 황금 눈은 하늘의 산성 눈을 모두 정화하고 ❤️를 1개 되살려요. 💣 지뢰는 치면 눈이 빨라져요. <b>마지막 10초는 눈보라, 점수 1.5배!</b>');
+ const st={over:false};let F=[],sc=[0,0],lives=5,combo=0,fast=0,t0=0,recent=[],typed=[],dead=false,k=0,nextAt=.4,goldAt=13,mineAt=7,stormOn=false,mine=[];
+ const A={lives:5,tgt:null,t:0,dur:0};
  const W=()=>stg.clientWidth,GY=()=>stg.clientHeight-30;
- const draw=()=>{$('#lf').textContent=lives>0?'❤️'.repeat(lives):'💔';$('#cb').textContent=combo;$('#s1').textContent=Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1])+(A.lives<=0?' 💔':'');};
+ const hp=(p,n)=>{p.lf=n;const e=$('#ph'+p.i);if(e)e.textContent=n>0?'❤️'+n:'💔';const c=$('#pc'+p.i);if(c)c.classList.toggle('dead',n<=0);};
+ const draw=()=>{$('#lf').textContent=lives>0?'❤️'.repeat(lives):'💔';$('#cb').textContent=combo;$('#s1').textContent=Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1])+(A.lives<=0?' 💔':'');hp(meP,lives);if(mode==='solo')hp(pls[1],A.lives);};
  const msg=(t,c)=>{const e=$('#acm');e.textContent=t;e.className='acmsg on '+(c||'');clearTimeout(msg.t);msg.t=setTimeout(()=>{e.className='acmsg';},1500);};
- function spawn(){
-  let type='n';if(goldT<=0){type='g';goldT=15+R()*6;}else if(mineT<=0){type='m';mineT=9+R()*5;}
-  let w,k=0;do{w=rp(pool);k++;}while(recent.includes(w)&&k<12);recent.push(w);if(recent.length>8)recent.shift();
+ const mul=()=>stormOn?1.5:1;
+ // 눈송이를 녹이는 빛줄기 (누가 녹였는지 한눈에)
+ function beam(p,f){
+  const c=$('#pc'+p.i);if(!c||!f)return;const sr=stg.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  const x0=cr.left-sr.left+cr.width/2,y0=cr.top-sr.top+4,x1=f.x+Math.min(60,f.el.offsetWidth/2),y1=f.y+14,dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);
+  const b=document.createElement('div');b.className='acb';b.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+len+'px;transform:rotate('+Math.atan2(dy,dx)+'rad);--c:'+p.col;stg.appendChild(b);setTimeout(()=>b.remove(),420);
+  c.classList.remove('zap');void c.offsetWidth;c.classList.add('zap');
+ }
+ function melt(p,f,who){ // 낱말 눈송이 하나를 빼서 녹임
+  F=F.filter(x=>x!==f);beam(p,f);f.el.style.setProperty('--c',p.col);f.el.classList.add('pk','by');const el=f.el;setTimeout(()=>el.remove(),300);
+  if(!p.me)arena.pop(stg,f.x,f.y-6,'🔥 '+p.name,p.col);
+ }
+ function spawn(tS){
+  let type='n';if(goldAt<=tS){type='g';goldAt=tS+15+R()*6;}else if(mineAt<=tS){type='m';mineAt=tS+9+R()*5;}
+  let w,n=0;do{w=rp(pool);n++;}while(recent.includes(w)&&n<12);recent.push(w);if(recent.length>10)recent.shift();
   const px=Array.from(w).length*21+56,x=6+R()*Math.max(10,W()-px-12);
   const el=document.createElement('div');el.className='flake '+type;el.innerHTML='<i>'+(type==='g'?'🌟':type==='m'?'💣':'❄️')+'</i>'+esc(w);
-  stg.appendChild(el);const f={w,type,x,y:-34,el,h:34};el.style.transform='translate('+x+'px,'+f.y+'px)';F.push(f);
-  if(mode==='solo'&&type==='n')A.q++;
+  stg.appendChild(el);const f={w,type,x,y:-34,el,h:34,k:k++};el.style.transform='translate('+x+'px,'+f.y+'px)';F.push(f);
  }
  function land(f){
   f.el.remove();
   if(f.type!=='n')return;
+  if(f.claim==='ai'){A.lives--;draw();arena.pop(stg,f.x,GY()-50,'🤖 놓쳤어요!','#ffb0a8');return;}
   lives--;combo=0;SFX.bad();shake(stg);arena.pop(stg,f.x,GY()-50,'💦 녹았어요!','#ff9b8f');draw();
   nLive(sc[0],Math.round(sc[0])+'점 · ❤️'+Math.max(0,lives));
  }
+ const pack=()=>{const a=mine.slice(-3);while(a.length<3)a.unshift(-1);return 1e9+(a[0]+1)*1e6+(a[1]+1)*1e3+(a[2]+1);};
+ const sync=(txt)=>nLive(sc[0],txt||(Math.round(sc[0])+'점 · ❤️'+Math.max(0,lives)),{p:pack()});
  const buf=makeBuf({el:$('#ib'),get:()=>dead?[]:F.map(f=>f.w),onMiss:()=>{combo=0;draw();},hit:s=>{
   const c=F.filter(f=>f.w===s).sort((a,b)=>b.y-a.y)[0];if(!c)return false;
-  F=F.filter(f=>f!==c);c.el.classList.add('pk');setTimeout(()=>c.el.remove(),260);typed.push(s);
-  if(c.type==='n'){combo++;const p=Array.from(s).length*10+(combo>=10?20:combo>=5?10:combo>=3?5:0);sc[0]+=p;SFX.fishCatch();arena.pop(stg,c.x,c.y-6,'+'+p,'#bff0ff');if(combo===5||combo===10||combo%20===0)SFX.stage();}
-  else if(c.type==='g'){combo++;let n=0,bp=60;F.forEach(f=>{if(f.type==='n'){n++;bp+=Array.from(f.w).length*10;typed.push(f.w);}f.el.classList.add('pk');const el=f.el;setTimeout(()=>el.remove(),260);});F=[];sc[0]+=bp;if(lives<5)lives++;SFX.gold();msg('🌟 황금 눈! 산성 눈 '+n+'개 정화'+(lives<=5?' · ❤️ +1':''),'g');arena.pop(stg,c.x,c.y-6,'+'+bp,'#ffd54a');}
+  typed.push(s);melt(meP,c);mine.push(c.k);
+  if(c.type==='n'){combo++;const p=Math.round((Array.from(s).length*10+(combo>=10?20:combo>=5?10:combo>=3?5:0))*mul());sc[0]+=p;SFX.fishCatch();arena.pop(stg,c.x,c.y-6,'+'+p,'#bff0ff');if(combo===5||combo===10||combo%20===0)SFX.stage();}
+  else if(c.type==='g'){combo++;let n=0,bp=60;F.forEach(f=>{if(f.type==='n'){n++;bp+=Array.from(f.w).length*10;typed.push(f.w);}f.el.classList.add('pk');const el=f.el;setTimeout(()=>el.remove(),260);});F=[];A.tgt=null;bp=Math.round(bp*mul());sc[0]+=bp;if(lives<5)lives++;SFX.gold();msg('🌟 황금 눈! 산성 눈 '+n+'개 정화 · ❤️ +1','g');arena.pop(stg,c.x,c.y-6,'+'+bp,'#ffd54a');}
   else{combo=0;fast=5;SFX.bang();msg('💥 지뢰! 눈이 빨라져요','m');shake(stg);}
-  draw();nLive(sc[0],Math.round(sc[0])+'점 · ❤️'+lives);return true;}});
+  draw();sync();return true;}});
  function end(){
   if(st.over)return;st.over=true;
   if(lives>0)sc[0]+=lives*50;if(mode==='solo'&&A.lives>0)sc[1]+=A.lives*50;
   const sec=Math.min(DUR,(performance.now()-t0)/1000);
   arena.end('acid',sc,buf.keys,sec,Array.from(new Set(typed)),'점',mode==='solo'?[['남은 목숨','❤️ '+lives+'개']]:null);
  }
+ // 솔로: AI가 같은 하늘에서 가장 낮은 눈송이를 골라 녹여요
+ function aiAct(dt){
+  if(A.lives<=0)return;
+  if(A.tgt&&!F.includes(A.tgt))A.tgt=null;
+  if(!A.tgt){
+   const c=F.filter(f=>f.type==='n'&&!f.claim).sort((a,b)=>b.y-a.y)[0];
+   if(c){c.claim='ai';A.tgt=c;A.t=0;A.dur=aiTime(c.w,CFG.lv)/1000;c.el.classList.add('aiT');}
+   return;
+  }
+  A.t+=dt;if(A.t>=A.dur){const f=A.tgt;A.tgt=null;melt(pls[1],f);sc[1]+=Math.round(Array.from(f.w).length*10*mul());draw();}
+ }
+ // 친구: 친구가 녹인 눈송이는 내 하늘에서도 사라져요
+ function netSeen(){
+  const pl=nRoom().players||{};
+  pls.forEach(p=>{
+   if(p.me)return;const q=pl[p.uid],v=q&&q.p;
+   if(p.base===undefined){p.base=(typeof v==='number')?v:0;return;}
+   if(typeof v!=='number'||v<1e9)return;
+   const x=v-1e9,ks=[Math.floor(x/1e6)-1,Math.floor(x/1e3)%1e3-1,x%1e3-1];
+   ks.forEach(kk=>{
+    if(kk<0||p.seen[kk]||(v===p.base&&!p.go))return;
+    if(kk>=k)return;
+    p.seen[kk]=1;const f=F.find(z=>z.k===kk);if(f){melt(p,f);}
+   });
+   if(v!==p.base)p.go=true;
+   const m=/❤️(\d+)/.exec((q&&q.lab)||'');if(m)hp(p,+m[1]);
+  });
+ }
  function start(){
-  t0=performance.now();draw();arena.keys(buf,st);
+  t0=performance.now();draw();arena.keys(buf,st);if(mode==='net')sync('0점 · ❤️5');
   frames((dt,n)=>{
    const el=(n-t0)/1000,left=Math.max(0,DUR-el);$('#tm').textContent=Math.ceil(left);
+   if(!stormOn&&left<=STORM){stormOn=true;stg.classList.add('storm');SFX.stage();msg('🌨️ 눈보라! 마지막 10초 · 점수 1.5배','m');}
    if(!dead){
-    fast=Math.max(0,fast-dt);goldT-=dt;mineT-=dt;
-    spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.5,1.45-el*.011);}
-    const sp=(30+el*.42)*(fast>0?2.4:1),gy=GY();
+    fast=Math.max(0,fast-dt);
+    while(nextAt<=el){const tS=nextAt;spawn(tS);nextAt=tS+(tS>=DUR-STORM?.62:Math.max(.5,1.45-tS*.011));const f=F[F.length-1];f.y+=Math.max(0,(el-tS))*60;}
+    const sp=(30+el*.42)*(fast>0?2.4:1)*(stormOn?1.3:1),gy=GY();
     F=F.filter(f=>{f.y+=sp*dt;f.el.style.transform='translate('+f.x+'px,'+f.y+'px)';if(f.y>=gy-f.h){land(f);return false;}return true;});
     stg.classList.toggle('hot',fast>0);
     if(lives<=0){
@@ -2018,7 +2101,8 @@ function gameAcid(){
      else{end();return false;}
     }
    }
-   if(mode==='solo'&&A.lives>0){arena.aiStep(dt,A,pool,7,w=>{sc[1]+=Array.from(w).length*10;draw();},()=>{A.lives--;draw();});}
+   if(mode==='solo')aiAct(dt);
+   else netSeen();
    if(left<=0){end();return false;}
   });
   refresh();
@@ -2158,9 +2242,10 @@ function babySVG(stage){
 }
 function gameBaby(){
  const mode=CFG.mode,DUR=80,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(5);
+ const rivs=(mode==='net'?NETS.roster.filter(r=>r.uid!==NETS.uid).map(r=>({name:r.n,uid:r.uid})):[{name:'AI '+CFG.lv,ai:true}]).map((r,i)=>Object.assign(r,{i,total:0,stage:0,base:undefined}));
  const NEED=[6,9,12],SPEED=[46,74,108],EMO=['👶','🧒','🧑'],NAME=['아기','청소년','어른'],FOOD=['🍎','🍙','🍞','🍜','🥕','🍗','🥛','🍚','🍡','🥗','🍓','🐟','🍌','🥔'];
- const stg=arena.shell('아기 키우기',DUR,'<span>성장 <b id="gs">👶 0/'+NEED[0]+'</b></span><span>콤보 <b id="cb">0</b></span>','baby','<div class="bgr" id="bgr"></div><div class="bkid s0" id="bkid">'+babySVG(0)+'</div><div class="gbar" id="gbar"></div>'+(CFG.mode==='solo'?'<div class="aikid" id="aik">AI 👶 0</div>':''),
-  '아기 입 앞에 온 <b>첫 번째 음식</b>의 낱말을 치면 쏙! 먹여 줘요. 먹다 보면 아기 → 청소년 → 어른으로 자라요. 못 먹이면 아기가 울어요. '+CROWN+'🍖 보양식은 3개로 쳐 줘요!');
+ const stg=arena.shell('아기 키우기',DUR,'<span>성장 <b id="gs">👶 0/'+NEED[0]+'</b></span><span>콤보 <b id="cb">0</b></span><span>순위 <b id="rk">1</b>/'+(rivs.length+1)+'</span>','baby','<div class="bgr" id="bgr"></div><div class="rvs" id="rvs">'+rivs.map(r=>'<div class="rv" id="rv'+r.i+'"><em class="rvc">👑</em><div class="rvk">'+babySVG(0)+'</div><div class="rvn">'+esc(r.name)+'</div><div class="rvt" id="rt'+r.i+'">0개</div></div>').join('')+'</div><div class="bkid s0" id="bkid">'+babySVG(0)+'</div><div class="gbar" id="gbar"></div>',
+  '아기 입 앞에 온 <b>첫 번째 음식</b>의 낱말을 치면 쏙! 먹여 줘요. 먹다 보면 아기 → 청소년 → 어른으로 자라요. 못 먹이면 아기가 울어요. <b>같은 컨베이어에서 친구(AI)도 음식을 집어 먹어요!</b> 하늘의 작은 아기들이 친구예요. '+CROWN+'🍖 보양식은 3개로 쳐 줘요!');
  const st={over:false};let F=[],stage=0,eat=0,total=0,sc=[0,0],combo=0,t0=0,typed=[],spawnX=0,done=false,fn=0,cryT=0,openT=0;
  const A={q:0,cur:null,t:0,dur:0,stage:0,eat:0,total:0,sp:0,done:false};
  const W=()=>stg.clientWidth,KX=150;
@@ -2169,6 +2254,24 @@ function gameBaby(){
  let bonus=0;
  const kid=()=>$('#bkid');
  const nearest=()=>F.filter(f=>!f.eating).sort((a,b)=>a.x-b.x)[0];
+ const CUM=[6,15,27],stOf=t=>t>=CUM[2]?3:t>=CUM[1]?2:t>=CUM[0]?1:0;
+ function rivalEat(r,n){
+  const box=$('#rv'+r.i);if(!box)return;const kk=box.querySelector('.rvk'),old=r.stage;r.total+=n;r.stage=stOf(r.total);
+  $('#rt'+r.i).textContent=(r.stage>=3?'🏆 ':'')+r.total+'개';
+  if(r.stage!==old){kk.innerHTML=babySVG(Math.min(r.stage,2));kk.classList.add('grow');setTimeout(()=>kk.classList.remove('grow'),800);arena.pop(stg,box.offsetLeft+24,box.offsetTop-4,r.stage>=3?'🏆 '+r.name+' 완성!':'✨ '+r.name+' 성장!','#fff3a0');}
+  // 컨베이어의 음식 하나를 집어서 입으로
+  const sr=stg.getBoundingClientRect(),mr=kk.getBoundingClientRect();
+  let f=F.filter(x=>!x.eating&&x!==nearest()).sort((a,b)=>Math.abs(a.x-box.offsetLeft)-Math.abs(b.x-box.offsetLeft))[0],e;
+  if(f){F=F.filter(x=>x!==f);e=f.el;e.classList.remove('tg');f.eating=true;}
+  else{e=document.createElement('div');e.className='fd';e.innerHTML='<b>'+rp(FOOD)+'</b>';e.style.transform='translate('+(box.offsetLeft+8)+'px,0)';stg.appendChild(e);f={x:box.offsetLeft+8};}
+  const er=e.getBoundingClientRect(),dx=mr.left+mr.width/2-(er.left+er.width/2),dy=mr.top+mr.height*.55-(er.top+er.height/2);
+  kk.classList.add('open');
+  const a=e.animate([{transform:'translate('+f.x+'px,0) scale(1)'},{transform:'translate('+(f.x+dx*.5)+'px,'+(dy*.5-30)+'px) scale(.8)',offset:.55},{transform:'translate('+(f.x+dx)+'px,'+dy+'px) scale(.2)',opacity:.9}],{duration:380,easing:'ease-in',fill:'forwards'});
+  a.onfinish=()=>{e.remove();kk.classList.remove('open');kk.classList.add('chew');setTimeout(()=>kk.classList.remove('chew'),600);};
+  arena.pop(stg,box.offsetLeft+30,box.offsetTop+10,'😋','#ffe9a8');
+ }
+ function rivalCry(r){const box=$('#rv'+r.i);if(!box)return;const kk=box.querySelector('.rvk');kk.classList.add('cry');setTimeout(()=>kk.classList.remove('cry'),900);arena.pop(stg,box.offsetLeft+20,box.offsetTop,'😭','#ff9b8f');}
+ function rank(){const m=sc[0],r=1+rivs.filter(x=>x.total*10+x.stage*50>m).length;const e=$('#rk');if(e)e.textContent=r;const best=Math.max(...rivs.map(x=>x.total));rivs.forEach(x=>{const c=document.querySelector('#rv'+x.i+' .rvc');if(c)c.style.display=(x.total>=best&&x.total>total&&x.total>0)?'block':'none';});}
  function drawG(){$('#gs').textContent=(stage<3?EMO[stage]+' '+eat+'/'+NEED[stage]:'🏆 완성!');$('#cb').textContent=combo;$('#s1').textContent=Math.round(sc[0]=score()+(done?bonus:0));if($('#s2'))$('#s2').textContent=Math.round(sc[1]);
   const gb=$('#gbar');if(gb)gb.innerHTML=[0,1,2].map(i=>'<span class="'+(i<stage?'ok':i===stage?'on':'')+'">'+EMO[i]+' '+NAME[i]+'</span>').join('<i>›</i>')+'<span class="'+(stage>=3?'ok':'')+'">🏆</span>';}
  function spawn(){
@@ -2221,9 +2324,11 @@ function gameBaby(){
    const k=kid();k.style.transform='translateY('+(Math.abs(Math.sin(n/(stage===2?90:stage===1?130:190)))*-(stage===2?12:stage===1?8:4)).toFixed(1)+'px)';
    if(mode==='solo'&&!A.done){
     const asp=SPEED[Math.min(A.stage,2)];A.sp-=asp*dt;if(A.sp<=0){A.q++;A.sp=95+Math.random()*45;}
-    arena.aiStep(dt,A,pool,5,w=>{A.total++;A.eat++;if(A.eat>=NEED[A.stage]){A.stage++;A.eat=0;if(A.stage>=3){A.done=true;A.bonus=100+Math.round(Math.max(0,DUR-el))*5;}}sc[1]=A.total*10+A.stage*50+(A.done?A.bonus:0);},()=>{});
-    $('#aik').textContent='AI '+(A.stage<3?EMO[A.stage]:'🏆')+' '+A.total+'개';sc[1]=A.total*10+A.stage*50+(A.done?A.bonus:0);$('#s2').textContent=Math.round(sc[1]);
+    arena.aiStep(dt,A,pool,5,w=>{rivalEat(rivs[0],1);A.total++;A.eat++;if(A.eat>=NEED[A.stage]){A.stage++;A.eat=0;if(A.stage>=3){A.done=true;A.bonus=100+Math.round(Math.max(0,DUR-el))*5;}}sc[1]=A.total*10+A.stage*50+(A.done?A.bonus:0);},()=>{rivalCry(rivs[0]);});
+    sc[1]=A.total*10+A.stage*50+(A.done?A.bonus:0);$('#s2').textContent=Math.round(sc[1]);
    }
+   if(mode==='net'){const pl=nRoom().players||{};rivs.forEach(r=>{const q=pl[r.uid],v=(q&&typeof q.p==='number'&&q.p<1e6)?q.p:null;if(r.base===undefined){r.base=v==null?0:v;return;}if(v!=null&&v>r.total&&(v!==r.base||r.go)){r.go=true;const d=v-r.total;if(d>3)r.total+=d-3;rivalEat(r,Math.min(d,3));}});}
+   if(n%6===0)rank();
    if(done||el>=DUR||(mode==='solo'&&A.done)||(mode==='net'&&arena.othersDone())){end();return false;}
   });
   refresh();
@@ -2466,20 +2571,21 @@ function gameSwim(){
  const mode=CFG.mode,DUR=90,L=100,HALF=50,BASE=.8,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(4);
  const rac=mode==='net'?NETS.roster.map(r=>({name:r.uid===NETS.uid?'나':r.n,uid:r.uid,me:r.uid===NETS.uid})):[{name:'나',me:true},{name:'AI '+CFG.lv,ai:true}];
  rac.forEach((r,i)=>{r.pos=0;r.disp=0;r.i=i;});
- const stage='<div class="swtop"><div class="sword" id="sw"></div><div class="arms"><b id="aL">🤚 왼팔</b><b id="aR">🤚 오른팔</b></div><div class="spd"><span>속도</span><span class="spb"><i id="spf"></i></span><span><b id="spt">0</b> m/s</span></div></div><div class="brt" id="brt"><i id="brf"></i><span id="brl"></span></div><div class="pool">'+rac.map(r=>'<div class="swl'+(r.me?' me':'')+'"><span class="ln0">'+esc(r.name)+'</span><div class="swt"><i class="wl s">출발</i><i class="wl e">턴</i><div class="swm" id="sm'+r.i+'"><b>'+swimmerSVG(r.i)+'</b><u></u></div></div></div>').join('')+'</div><div class="swinfo">구간 <b id="lap">1</b>/2 · <b id="dist">0</b>m / '+L+'m</div>';
- const stg=arena.shell('수영 대결',DUR,'<span>연속 <b id="cb">0</b></span>','swimg',stage,'낱말을 칠 때마다 왼팔·오른팔이 번갈아 물을 저어요! 7번 저을 때마다 나오는 <b>💨 숨쉬기 낱말</b>은 3초 안에 쳐야 해요. 못 치면 물을 마셔서 느려져요. 50m 두 바퀴(100m)를 먼저 돌면 승리!');
+ const stage='<div class="swarm"><div class="armc L" id="aL"><div class="am"><svg viewBox="0 0 60 104"><path d="M30 100 L21 58" stroke="#f2c29b" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M21 58 L30 24" stroke="#f2c29b" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="30" cy="100" r="11" fill="#2f8be0"/><rect x="21" y="40" width="18" height="6" rx="3" fill="#ff6b6b" transform="rotate(-18 30 43)"/><ellipse cx="31" cy="13" rx="9" ry="13" fill="#f7cfae"/><ellipse cx="20" cy="22" rx="4" ry="7" fill="#f7cfae" transform="rotate(25 20 22)"/><path d="M27 4 v10 M31 2 v12 M35 4 v10" stroke="#e0a97e" stroke-width="1.2" stroke-linecap="round"/></svg></div><em>왼팔</em></div><div class="swmid"><div class="sword" id="sw"></div><div class="nxw" id="nx"></div></div><div class="armc R" id="aR"><div class="am"><svg viewBox="0 0 60 104"><path d="M30 100 L21 58" stroke="#f2c29b" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M21 58 L30 24" stroke="#f2c29b" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="30" cy="100" r="11" fill="#2f8be0"/><rect x="21" y="40" width="18" height="6" rx="3" fill="#ff6b6b" transform="rotate(-18 30 43)"/><ellipse cx="31" cy="13" rx="9" ry="13" fill="#f7cfae"/><ellipse cx="20" cy="22" rx="4" ry="7" fill="#f7cfae" transform="rotate(25 20 22)"/><path d="M27 4 v10 M31 2 v12 M35 4 v10" stroke="#e0a97e" stroke-width="1.2" stroke-linecap="round"/></svg></div><em>오른팔</em></div></div><div class="swrow"><div class="spd"><span>속도</span><span class="spb"><i id="spf"></i></span><span><b id="spt">0</b> m/s</span></div><div class="spd"><span>리듬</span><b id="rh">0</b></div></div><div class="brt" id="brt"><i id="brf"></i><span id="brl"></span></div><div class="pool">'+rac.map(r=>'<div class="swl'+(r.me?' me':'')+'"><span class="ln0">'+esc(r.name)+'</span><div class="swt"><i class="wl s">출발</i><i class="wl e">턴</i><div class="swm" id="sm'+r.i+'"><b>'+swimmerSVG(r.i)+'</b><u></u></div></div></div>').join('')+'</div><div class="swinfo">구간 <b id="lap">1</b>/2 · <b id="dist">0</b>m / '+L+'m</div>';
+ const stg=arena.shell('수영 대결',DUR,'<span>연속 <b id="cb">0</b></span>','swimg',stage,'낱말을 칠 때마다 <b>왼팔·오른팔이 번갈아</b> 물을 저어요! 일정한 박자로 저으면 <b>리듬 보너스</b>가 붙어요. 7번 저을 때마다 나오는 <b>💨 숨쉬기 낱말</b>은 3초 안에 쳐야 해요. 못 치면 물을 마셔서 느려져요. 50m 두 바퀴(100m)를 먼저 돌면 승리!');
  const st={over:false},me=rac.find(r=>r.me),ai=rac.find(r=>r.ai);
- let v=BASE,streak=0,strokes=0,cur=rp(pool),side=0,breath=false,brT=0,t0=0,aiv=BASE,aist=0,aiT=0,aiDur=0,aiN=0,bubT=0;const BRT=3;
+ let v=BASE,streak=0,strokes=0,cur=rp(pool),nxt=rp(pool),side=0,lastT=0,ivl=0,rhy=0,breath=false,brT=0,t0=0,aiv=BASE,aist=0,aiT=0,aiDur=0,aiN=0,bubT=0;const BRT=3;
  const sw=$('#sw');
- function show(){sw.textContent=cur;sw.className='sword'+(breath?' br':'');$('#aL').className=side===0&&!breath?'on':'';$('#aR').className=side===1&&!breath?'on':'';$('#brt').classList.toggle('on',breath);if(breath)$('#brl').textContent='💨 숨쉬기! 빨리 쳐요';}
+ function show(){sw.textContent=cur;sw.className='sword'+(breath?' br':'');const L=$('#aL'),Rr=$('#aR');L.classList.toggle('on',side===0&&!breath);Rr.classList.toggle('on',side===1&&!breath);L.classList.toggle('br',breath);Rr.classList.toggle('br',breath);$('#brt').classList.toggle('on',breath);$('#nx').textContent=breath?'':'다음 · '+(side===0?'오른팔 ':'왼팔 ')+nxt;if(breath)$('#brl').textContent='💨 숨쉬기! 빨리 쳐요';}
+ function stroke(sd){const a=$(sd?'#aR':'#aL');a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
  show();
  const dist=r=>Math.min(L,Math.round(r.pos)),boost=(vv,s)=>Math.min(5,vv+.28+Math.min(s,10)*.03);
  function splash(r){const m=$('#sm'+r.i);if(!m)return;m.classList.remove('spl');void m.offsetWidth;m.classList.add('spl');}
- function nextWord(){cur=rp(pool);}
- const buf=makeBuf({el:$('#ib'),get:()=>[cur],onMiss:()=>{streak=0;v=Math.max(BASE,v*.78);$('#cb').textContent=0;SFX.bad();shake(sw);},hit:s=>{
+ function nextWord(){cur=nxt;nxt=rp(pool);if(nxt===cur)nxt=rp(pool);}
+ const buf=makeBuf({el:$('#ib'),get:()=>[cur],onMiss:()=>{streak=0;rhy=0;ivl=0;$('#rh').textContent=0;v=Math.max(BASE,v*.78);$('#cb').textContent=0;SFX.bad();shake(sw);},hit:s=>{
   if(s!==cur)return false;
   if(breath){breath=false;v=Math.min(5,v+1.1);SFX.gold();arena.pop(stg,60,104,'💨 후~ 시원한 숨! 부스트','#bff0ff');}
-  else{strokes++;streak++;v=boost(v,streak);side=1-side;SFX.fishCatch();splash(me);if(streak===5||(streak>=10&&streak%5===0)){SFX.stage();arena.pop(stg,60,104,'🔥 '+streak+'연속! 물살 가르기','#ffd54a');}}
+  else{strokes++;streak++;v=boost(v,streak);const tn=performance.now(),gap=tn-lastT;if(lastT&&ivl&&Math.abs(gap-ivl)<ivl*.3&&gap<1600){rhy++;v=Math.min(5,v+Math.min(rhy,8)*.04);if(rhy>=4&&rhy%4===0){arena.pop(stg,60,104,'🎵 리듬 ×'+rhy,'#b8f5d8');}}else rhy=0;ivl=lastT?gap:0;lastT=tn;$('#rh').textContent=rhy;stroke(side);side=1-side;SFX.fishCatch();splash(me);if(streak===5||(streak>=10&&streak%5===0)){SFX.stage();arena.pop(stg,60,104,'🔥 '+streak+'연속! 물살 가르기','#ffd54a');}}
   $('#cb').textContent=streak;
   if(!breath&&strokes>0&&strokes%7===0&&!me.bflag){me.bflag=true;breath=true;brT=BRT;}else if(!breath){me.bflag=false;}
   nextWord();show();return true;}});
