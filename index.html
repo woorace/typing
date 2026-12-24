@@ -956,7 +956,7 @@ function showLogin(closable,target,why){
 async function viewFame(){
  const en=LANG==='en';
  V.innerHTML='<div class="ghead fameh"><h2>🏆 명예의 전당</h2><button class="qm" id="fq" aria-label="명예의 전당에 오르는 법" aria-expanded="false" title="명예의 전당에 오르는 법"><i>?</i>오르는 법</button></div><p class="tip" style="margin:10px 0 12px" id="fsub">'+(en?'영어 연습으로 친 가장 빠른 타수로 순위를 매겨요.':'정확도 90% 이상으로 친 가장 빠른 타수로 순위를 매겨요.')+'</p>'+
- '<div class="panel fhow" id="fhow" hidden><h3>🎯 명예의 전당에 오르는 법</h3><ol><li><b>이름으로 로그인</b>해야 기록이 순위에 올라요.</li><li><b>정확도 90% 이상</b>으로 쳐야 기록으로 인정돼요.</li><li>'+(en?'English로 바꾸고 <b>낱말·문장·운문·산문·자리 연습</b>을 하면 영어 타수가 기록돼요.':'<b>낱말·문장·운문·산문·자리 연습</b>과 타자 대결 어디서든 기록돼요.')+'</li><li>문장 연습은 <b>5문장 이상</b>, 운문·산문은 <b>100자 이상</b> 쳐야 해요.</li><li>내 <b>최고 타수</b>를 넘기면 순위가 올라요. 한글과 영어 순위는 따로예요!</li></ol></div>'+
+ '<div class="panel fhow" id="fhow" hidden><h3>🎯 명예의 전당에 오르는 법</h3><ol><li><b>이름으로 로그인</b>해야 기록이 순위에 올라요.</li><li><b>정확도 90% 이상</b>으로 쳐야 기록으로 인정돼요.</li><li>'+(en?'English로 바꾸고 <b>자리·낱말·문장·운문·산문 연습</b>을 하면 영어 타수가 기록돼요.':'<b>자리·낱말·문장·운문·산문 연습</b>과 <b>타자 대결</b> 어디서든 기록돼요.')+'</li><li>문장 연습은 <b>5문장 이상</b>, 운문·산문은 <b>100자 이상</b> 쳐야 해요.</li><li>내 <b>최고 타수</b>를 넘기면 순위가 올라요. 한글과 영어 순위는 따로예요!</li></ol></div>'+
  '<div id="fm" class="panel fame">불러오는 중…</div>';
  $('#fq').onclick=()=>{const h=$('#fhow'),o=h.hidden;h.hidden=!o;$('#fq').setAttribute('aria-expanded',o?'true':'false');$('#fq').classList.toggle('on',o);};
  paintFame();
@@ -1714,20 +1714,20 @@ const NETS={on:false,room:null,code:'',uid:'',mode:'ind'};
 function rsel(id){if(id!=='poem'&&id!=='prose')return '';const L=LP(id);return '<select class="rsel" data-rw="'+id+'" aria-label="레이스 작품 고르기"><option value="">작품: 무작위</option>'+L.map((w,i)=>'<option value="'+i+'"'+(String(CFG.rw[id])===String(i)?' selected':'')+'>'+esc(w.t)+' · '+esc(w.a)+'</option>').join('')+'</select>';}
 const SRCP=lim=>{if(LANG==='en')return EWORDS.reduce((a,l)=>a.concat(l.map(w=>w[0])),[]);const lit=WORDS[0].map(w=>w[0]).concat(WORDS[1].slice(0,14).map(w=>w[0])),say=SAYING.concat(PROVERB.filter(w=>w.length<=(lim||8)));return CFG.src==='lit'?lit:CFG.src==='say'?say:lit.concat(say);};
 const GAMES=[
- {id:'poem',t:'운문 타자 레이스',d:'시 한 편을 처음부터 끝까지 누가 먼저 옮겨 치는 달리기. 작품을 읽으며 치면 더 정확해져요.',m:['solo','team','hot']},
- {id:'prose',t:'산문 타자 레이스',d:'소설 한 대목을 끝까지 옮겨 치는 달리기. 작품을 읽으며 치면 더 정확해져요.',m:['solo','team','hot']},
+ {id:'poem',t:'운문 레이스',d:'시 한 편을 처음부터 끝까지 누가 먼저 옮겨 치는 달리기. 작품을 읽으며 치면 더 정확해져요.',m:['solo','team','hot']},
+ {id:'prose',t:'산문 레이스',d:'소설 한 대목을 끝까지 옮겨 치는 달리기. 작품을 읽으며 치면 더 정확해져요.',m:['solo','team','hot']},
  {id:'fish',t:'물고기 잡기',d:'헤엄치는 물고기의 낱말을 치면 낚싯줄이 내려가요. '+CROWN+'황금 대어를 잡으면 주변 물고기까지 한 번에!',m:['solo','hot']},
- {id:'snow',t:'눈사람 만들기',d:'가운데 눈덩이 낱말을 먼저 친 쪽이 눈사람을 한 단계씩 쌓아요. 열 단계를 먼저 완성하면 승리.',m:['solo','hot']},
- {id:'gift',t:'선물 배달하기',d:'산타 썰매를 타고 마을 위를 날아요! 굴뚝 위 낱말을 치면 선물이 배달돼요. '+CROWN+'황금 집 낱말을 치면 선물 폭탄이 쏟아져요!',m:['solo']},
  {id:'acid',t:'산성 눈',d:'하늘에서 산성 눈이 떨어져요! 낱말을 쳐서 녹이세요. '+CROWN+'황금 눈은 화면의 눈을 한꺼번에 녹이고 ❤️를 채워 줘요. 💣 지뢰는 눈을 빠르게 해요.',m:['solo']},
- {id:'worm',t:'지렁이 레이스',d:'낱말을 정확히 칠 때마다 지렁이가 꿈틀꿈틀 앞으로! 연속으로 칠수록 빨라져요. 🍎 사과에 먼저 도착하면 승리.',m:['solo']},
+ {id:'snow',t:'눈사람 만들기',d:'가운데 눈덩이 낱말을 먼저 친 쪽이 눈사람을 한 단계씩 쌓아요. 열 단계를 먼저 완성하면 승리.',m:['solo','hot']},
+ {id:'ball',t:'눈싸움 하기',d:'낱말을 치는 순간 눈덩이가 날아가요! 빨리 칠수록 크고 빠른 눈덩이가 되고, 필살기도 있어요. 체력이 많이 남은 쪽이 이겨요.',m:['solo','team']},
+ {id:'gift',t:'선물 배달하기',d:'산타 썰매를 타고 마을 위를 날아요! 굴뚝 위 낱말을 치면 선물이 배달돼요. '+CROWN+'황금 집 낱말을 치면 선물 폭탄이 쏟아져요!',m:['solo']},
  {id:'stack',t:'선물 쌓기',d:'선물 상자의 낱말을 쳐서 탑을 높이 쌓아요. 오타가 쌓이면 탑이 기울다가 와르르!',m:['solo']},
+ {id:'monster',t:'몬스터 무찌르기',d:'화살·창·폭탄으로 무시무시한 몬스터를 공격해요! 몬스터의 XP를 먼저 0으로 만들면 승리. 친구들과는 팀을 이뤄 쓰러뜨려요.',m:['solo']},
  {id:'baby',t:'아기 키우기',d:'아기 입 앞의 음식 낱말을 쳐서 먹여요. 냠냠 먹고 아기가 청소년, 어른으로 쑥쑥 자라요!',m:['solo']},
- {id:'rope',t:'단체 줄넘기',d:'줄이 돌아와요! 바닥에 닿기 직전 타이밍에 낱말을 완성하면 점프! 못 맞추면 줄에 걸려요. 모두 함께 넘으면 단체 연속이 쌓여요.',m:['solo']},
- {id:'monster',t:'몬스터 죽이기',d:'화살·창·폭탄으로 무시무시한 몬스터를 공격해요! 몬스터의 XP를 먼저 0으로 만들면 승리. 친구들과는 팀을 이뤄 쓰러뜨려요.',m:['solo']},
+ {id:'worm',t:'지렁이 레이스',d:'낱말을 정확히 칠 때마다 지렁이가 꿈틀꿈틀 앞으로! 연속으로 칠수록 빨라져요. 🍎 사과에 먼저 도착하면 승리.',m:['solo']},
  {id:'trampoline',t:'방방이 타기',d:'낱말을 칠 때마다 방방이를 굴러 더 높이 날아올라요! 연속으로 칠수록 높이 날고, 오타가 나면 뚝 떨어져요. 높이 날수록 점수가 쌓여요.',m:['solo']},
- {id:'swim',t:'수영 대결',d:'낱말을 칠 때마다 팔이 번갈아 물을 저어요. 7번마다 나오는 💨 숨쉬기 낱말을 놓치면 물을 마셔요! 100m를 먼저 헤엄치면 승리.',m:['solo']},
- {id:'ball',t:'눈싸움 하기',d:'낱말을 치는 순간 눈덩이가 날아가요! 빨리 칠수록 크고 빠른 눈덩이가 되고, 필살기도 있어요. 체력이 많이 남은 쪽이 이겨요.',m:['solo','team']}
+ {id:'rope',t:'단체 줄넘기',d:'줄이 돌아와요! 바닥에 닿기 직전 타이밍에 낱말을 완성하면 점프! 못 맞추면 줄에 걸려요. 모두 함께 넘으면 단체 연속이 쌓여요.',m:['solo']},
+ {id:'swim',t:'수영',d:'낱말을 칠 때마다 팔이 번갈아 물을 저어요. 7번마다 나오는 💨 숨쉬기 낱말을 놓치면 물을 마셔요! 100m를 먼저 헤엄치면 승리.',m:['solo']},
 ];
 const MNAME={solo:'개인전 1:1',team:'팀전 2:2',hot:'번갈아 2인'};
 function icon(id){
@@ -1737,7 +1737,7 @@ function icon(id){
  snow:'<circle cx="30" cy="42" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 21l9 2-9 2z" fill="#e8742a"/><path d="M21 29h18" stroke="#2457f5" stroke-width="4"/>',
  gift:'<rect x="12" y="28" width="36" height="24" rx="3" fill="#e0483e"/><rect x="28" y="28" width="4" height="24" fill="#ffd54a"/><rect x="9" y="21" width="42" height="9" rx="3" fill="#c0392b"/><path d="M30 21c-9-13-19-4-10 0zM30 21c9-13 19-4 10 0z" fill="none" stroke="#ffd54a" stroke-width="3"/>',
  acid:"<path d='M30 8c8 12 14 20 14 28a14 14 0 0 1-28 0c0-8 6-16 14-28z' fill='#6fcf5a'/><path d='M24 36a6 6 0 0 0 6 6' stroke='#fff' stroke-width='3' fill='none' stroke-linecap='round'/>",
- worm:"<g fill='#e8808e' stroke='#b94f60' stroke-width='2'><circle cx='14' cy='38' r='6'/><circle cx='21' cy='34' r='6'/><circle cx='28' cy='38' r='6'/><circle cx='35' cy='34' r='6'/><circle cx='43' cy='38' r='7'/></g><circle cx='45' cy='36' r='1.6' fill='#111'/><path d='M8 48h44' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/>",
+ worm:"<path d='M9 40C15 24 23 24 29 38S43 52 50 34' fill='none' stroke='#f08aa0' stroke-width='13' stroke-linecap='round'/><path d='M9 40C15 24 23 24 29 38S43 52 50 34' fill='none' stroke='#ffd9a0' stroke-width='13' stroke-dasharray='6 6' stroke-dashoffset='3'/><path d='M9 40C15 24 23 24 29 38S43 52 50 34' fill='none' stroke='rgba(255,255,255,.5)' stroke-width='3' transform='translate(0 -3)' stroke-linecap='round'/><circle cx='50' cy='34' r='7.5' fill='#f08aa0'/><circle cx='47.5' cy='31' r='2.6' fill='#fff'/><circle cx='53' cy='31' r='2.6' fill='#fff'/><circle cx='48' cy='31.3' r='1.3' fill='#222'/><circle cx='53.4' cy='31.3' r='1.3' fill='#222'/><path d='M47 37q3.5 3 7 0' stroke='#7a2438' stroke-width='1.5' fill='none' stroke-linecap='round'/><path d='M6 50h48' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/>",
  stack:"<rect x='16' y='38' width='28' height='14' rx='2' fill='#2f7d5b'/><rect x='19' y='24' width='22' height='14' rx='2' fill='#e0483e'/><rect x='22' y='10' width='16' height='14' rx='2' fill='#e0a100'/>",
  baby:"<circle cx='30' cy='26' r='14' fill='#ffd9b0' stroke='currentColor' stroke-width='2.5'/><circle cx='25' cy='25' r='2' fill='currentColor'/><circle cx='35' cy='25' r='2' fill='currentColor'/><path d='M26 32q4 3 8 0' stroke='currentColor' stroke-width='2' fill='none'/><path d='M14 52h32' stroke='#2457f5' stroke-width='4' stroke-linecap='round'/>",
  rope:"<path d='M8 40Q30 -6 52 40' stroke='#a5672b' stroke-width='4' fill='none' stroke-linecap='round'/><circle cx='30' cy='38' r='6' fill='#2457f5'/><path d='M30 44v8' stroke='currentColor' stroke-width='3'/>",
@@ -2402,7 +2402,7 @@ function gameRope(){
  countdown(start,'단체 줄넘기');
 }
 
-// --- 몬스터 죽이기 ---
+// --- 몬스터 무찌르기 ---
 function monsterSVG(v){
  const c=[['#7a3fb5','#4b1f78','#ffd54a'],['#2f9e44','#1b5e2a','#ff5a3d'],['#c0392b','#7b1e14','#ffe08a']][v%3];
  return '<svg viewBox="0 0 200 200" class="msvg" aria-hidden="true">'+
@@ -2429,7 +2429,7 @@ function gameMonster(){
  const kindOf=l=>EN?(l<=3?'arrow':l===4?'spear':'bomb'):(l<=2?'arrow':l===3?'spear':'bomb'),WB={arrow:0,spear:4,bomb:8},WI={arrow:'🏹',spear:'🔱',bomb:'💣'};
  const stage='<div class="mons">'+G.map(g=>'<div class="mg'+(g.mine?' mine':'')+'" id="mg'+g.i+'"><div class="mon" id="mn'+g.i+'">'+monsterSVG(g.mine?0:1)+'</div><div class="xpb"><i id="hp'+g.i+'"></i><b id="xp'+g.i+'"></b></div><span class="gn">'+esc(g.name)+'</span></div>').join('')+'</div>'+
   (others.length?'<div class="orow">'+others.map((o,k)=>'<span class="ob"><em>'+esc(o.name)+'</em><s><i id="ob'+k+'"></i></s></span>').join('')+'</div>':'')+'<div class="belt" id="belt"></div>';
- const stg=arena.shell('몬스터 죽이기',DUR,'<span>콤보 <b id="cb">0</b></span>','monster',stage,
+ const stg=arena.shell('몬스터 무찌르기',DUR,'<span>콤보 <b id="cb">0</b></span>','monster',stage,
   mode==='net'?(team?'우리 팀이 맡은 몬스터의 XP를 먼저 0으로 만들어요! 화살·창·폭탄을 날려요.':'친구들과 동시에 각자의 몬스터를 공격해요. 내 몬스터의 XP를 먼저 0으로 만들면 승리!'):'낱말을 치면 무기가 날아가요! 짧은 낱말은 🏹화살, 중간은 🔱창, 긴 낱말은 💣폭탄(더 아파요). 몬스터의 XP를 먼저 0으로 만들면 승리! '+CROWN+'⚡번개 낱말은 3배 치명타!');
  const st={over:false};let belt=[],takes=0,combo=0,mine=0,typed=[],t0=0,AIdmg=0,popped=-1,rivalWin=false;const A={t:0,dur:1};
  const box=()=>{takes++;return {w:rp(pool),gold:takes%8===0};};for(let i=0;i<4;i++)belt.push(box());
@@ -2489,7 +2489,7 @@ function gameMonster(){
   });
   refresh();
  }
- countdown(start,'몬스터 죽이기');
+ countdown(start,'몬스터 무찌르기');
 }
 
 // --- 사람 캐릭터 (몸통·팔·다리가 있는 SVG) ---
@@ -2566,13 +2566,13 @@ function gameTramp(){
  countdown(start,'방방이 타기');
 }
 
-// --- 수영 대결 ---
+// --- 수영 ---
 function gameSwim(){
  const mode=CFG.mode,DUR=90,L=100,HALF=50,BASE=.8,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(4);
  const rac=mode==='net'?NETS.roster.map(r=>({name:r.uid===NETS.uid?'나':r.n,uid:r.uid,me:r.uid===NETS.uid})):[{name:'나',me:true},{name:'AI '+CFG.lv,ai:true}];
  rac.forEach((r,i)=>{r.pos=0;r.disp=0;r.i=i;});
  const stage='<div class="swarm"><div class="armc L" id="aL"><div class="am"><svg viewBox="0 0 60 104"><path d="M30 100 L21 58" stroke="#f2c29b" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M21 58 L30 24" stroke="#f2c29b" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="30" cy="100" r="11" fill="#2f8be0"/><rect x="21" y="40" width="18" height="6" rx="3" fill="#ff6b6b" transform="rotate(-18 30 43)"/><ellipse cx="31" cy="13" rx="9" ry="13" fill="#f7cfae"/><ellipse cx="20" cy="22" rx="4" ry="7" fill="#f7cfae" transform="rotate(25 20 22)"/><path d="M27 4 v10 M31 2 v12 M35 4 v10" stroke="#e0a97e" stroke-width="1.2" stroke-linecap="round"/></svg></div><em>왼팔</em></div><div class="swmid"><div class="sword" id="sw"></div><div class="nxw" id="nx"></div></div><div class="armc R" id="aR"><div class="am"><svg viewBox="0 0 60 104"><path d="M30 100 L21 58" stroke="#f2c29b" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M21 58 L30 24" stroke="#f2c29b" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="30" cy="100" r="11" fill="#2f8be0"/><rect x="21" y="40" width="18" height="6" rx="3" fill="#ff6b6b" transform="rotate(-18 30 43)"/><ellipse cx="31" cy="13" rx="9" ry="13" fill="#f7cfae"/><ellipse cx="20" cy="22" rx="4" ry="7" fill="#f7cfae" transform="rotate(25 20 22)"/><path d="M27 4 v10 M31 2 v12 M35 4 v10" stroke="#e0a97e" stroke-width="1.2" stroke-linecap="round"/></svg></div><em>오른팔</em></div></div><div class="swrow"><div class="spd"><span>속도</span><span class="spb"><i id="spf"></i></span><span><b id="spt">0</b> m/s</span></div><div class="spd"><span>리듬</span><b id="rh">0</b></div></div><div class="brt" id="brt"><i id="brf"></i><span id="brl"></span></div><div class="pool">'+rac.map(r=>'<div class="swl'+(r.me?' me':'')+'"><span class="ln0">'+esc(r.name)+'</span><div class="swt"><i class="wl s">출발</i><i class="wl e">턴</i><div class="swm" id="sm'+r.i+'"><b>'+swimmerSVG(r.i)+'</b><u></u></div></div></div>').join('')+'</div><div class="swinfo">구간 <b id="lap">1</b>/2 · <b id="dist">0</b>m / '+L+'m</div>';
- const stg=arena.shell('수영 대결',DUR,'<span>연속 <b id="cb">0</b></span>','swimg',stage,'낱말을 칠 때마다 <b>왼팔·오른팔이 번갈아</b> 물을 저어요! 일정한 박자로 저으면 <b>리듬 보너스</b>가 붙어요. 7번 저을 때마다 나오는 <b>💨 숨쉬기 낱말</b>은 3초 안에 쳐야 해요. 못 치면 물을 마셔서 느려져요. 50m 두 바퀴(100m)를 먼저 돌면 승리!');
+ const stg=arena.shell('수영',DUR,'<span>연속 <b id="cb">0</b></span>','swimg',stage,'낱말을 칠 때마다 <b>왼팔·오른팔이 번갈아</b> 물을 저어요! 일정한 박자로 저으면 <b>리듬 보너스</b>가 붙어요. 7번 저을 때마다 나오는 <b>💨 숨쉬기 낱말</b>은 3초 안에 쳐야 해요. 못 치면 물을 마셔서 느려져요. 50m 두 바퀴(100m)를 먼저 돌면 승리!');
  const st={over:false},me=rac.find(r=>r.me),ai=rac.find(r=>r.ai);
  let v=BASE,streak=0,strokes=0,cur=rp(pool),nxt=rp(pool),side=0,lastT=0,ivl=0,rhy=0,breath=false,brT=0,t0=0,aiv=BASE,aist=0,aiT=0,aiDur=0,aiN=0,bubT=0;const BRT=3;
  const sw=$('#sw');
@@ -2632,7 +2632,7 @@ function gameSwim(){
   });
   refresh();
  }
- countdown(start,'수영 대결');
+ countdown(start,'수영');
 }
 
 function startGame(id){stopGame();CFG.mode='solo';GAME=id;({poem:()=>gameRace('poem'),prose:()=>gameRace('prose'),fish:gameFish,snow:gameSnow,gift:gameGift,ball:gameBall,acid:gameAcid,worm:gameWorm,trampoline:gameTramp,swim:gameSwim,stack:gameStack,baby:gameBaby,rope:gameRope,monster:gameMonster})[id]();}
@@ -2697,7 +2697,7 @@ function gameRace(kind,turn,prev){
  if(mode==='solo')R.push({name:'AI '+CFG.lv,team:'w',lv:CFG.lv,p:0,fin:0});
  if(mode==='team')R=R.concat([{name:'AI 동료',team:'b',lv:CFG.lv,p:0,fin:0},{name:'AI '+CFG.lv+' 1',team:'w',lv:CFG.lv,p:0,fin:0},{name:'AI '+CFG.lv+' 2',team:'w',lv:CFG.lv,p:0,fin:0}]);
  R.forEach(r=>{r.stall=0;r.var=1;});
- V.innerHTML=gameHead((kind==='poem'?'운문':'산문')+' 타자 레이스'+(mode==='hot'?' — '+me.name+' 차례':''),'<span>시간 <b id="tm">0.0</b>초</span><span>타수 <b id="cp">0</b></span>')+
+ V.innerHTML=gameHead((kind==='poem'?'운문':'산문')+' 레이스'+(mode==='hot'?' — '+me.name+' 차례':''),'<span>시간 <b id="tm">0.0</b>초</span><span>타수 <b id="cp">0</b></span>')+
  '<div class="stage"><div class="passage" id="pass"></div><div style="padding:0 18px 10px;font-size:14px;color:var(--sub)">'+esc(P.src)+'</div><div id="lanes">'+R.map((r,i)=>'<div class="lane"><span class="nm">'+(r.team==='b'?'<span class="dot b"></span> ':'<span class="dot w"></span> ')+esc(r.name)+'</span><div class="track"><div class="flag"></div><div class="runner '+r.team+'" id="rn'+i+'">'+esc(r.name.replace('AI ','')[0])+'</div></div></div>').join('')+'</div></div>'+
  '<div class="inbar" id="ib"></div><p class="tip">줄 끝의 ↵ 자리에서는 Space 또는 Enter를 눌러요.</p>';
  bindQuit();if(mode==='net')netMount();
