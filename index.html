@@ -1850,7 +1850,7 @@ function viewPassage(kind,wi,pi){
 const CROWN='<svg width="18" height="14" viewBox="0 0 18 14" style="vertical-align:-1px;margin-right:4px"><path d="M1 13L2 4l4 4 3-6 3 6 4-4 1 9z" fill="#f5b301" stroke="#9a6a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const FLAKE='<svg width="24" height="24" viewBox="0 0 24 24"><g stroke="#6aa6e0" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></g></svg>';
 // ---------- 타자 대결 ----------
-const LV={'하수':{cpm:150,err:.08},'중수':{cpm:310,err:.05},'고수':{cpm:460,err:.025},'초고수':{cpm:800,err:.015,rx:.45}};
+const LV={'하수':{cpm:100,err:.08},'중수':{cpm:200,err:.05},'고수':{cpm:320,err:.025},'초고수':{cpm:500,err:.015,rx:.45}};
 const CFG={lv:(['하수','중수','고수','초고수'].includes(LS.get('mtAiLv','중수'))?LS.get('mtAiLv','중수'):'중수'),mode:'solo',vs:'ai',fm:'ind',rg:'poem',p1:'1번 선수',p2:'2번 선수',tb:'청팀',tw:'백팀',src:'all',rw:{poem:'',prose:''}};
 const TEAMN=[['청팀','백팀'],['🐉 용팀','🐍 뱀팀'],['🐴 말팀','🐑 양팀'],['🦁 사자팀','🐯 호랑이팀'],['🔥 불꽃팀','❄️ 얼음팀']];
 const NETS={on:false,room:null,code:'',uid:'',mode:'ind'};
