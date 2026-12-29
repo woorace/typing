@@ -1041,6 +1041,7 @@ body.tkb .kbwrap{position:sticky;bottom:0;z-index:20;margin-top:8px;padding:8px}
 .mdot .mda{width:100%;height:100%;border-radius:50%;display:block}
 @media (max-width:640px){.lane.rcl .nm{width:58px}}
 @media (prefers-reduced-motion: reduce){.rch .av,.rch::after{animation:none!important}}
+.rnav{width:120px;border-radius:20px;margin:6px auto}
 </style>
 </head>
 <body>
@@ -1369,7 +1370,7 @@ function restoreMe(){
 function record(c,a){if(!(c>0)||a==null||a<90)return;const en=LANG==='en';if(!ME){if(en){if(c>GUESTE){GUESTE=c;paintMe();}}else if(c>GUEST){GUEST=c;paintMe();}return;}const k=en?'ecpm':'cpm';if(c<=(ME[k]||0))return;ME[k]=c;persist();paintMe();}
 function svText(){return DB.on()?(DB.err?'서버에 연결할 수 없어요. 이 기기에만 저장돼요.':'서버에 연결됐어요. 기기가 바뀌어도 기록이 이어져요.'):'서버가 연결되지 않아 이 기기에만 저장돼요. 친구 대결과 전교 명예의 전당은 서버를 연결하면 쓸 수 있어요.';}
 function showLogin(closable,target,why){
- overlay('<h2>문학 타자 연습</h2><p>'+(why==='battle'?'타자 대결은 이름이 있어야 할 수 있어요. 친구들과 겨루고 승점을 모아 보세요.':'이름을 입력하면 기록이 저장돼요. 같은 이름의 친구가 있다면 뒤에 숫자를 붙여 주세요.')+'</p><div class="lg"><label for="lgNm">이름</label><input id="lgNm" maxlength="8" autocomplete="off" placeholder="예: 홍길동"></div><p class="pmsg" id="lgMsg"></p><div class="row"><button class="btn" id="lgGo">시작하기</button>'+(closable?'<button class="btn ghost" id="lgX">닫기</button>':'')+'</div><p class="tip" id="lgSv"></p>',closable?{esc:closeOv}:{});
+ overlay('<h2>문학 타자 연습</h2><p>'+(why==='battle'?'타자 대결은 별명이 있어야 할 수 있어요. 친구들과 겨루고 승점을 모아 보세요.':'별명을 입력하면 기록이 저장돼요. 다른 친구와 별명이 같다면 뒤에 숫자를 붙여 주세요.')+'</p><div class="lg"><label for="lgNm">별명</label><input id="lgNm" maxlength="8" autocomplete="off" placeholder="예: 책읽는고래"></div><p class="tip">별명은 친구들에게 보여요. 진짜 이름이나 학번, 전화번호는 쓰지 마세요.</p><p class="pmsg" id="lgMsg"></p><div class="row"><button class="btn" id="lgGo">시작하기</button>'+(closable?'<button class="btn ghost" id="lgX">닫기</button>':'')+'</div><p class="tip" id="lgSv"></p>',closable?{esc:closeOv}:{});
  if(closable)$('#lgX').onclick=closeOv;
  const msg=t=>{$('#lgMsg').textContent=t;};
  const sv=$('#lgSv');sv.textContent=DB.on()?'서버 연결을 확인하는 중…':svText();
@@ -1377,7 +1378,7 @@ function showLogin(closable,target,why){
  let busy=false;
  const go2=async()=>{
   if(busy)return;const nm=$('#lgNm').value.trim();
-  if(!nameOK(nm)){msg('이름은 한글·영문·숫자 1~8자로 입력해 주세요.');return;}
+  if(!nameOK(nm)){msg('별명은 한글·영문·숫자 1~8자로 입력해 주세요.');return;}
   busy=true;msg('');$('#lgGo').disabled=true;
   const prev=ME,e=await doLogin(nm,prev?0:GUEST);busy=false;
   if(e){msg(e);$('#lgGo').disabled=false;return;}
@@ -1394,7 +1395,7 @@ function showLogin(closable,target,why){
 async function viewFame(){
  const en=LANG==='en';
  V.innerHTML='<div class="ghead fameh"><h2>🏆 명예의 전당</h2><button class="qm" id="fq" aria-label="명예의 전당에 오르는 법" aria-expanded="false" title="명예의 전당에 오르는 법"><i>?</i>오르는 법</button></div><p class="tip" style="margin:10px 0 12px" id="fsub">'+(en?'영어 연습으로 친 가장 빠른 타수로 순위를 매겨요.':'정확도 90% 이상으로 친 가장 빠른 타수로 순위를 매겨요.')+'</p>'+
- '<div class="panel fhow" id="fhow" hidden><h3>🎯 명예의 전당에 오르는 법</h3><ol><li><b>이름으로 로그인</b>해야 기록이 순위에 올라요.</li><li><b>정확도 90% 이상</b>으로 쳐야 기록으로 인정돼요.</li><li>'+(en?'English로 바꾸고 <b>자리·낱말·문장·운문·산문 연습</b>을 하면 영어 타수가 기록돼요.':'<b>자리·낱말·문장·운문·산문 연습</b>과 <b>타자 대결</b> 어디서든 기록돼요.')+'</li><li>문장 연습은 <b>5문장 이상</b>, 운문·산문은 <b>100자 이상</b> 쳐야 해요.</li><li>내 <b>최고 타수</b>를 넘기면 순위가 올라요. 한글과 영어 순위는 따로예요!</li></ol></div>'+
+ '<div class="panel fhow" id="fhow" hidden><h3>🎯 명예의 전당에 오르는 법</h3><ol><li><b>별명으로 로그인</b>해야 기록이 순위에 올라요.</li><li><b>정확도 90% 이상</b>으로 쳐야 기록으로 인정돼요.</li><li>'+(en?'English로 바꾸고 <b>자리·낱말·문장·운문·산문 연습</b>을 하면 영어 타수가 기록돼요.':'<b>자리·낱말·문장·운문·산문 연습</b>과 <b>타자 대결</b> 어디서든 기록돼요.')+'</li><li>문장 연습은 <b>5문장 이상</b>, 운문·산문은 <b>100자 이상</b> 쳐야 해요.</li><li>내 <b>최고 타수</b>를 넘기면 순위가 올라요. 한글과 영어 순위는 따로예요!</li></ol></div>'+
  '<div id="fm" class="panel fame">불러오는 중…</div>';
  $('#fq').onclick=()=>{const h=$('#fhow'),o=h.hidden;h.hidden=!o;$('#fq').setAttribute('aria-expanded',o?'true':'false');$('#fq').classList.toggle('on',o);};
  paintFame();
@@ -5688,7 +5689,7 @@ const DECO={
  i:['손',[['없음',0],['연필',2],['책',7],['꽃 한 송이',12],['붓',20],['등불',28],['깃펜',46],['별 지팡이',70]]],
  b:['배경',[['종이',0],['노을',4],['벚꽃',10],['바닷속',16],['눈 내리는 밤',26],['단풍 숲',38],['무지개',50],['은하수',80]]],
  c:['빛깔',[['처음 빛깔',0],['산뜻한 빛깔',6],['노을 빛깔',24],['숲 빛깔',36],['꿈 빛깔',64],['금빛',96]]],
- n:['이름표',[['하늘',0],['풀잎',1],['보라',11],['귤',19],['분홍',32],['밤하늘',56],['금빛',75]]]
+ n:['별명표',[['하늘',0],['풀잎',1],['보라',11],['귤',19],['분홍',32],['밤하늘',56],['금빛',75]]]
 },DKEY=['h','f','i','b','c','n'];
 const TAGC=[['#e8edff','#2f49c9'],['#dff5e4','#1d6b37'],['#efe5ff','#6431b8'],['#ffeccf','#94500a'],['#ffe3ef','#ab2a63'],['#25305c','#ffe9a3'],['linear-gradient(120deg,#ffe9a0,#ffc93c 55%,#ffeeb5)','#5f4100']];
 const stgOf=p=>{let s=0;TTL.forEach((t,i)=>{if((p||0)>=t[1])s=i;});return s;};
@@ -5873,9 +5874,9 @@ function showMe(back){
   }else{
    g='<div class="chg">'+DECO[tab][1].map((x,i)=>{const lk=x[1]>m,p=Object.assign({},o,{[tab]:i});return '<button data-i="'+i+'" class="'+(lk?'lk':'')+((o[tab]||0)===i?' on':'')+'">'+(tab==='n'?'<span class="ntg" style="background:'+TAGC[i][0]+';color:'+TAGC[i][1]+'">'+esc(ME.n)+'</span>':avImg(p,'',tab==='b'?{}:{nobg:1}))+'<b>'+x[0]+'</b><small>'+(lk?'🔒 도장 '+x[1]+'개':(o[tab]||0)===i?'사용 중':'쓸 수 있어요')+'</small></button>';}).join('')+'</div>';
   }
-  const md=overlay('<div class="chw'+(has?'':' new')+'">'+(has?'<div class="chl">'+avImg(o,'big',{live:1})+nameTag(avStr(),esc(ME.n))+'<h2>'+CHS[o.k].n[o.s]+'</h2>'+evoBar()+(evoReady()?'<button class="btn evb" id="chE">✨ 진화시키기</button>':'')+'</div>':'')+'<div class="chr">'+(has?'<div class="cht">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'<h2>내 캐릭터 고르기</h2>')+'<div class="chb">'+g+'</div><p class="pmsg" aria-live="polite">'+msg+'</p></div></div><p class="tip chx"><b>승점</b>은 친구나 AI와 겨뤄 얻고 <b>진화</b>에 쓰여요. <b>도장</b>은 게임마다 AI 네 단계를 이기면 하나씩 받고 <b>꾸미기</b>를 열어요. 모은 것은 줄어들지 않아요.<br>'+esc(svText())+'</p><div class="row"><button class="btn ghost" id="lo">다른 학생으로 로그인</button><button class="btn" id="mc">'+(has?'다 됐어요 (Enter)':'나중에 고르기')+'</button></div>',{enter:done,esc:done});
+  const md=overlay('<div class="chw'+(has?'':' new')+'">'+(has?'<div class="chl">'+avImg(o,'big',{live:1})+nameTag(avStr(),esc(ME.n))+'<h2>'+CHS[o.k].n[o.s]+'</h2>'+evoBar()+(evoReady()?'<button class="btn evb" id="chE">✨ 진화시키기</button>':'')+'</div>':'')+'<div class="chr">'+(has?'<div class="cht">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'<h2>내 캐릭터 고르기</h2>')+'<div class="chb">'+g+'</div><p class="pmsg" aria-live="polite">'+msg+'</p></div></div><p class="tip chx"><b>승점</b>은 친구나 AI와 겨뤄 얻고 <b>진화</b>에 쓰여요. <b>도장</b>은 게임마다 AI 네 단계를 이기면 하나씩 받고 <b>꾸미기</b>를 열어요. 모은 것은 줄어들지 않아요.<br>'+esc(svText())+'</p><div class="row"><button class="btn ghost" id="rn">별명 바꾸기</button><button class="btn ghost" id="lo">다른 학생으로 로그인</button><button class="btn" id="mc">'+(has?'다 됐어요 (Enter)':'나중에 고르기')+'</button></div>',{enter:done,esc:done});
   md.classList.add('wide');
-  $('#mc').onclick=done;$('#lo').onclick=()=>{closeOv();showLogin(true);};
+  $('#mc').onclick=done;$('#lo').onclick=()=>{closeOv();showLogin(true);};$('#rn').onclick=()=>showRename(()=>showMe(back));
   const E=$('#chE');if(E)E.onclick=()=>evolve(paint);
   md.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg='';paint();});
   md.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,first=!chOn();ME.ch=Object.assign({h:0,f:0,i:0,b:0,c:0,n:0},ME.ch||{},{k});if(first)ME.evo=0;chSave();SFX.ok();msg='<b>'+josa(CHS[k].n[evoOf()],'과','와')+'</b> 함께해요!';paint();if(first&&evoReady())evolve(paint);});
@@ -5898,6 +5899,63 @@ function swimBackChar(o){
  return '<svg class="swb" viewBox="0 0 220 190" style="overflow:visible" role="img" aria-label="수영하는 내 캐릭터 뒷모습"><defs><linearGradient id="swfg" gradientUnits="userSpaceOnUse" x1="0" y1="112" x2="0" y2="160"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#777"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="swfm" maskUnits="userSpaceOnUse" x="-60" y="-80" width="340" height="300"><rect x="-60" y="-80" width="340" height="300" fill="url(#swfg)"/></mask></defs><g mask="url(#swfm)">'+arm(74,0)+arm(146,1)+
   '<g class="swhd" style="transform-origin:110px 100px">'+svgAt(o,110-67*z,116-(wy+16)*z,z,{back:1})+'</g></g>'+
   '<path d="M34 120Q53 112 72 120T110 120T148 120T186 120" stroke="rgba(255,255,255,.92)" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M52 131Q70 125 88 131M130 132Q148 126 166 132M84 143Q110 136 136 143" stroke="rgba(255,255,255,.6)" stroke-width="2.6" fill="none" stroke-linecap="round"/><g></g></svg>';
+}
+// ===== 별명 바꾸기: 새 별명으로 옮겨 적고 → 잘 저장됐는지 확인하고 → 예전 별명 기록을 지워요 =====
+async function renameTo(nm){ // 성공하면 {ok:true,left:예전 기록이 서버에 남았는지}, 실패하면 {e:안내}
+ const old=ME.id,me=ME,on=DB.on(),NO='서버에 연결할 수 없어 지금은 바꿀 수 없어요. 기록은 그대로 있으니 잠시 뒤에 다시 해 주세요.';
+ clearTimeout(saveT);
+ const users=LS.get('mt_users',{})||{};
+ if(users[nm])return {e:'이 기기에서 이미 쓰고 있는 별명이에요. 다른 별명을 골라 주세요.'};
+ let rec,gh=LS.get('mt_gh_'+old,{})||{};
+ const pick2=r=>{if(r&&typeof r==='object')Object.keys(r).forEach(k=>{const a=r[k],b=gh[k];if(a&&a.t&&(!b||a.t<b.t))gh[k]=a;});};
+ try{
+  if(on){
+   if(await DB.get('users/'+nm))return {e:'다른 친구가 이미 쓰고 있는 별명이에요. 뒤에 숫자를 붙이거나 다른 별명을 골라 주세요.'};
+   const r=await DB.get('users/'+old);pick2(await DB.get('prog/'+old));
+   rec=keepCh(Object.assign({},r&&r.n===old?mergeRec(me,r):me,{id:old}));
+  }else rec=Object.assign({},me);
+  if(ME!==me)return {e:NO};
+  rec=Object.assign({},rec,{id:nm,n:nm});delete rec.upd;
+  if(on){
+   const d=Object.assign({},rec,{upd:TS});if(!d.ch){delete d.ch;delete d.evo;}
+   await DB.put('users/'+nm,d);if(Object.keys(gh).length)await DB.put('prog/'+nm,gh);
+   const c=await DB.get('users/'+nm);if(!c||c.n!==nm||(c.pts||0)!==(rec.pts||0)||(c.cpm||0)!==(rec.cpm||0))throw 0;
+  }
+ }catch(e){return {e:NO};}
+ // 여기부터는 새 별명 기록이 안전하게 저장된 뒤예요
+ ME=rec;
+ const u=LS.get('mt_users',{})||{},c=LS.get('mt_ch',{})||{};delete u[old];u[nm]=rec;delete c[old];if(rec.ch)c[nm]={ch:rec.ch,evo:rec.evo||0};
+ LS.set('mt_users',u);LS.set('mt_ch',c);LS.set('mt_me',{id:nm});if(Object.keys(gh).length)LS.set('mt_gh_'+nm,gh);LS.del('mt_gh_'+old);
+ LS.set('mt_rn',{o:old,n:nm});LS.del('mt_rn');
+ GHS.id=null;GHS.ready=null;GHS.d={};paintMe();
+ return {ok:true,left:on&&!(await dropRec(old))};
+}
+async function dropRec(id){try{await DB.del('users/'+id);await DB.del('prog/'+id);await new Promise(r=>setTimeout(r,300));if(await DB.get('users/'+id))await DB.del('users/'+id);return !(await DB.get('users/'+id))&&!(await DB.get('prog/'+id));}catch(e){return false;}}
+// 옆에 열어 둔 다른 탭도 새 별명으로 바꿔요 (예전 별명으로 다시 저장하지 않게)
+window.addEventListener('storage',e=>{if(e.key!=='mt_rn'||!e.newValue||!ME)return;let x;try{x=JSON.parse(e.newValue);}catch(z){return;}if(!x||ME.id!==x.o)return;const r=(LS.get('mt_users',{})||{})[x.n];if(!r)return;clearTimeout(saveT);if(NETS.on){netLeave();if(MODE==='battle')go('battle');}ME=r;GHS.id=null;GHS.ready=null;GHS.d={};paintMe();if($('.chw'))showMe();});
+function showRename(back){
+ const old=ME.id;let busy=false;
+ if(NETS.on){overlay('<h2>별명 바꾸기</h2><p>지금은 대결방에 있어요. 방에서 나온 뒤에 바꿀 수 있어요.</p><div class="row"><button class="btn" id="rnX">돌아가기 (Enter)</button></div>',{enter:back,esc:back});$('#rnX').onclick=back;return;}
+ const quit=()=>{if(!busy)back();};
+ overlay('<h2>별명 바꾸기</h2><p>승점, 도장, 캐릭터, 최고 타수를 모두 새 별명으로 옮기고 예전 별명 <b>'+esc(old)+'</b> 기록은 지워요.</p><div class="lg"><label for="rnNm">새 별명</label><input id="rnNm" maxlength="8" autocomplete="off" placeholder="예: 책읽는고래"></div><p class="tip">별명은 친구들에게 보여요. 진짜 이름이나 학번, 전화번호는 쓰지 마세요.</p><p class="pmsg" id="rnMsg" aria-live="polite"></p><div class="row"><button class="btn ghost" id="rnX">그만두기</button><button class="btn" id="rnGo">바꾸기 (Enter)</button></div>',{esc:quit});
+ const inp=$('#rnNm'),go2=$('#rnGo'),msg=t=>{const m=$('#rnMsg');if(m)m.textContent=t;};
+ const run=async()=>{
+  if(busy)return;const nm=inp.value.trim();
+  if(!nameOK(nm)){msg('별명은 한글·영문·숫자 1~8자로 입력해 주세요.');return;}
+  if(nm===old){msg('지금 쓰는 별명과 같아요.');return;}
+  busy=true;go2.disabled=true;$('#rnX').disabled=true;inp.disabled=true;msg('기록을 옮기는 중이에요. 창을 닫지 마세요…');
+  const r=await renameTo(nm);busy=false;
+  if(!r.ok){go2.disabled=false;$('#rnX').disabled=false;inp.disabled=false;msg(r.e);inp.focus();return;}
+  SFX.ok();doneBox(old,r.left);
+ };
+ const doneBox=(o,left)=>{
+  overlay('<h2>별명을 바꿨어요</h2>'+(chOn()?avImg(myAv(),'rnav'):'')+'<p>이제 <b>'+esc(ME.n)+'</b>'+(/[가-힣]$/.test(ME.n)?((ME.n.charCodeAt(ME.n.length-1)-0xAC00)%28?'이에요':'예요'):' 별명을 써요')+'. 다음부터는 새 별명으로 로그인해 주세요.</p>'+(left?'<p class="pmsg">기록은 잘 옮겼지만 예전 별명 기록을 서버에서 지우지 못했어요.</p>':'<p class="tip">예전 별명 기록은 지웠어요. 다른 기기에서도 새 별명으로 다시 로그인해 주세요.</p>')+'<div class="row">'+(left?'<button class="btn ghost" id="rnD">다시 지우기</button>':'')+'<button class="btn" id="rnK">좋아요 (Enter)</button></div>',{enter:fin,esc:fin});
+  $('#rnK').onclick=fin;const d=$('#rnD');if(d)d.onclick=async()=>{d.disabled=true;doneBox(o,!(await dropRec(o)));};
+ };
+ const fin=()=>{closeOv();if(!GAME)go(MODE);};
+ go2.onclick=run;$('#rnX').onclick=quit;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run();}});
+ setTimeout(()=>{if(inp.isConnected)inp.focus();},60);
 }
 function wlBanner(r){if(!r)return '';const M={win:['WIN!','승리했어요'],lose:['LOSE','아쉽게 졌어요'],draw:['DRAW','비겼어요']}[r];return '<div class="wl wl-'+r+'"><b>'+M[0]+'</b><span>'+M[1]+'</span></div>';}
 function awardAI(won){
