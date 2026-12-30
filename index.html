@@ -1089,6 +1089,16 @@ body.tkb .kbwrap{position:sticky;bottom:0;z-index:20;margin-top:8px;padding:8px}
 .chg.chkk{grid-template-columns:repeat(5,1fr)}.chg.chkk b{font-size:14px;word-break:keep-all}.chg.chkk small{word-break:keep-all}.chw.new .chkk{gap:10px}.pc .pv{white-space:nowrap}:root[data-theme="dark"] .fame .frow .md{color:#ffd35c}
 @media (max-width:640px){.chg.chkk{grid-template-columns:repeat(2,1fr)}.pc.gold .pv{font-size:23px}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fame .frow .md{color:#ffd35c}}
+.devb .top,.devb .kbwrap{display:none!important}.devb .wrap{padding-top:10px}
+.devp{position:fixed;right:10px;top:10px;bottom:10px;width:300px;z-index:60;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2);display:flex;flex-direction:column;overflow:hidden}
+.devh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:16px}.devx{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:5px 12px;font-weight:700;font-size:14px}
+.devb1{overflow-y:auto;padding:0 14px 14px;flex:1}.devb1 p{font-size:13px;line-height:1.5;color:var(--sub);margin:0 0 4px}.devb1 label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:9px 0 4px}.devb1 .seg{display:flex;flex-wrap:nowrap;box-shadow:none}.devb1 .seg button{flex:1;padding:7px 2px;font-size:14px}
+.devb1 .devc{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:14px;cursor:pointer}.devc input{width:18px;height:18px;margin:0}.devg{display:flex;gap:6px;margin-bottom:6px}.devg .tsel{flex:1;min-width:0;margin:0}.devg .btn{padding:8px 12px;font-size:14px;white-space:nowrap}.devg .ghost{flex:1}.devb1 .devmsg{min-height:1.5em;color:var(--blue);font-weight:700}
+.devw{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px;cursor:pointer;background:var(--bg)}.devw:hover{border-color:var(--blue)}.devn{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 9px;font-size:13px;font-weight:700;background:var(--paper);white-space:nowrap}.devn .dot{vertical-align:-2px}.devn span{overflow:hidden;text-overflow:ellipsis}.devn em{font-style:normal;color:var(--blue);font-size:12px}.devv{overflow:hidden;width:264px;height:206px}.devv iframe{width:1000px;height:780px;border:0;transform-origin:0 0;pointer-events:none;display:block}
+.devw.big{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;margin:0;box-shadow:0 20px 60px rgba(0,0,0,.45)}.devw.big .devn{font-size:17px;padding:9px 14px}.devw.big .devn em{font-size:15px}.devk{display:none;position:fixed;inset:0;background:rgba(15,19,32,.6);z-index:59}.devk.on{display:block}
+.devp.fd{bottom:auto;width:auto}.devp.fd .devh{gap:10px}.devp.fd .devb1{position:absolute;width:300px;height:10px;visibility:hidden;top:0;left:0}
+@media (min-width:1180px){body.devo{padding-right:310px}body.devo .overlay{right:310px}}
+@media (max-width:640px){.devp.fd{top:auto;bottom:10px}}
 </style>
 </head>
 <body>
@@ -1307,6 +1317,40 @@ const GOLD=['진달래꽃','별 헤는 밤','님의 침묵','운수 좋은 날',
 'use strict';
 const $=s=>document.querySelector(s);
 const V=$('#view');
+// ---------- 개발자 모드: 주소 끝에 #check 를 붙이면 열려요 ----------
+// 가상 친구는 이 파일을 작은 창으로 하나 더 띄운 것이라 실제 친구 대결과 똑같은 코드로 움직여요.
+// 서버 대신 이 창의 메모리만 쓰므로 실제 서버와 이 기기 기록에는 아무것도 저장하지 않아요.
+const DEV=(()=>{
+ const h=decodeURIComponent(location.hash).toLowerCase(),m=h.match(/^#check-(\d+)$/),bot=m&&window.parent!==window?+m[1]:0,on=/^#check(-\d+)?$/.test(h);
+ if(!bot)window.addEventListener('hashchange',()=>{if(/^#check$/i.test(location.hash)!==on)location.reload();});
+ const D={on,bot,mem:{}};if(!on)return D;
+ const cp=v=>v===undefined?null:JSON.parse(JSON.stringify(v)),seg=p=>String(p).split('/').filter(Boolean);
+ if(bot){ // 가상 친구: 화면에 안 보여도 멈추지 않게 하고, 저장은 모두 바깥 창에 부탁해요
+  window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),33);window.cancelAnimationFrame=i=>clearTimeout(i);
+  window.AudioContext=window.webkitAudioContext=undefined;
+  let n=0;const wait={},subs={};D.say=o=>parent.postMessage(Object.assign({dv:1},o),'*');
+  D.req=(m,p,v)=>new Promise(r=>{const id=++n;wait[id]=r;D.say({id,m,p,v:v===undefined?null:v});});
+  D.stream=(p,cb)=>{const id=++n;subs[id]=cb;D.say({id,m:'SUB',p});return {close(){delete subs[id];D.say({id,m:'UNSUB'});}};};
+  window.addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d||d.dv!==1)return;if(d.ev){if(subs[d.ev])subs[d.ev](d.t,d.d);}else if(d.id){const w=wait[d.id];delete wait[d.id];if(w)w(d.r);}else if(d.cmd&&D.cmd)D.cmd(d);});
+  return D;
+ }
+ let root={},seq=0;D.subs=[];
+ const rs=v=>{if(!v||typeof v!=='object')return v;if(v['.sv']==='timestamp')return Date.now();const o={};for(const k in v){const x=rs(v[k]);if(x!==null&&x!==undefined)o[k]=x;}return o;};
+ const at=p=>{let o=root;for(const k of p){if(!o||typeof o!=='object'||o[k]===undefined)return null;o=o[k];}return o;};
+ const put=(p,v)=>{if(!p.length){root=v||{};return;}let o=root;for(const k of p.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k];}const k=p[p.length-1];if(v===null||v===undefined)delete o[k];else o[k]=v;};
+ D.act=(m,path,v)=>{
+  const p=seg(path);if(m==='GET')return cp(at(p));
+  let d=null;
+  if(m==='PATCH'){d={};for(const k in v){d[k]=rs(v[k]);put(p.concat(seg(k)),cp(d[k]));}}
+  else{d=m==='DELETE'?null:rs(v);if(m==='POST')p.push('-K'+Date.now().toString(36)+(++seq).toString(36).padStart(4,'0'));put(p,cp(d));}
+  D.subs.forEach(s=>{if(s.p.every((k,i)=>p[i]===k))s.cb(m==='PATCH'?'patch':'put',{path:'/'+p.slice(s.p.length).join('/'),data:cp(d)});else if(p.every((k,i)=>s.p[i]===k))s.cb('put',{path:'/',data:cp(at(s.p))});});
+  return cp(d);
+ };
+ D.sub=(p,cb,who)=>{const s={p:seg(p),cb,who};D.subs.push(s);cb('put',{path:'/',data:cp(at(s.p))});return {close(){D.subs=D.subs.filter(x=>x!==s);}};};
+ D.req=(m,p,v)=>new Promise(r=>setTimeout(()=>r(D.act(m,p,v)),40)); // 인터넷을 거치는 만큼 아주 조금 늦게
+ D.stream=(p,cb)=>D.sub(p,(t,d)=>setTimeout(()=>cb(t,d),20));
+ return D;
+})();
 const jsI=n=>{n=String(n||'');const c=n.charCodeAt(n.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'이':'가';return /[013678lmnrLMNR]$/.test(n)?'이':'가';};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1371,14 +1415,14 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 // ---------- 서버 · 내 기록 ----------
 const DB={
  url:(u=>{u=String(u||'').trim().replace(/\.json.*$/,'').replace(/\/+$/,'');return u&&!/^https?:\/\//.test(u)?'https://'+u:u;})((new URLSearchParams(location.search).get('db'))||FIREBASE_DB_URL),err:false,
- on(){return !!this.url;},
- async req(m,p,v,q){const r=await fetch(this.url+'/'+p+'.json'+(q?'?'+q:''),{method:m,body:v===undefined?undefined:JSON.stringify(v)});if(!r.ok)throw new Error(r.status);return r.json();},
+ on(){return DEV.on||!!this.url;},
+ async req(m,p,v,q){if(DEV.on)return DEV.req(m,p,v);const r=await fetch(this.url+'/'+p+'.json'+(q?'?'+q:''),{method:m,body:v===undefined?undefined:JSON.stringify(v)});if(!r.ok)throw new Error(r.status);return r.json();},
  get(p,q){return this.req('GET',p,undefined,q);},put(p,v){return this.req('PUT',p,v);},patch(p,v){return this.req('PATCH',p,v);},post(p,v){return this.req('POST',p,v);},del(p){return this.req('DELETE',p);},
  async check(){if(!this.on())return false;try{await this.get('users','shallow=true');this.err=false;return true;}catch(e){this.err=true;return false;}},
- stream(p,cb){const es=new EventSource(this.url+'/'+p+'.json');['put','patch'].forEach(t=>es.addEventListener(t,e=>{try{cb(t,JSON.parse(e.data));}catch(x){}}));return es;}
+ stream(p,cb){if(DEV.on)return DEV.stream(p,cb);const es=new EventSource(this.url+'/'+p+'.json');['put','patch'].forEach(t=>es.addEventListener(t,e=>{try{cb(t,JSON.parse(e.data));}catch(x){}}));return es;}
 };
 const TS={'.sv':'timestamp'};
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const LS={get(k,d){if(DEV.on&&(DEV.bot||k in DEV.mem)){const v=DEV.mem[k];return v===undefined||v===null?d:JSON.parse(v);}try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){if(DEV.on){DEV.mem[k]=JSON.stringify(v);return;}try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){if(DEV.on){DEV.mem[k]=null;return;}try{localStorage.removeItem(k);}catch(e){}}};
 let ME=null,GUEST=0,GUESTE=0;
 let LANG=(LS.get('mtLang','ko')==='en')?'en':'ko';
 const nameOK=s=>/^[가-힣A-Za-z0-9]{1,8}$/.test(s);
@@ -1415,7 +1459,7 @@ function restoreMe(){
  return true;
 }
 function record(c,a){if(!(c>0)||a==null||a<90)return;const en=LANG==='en';if(!ME){if(en){if(c>GUESTE){GUESTE=c;paintMe();}}else if(c>GUEST){GUEST=c;paintMe();}return;}const k=en?'ecpm':'cpm';if(c<=(ME[k]||0))return;ME[k]=c;persist();paintMe();}
-function svText(){return DB.on()?(DB.err?'서버에 연결할 수 없어요. 이 기기에만 저장돼요.':'서버에 연결됐어요. 기기가 바뀌어도 기록이 이어져요.'):'서버가 연결되지 않아 이 기기에만 저장돼요. 친구 대결과 전교 명예의 전당은 서버를 연결하면 쓸 수 있어요.';}
+function svText(){return DEV.on?'개발자 모드예요. 실제 서버와 이 기기 기록에는 아무것도 저장하지 않아요.':DB.on()?(DB.err?'서버에 연결할 수 없어요. 이 기기에만 저장돼요.':'서버에 연결됐어요. 기기가 바뀌어도 기록이 이어져요.'):'서버가 연결되지 않아 이 기기에만 저장돼요. 친구 대결과 전교 명예의 전당은 서버를 연결하면 쓸 수 있어요.';}
 function showLogin(closable,target,why){
  overlay('<h2>문학 타자 연습</h2><p>'+(why==='battle'?'타자 대결은 별명이 있어야 할 수 있어요. 친구들과 겨루고 승점을 모아 보세요.':'별명을 입력하면 기록이 저장돼요. 다른 친구와 별명이 같다면 뒤에 숫자를 붙여 주세요.')+'</p><div class="lg"><label for="lgNm">별명</label><input id="lgNm" maxlength="8" autocomplete="off" placeholder="예: 책읽는고래"></div><p class="tip">별명은 친구들에게 보여요. 진짜 이름이나 학번, 전화번호는 쓰지 마세요.</p><p class="pmsg" id="lgMsg"></p><div class="row"><button class="btn" id="lgGo">시작하기</button>'+(closable?'<button class="btn ghost" id="lgX">닫기</button>':'')+'</div><p class="tip" id="lgSv"></p>',closable?{esc:closeOv}:{});
  if(closable)$('#lgX').onclick=closeOv;
@@ -2361,14 +2405,14 @@ async function netJoin(code,fm){
 }
 function netLeave(){
  if(!NETS.on)return;
- NETS.on=false;clearInterval(NETS.hb);clearInterval(NETS.wt);clearTimeout(NETS.pt);clearTimeout(NETS.st);
+ NETS.on=false;clearInterval(NETS.hb);clearInterval(NETS.wt);clearTimeout(NETS.pt);clearTimeout(NETS.st);NETS.pt=0;NETS.st=0;NETS.buf=null;
  if(NETS.es){NETS.es.close();NETS.es=null;}
  const code=NETS.code,uid=NETS.uid;
  NETS.room=null;NETS.playing=false;NETS.hook=null;
  DB.del('rooms/'+code+'/players/'+uid).then(()=>DB.get('rooms/'+code+'/players')).then(p=>{if(!p)return DB.del('rooms/'+code);}).catch(()=>{});
 }
 // 창을 닫으면 방에서 바로 빠져요
-window.addEventListener('pagehide',e=>{if(e.persisted||!NETS.on)return;try{fetch(DB.url+'/'+nPath('players/'+NETS.uid)+'.json',{method:'DELETE',keepalive:true}).catch(()=>{});}catch(x){}});
+window.addEventListener('pagehide',e=>{if(DEV.on||e.persisted||!NETS.on)return;try{fetch(DB.url+'/'+nPath('players/'+NETS.uid)+'.json',{method:'DELETE',keepalive:true}).catch(()=>{});}catch(x){}});
 function netAbort(){
  if(!NETS.on||!NETS.playing)return;
  if(!NETS.fin&&NETS.curG){NETS.fin=true;nPush({res:{gid:NETS.curG.gid,score:0,dnf:1,txt:'기권'},v:0,lab:'기권'},true);}
@@ -6302,6 +6346,7 @@ function gameHead(title,hud){return '<div class="ghead"><h2>'+esc(title)+'</h2><
 function bindQuit(){$('#quit').onclick=()=>{if(CFG.mode==='net')netQuit();else go('battle');};}
 // 자유 입력 칸 (여러 낱말 가운데 하나 맞히기)
 function makeBuf(o){
+ if(DEV.bot){const g0=o.get;o=Object.assign({},o,{get(){const a=g0(),k=a.length?DEV.bot%a.length:0;return k?a.slice(k).concat(a.slice(0,k)):a;}});} // 가상 친구마다 다른 낱말부터 쳐요
  const b={units:[],keys:0,wasBad:false};
  let tg=[],best=0,tail=[],hush=0; // tg: 지금 치고 있는 낱말(앞부분이 가장 많이 겹치는 낱말)
  b.text=()=>compose(b.units).s;
@@ -7144,7 +7189,92 @@ kbPaint();kbLang();
 document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
 $('#me').addEventListener('click',()=>{if($('#evo'))return;if(evoReady())evolve(()=>showMe());else showMe();});
 go('seat');
-if(!restoreMe())showLogin();
+// ---------- 개발자 모드 화면과 가상 친구 ----------
+function devTyper(cpm){ // 다음에 칠 글자를 하나씩 쳐요. 가끔 오타도 내요
+ const f=()=>{const c=cpm();let d=150;
+  if(c>0&&G.on&&H&&H.next&&!OV.cur){const u=H.next();if(typeof u==='string'){const w='ㅁㄴㅇㄹㅗㅓ'[Math.floor(Math.random()*6)];press(u==='SE'?' ':u.length===1&&u!==' '&&u!==w&&LANG==='ko'&&Math.random()<.02?w:u);d=60000/c*(.6+.8*Math.random());}}
+  setTimeout(f,d);};f();
+}
+function devBot(){
+ let cpm=200,back=0,boss='';document.documentElement.classList.add('devb');
+ DEV.cmd=async d=>{
+  if(d.cmd==='cpm')cpm=d.v*(.8+((DEV.bot*37)%40)/100);
+  else if(d.cmd==='quit'){if(NETS.playing)netQuit();}
+  else if(d.cmd==='join'){ME=blankRec(d.n,d.n);ME.ch=d.ch;ME.evo=d.evo;paintMe();CFG.vs='fr';CFG.fm=d.mode;boss=d.boss;await netJoin(d.code,d.mode);if(d.mode==='team')nPush({t:d.t},true);}
+ };
+ setInterval(()=>{
+  if(!NETS.on||!NETS.playing)return;
+  const g=NETS.curG,hp=(nRoom().players||{})[boss];
+  if(hp&&g&&hp.res&&hp.res.gid===g.gid&&hp.res.dnf&&!NETS.fin){netQuit();return;} // 선생님이 판을 그만두면 같이 멈춰요
+  if($('#nback')){if(++back>6){back=0;netBack();}}else back=0;
+ },1000);
+ devTyper(()=>cpm);DEV.say({m:'HELLO'});
+}
+async function devMain(){
+ const NM=['나래','다온','라온','마루','바다','아라','하늘','보람'],KD=[[7,1],[4,2],[8,0],[1,3],[0,1],[3,2],[9,0],[2,1]];
+ const S={mode:'team',n:4,cpm:200,me:false,seq:0,code:'',fr:[],busy:false},wait=ms=>new Promise(r=>setTimeout(r,ms));
+ if(!restoreMe())await doLogin('선생님');
+ CFG.vs='fr';
+ const box=document.createElement('aside');box.className='devp';box.id='devp';
+ const sg=(id,o,v)=>'<span class="seg" data-s="'+id+'">'+o.map(x=>'<button data-v="'+x[0]+'" class="'+(x[0]===v?'on':'')+'">'+x[1]+'</button>').join('')+'</span>';
+ box.innerHTML='<div class="devh"><b>🛠 개발자 모드</b><button class="devx" id="devf">접기</button></div><div class="devb1">'+
+  '<p>가상 친구들과 실제 방처럼 겨뤄요. 실제 서버와 학생 기록에는 아무것도 저장되지 않아요.</p>'+
+  '<label>방식</label>'+sg('mode',[['team','팀전'],['ind','개인전']],S.mode)+
+  '<label>사람 수 (나 포함)</label>'+sg('n',[[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']],S.n)+
+  '<label>친구 빠르기</label>'+sg('cpm',[[0,'멈춤'],[100,'100타'],[200,'200타'],[350,'350타']],S.cpm)+
+  '<label class="devc"><input type="checkbox" id="devm"> 내 낱말도 자동으로 치기</label>'+
+  '<label>게임 바로 열기</label><div class="devg"><select class="tsel" id="devs" aria-label="게임">'+GAMES.map(g=>'<option value="'+g.id+'">'+esc(g.t)+'</option>').join('')+'</select><button class="btn" id="devr">시작</button></div>'+
+  '<div class="devg"><button class="btn ghost" id="devq">판 멈추기</button><button class="btn ghost" id="devn">방 새로 만들기</button></div><p class="devmsg" id="devt"></p>'+
+  '<label>친구 화면 (누르면 커져요)</label><div id="devl"></div></div>';
+ document.body.appendChild(box);const back=document.createElement('div');back.className='devk';document.body.appendChild(back);
+ const say=t=>{$('#devt').textContent=t;};
+ const fold=v=>{box.classList.toggle('fd',v);document.body.classList.toggle('devo',!v);$('#devf').textContent=v?'펼치기':'접기';if(v)big(null);};
+ const FW=1000,FH=780;
+ function size(){S.fr.forEach(f=>{const b=f.box.classList.contains('big'),k=b?Math.min((innerWidth-32)/FW,(innerHeight-90)/FH,1.3):264/FW,v=f.box.querySelector('.devv');f.el.style.transform='scale('+k+')';v.style.width=FW*k+'px';v.style.height=FH*k+'px';});}
+ function big(f){S.fr.forEach(x=>{x.box.classList.toggle('big',x===f);x.box.querySelector('em').textContent=x===f?'닫기':'크게 보기';});back.classList.toggle('on',!!f);size();}
+ const cmd=(f,o)=>{if(f.el.contentWindow)f.el.contentWindow.postMessage(Object.assign({dv:1},o),'*');},all=o=>S.fr.forEach(f=>cmd(f,o));
+ window.addEventListener('message',e=>{
+  const d=e.data,f=S.fr.find(x=>x.el.contentWindow===e.source);if(!f||!d||d.dv!==1)return;
+  const re=o=>{if(S.fr.includes(f))cmd(f,o);};
+  if(d.m==='HELLO'){re({cmd:'cpm',v:S.cpm});re({cmd:'join',code:S.code,mode:S.mode,n:f.n,ch:f.ch,evo:f.evo,t:f.t,boss:NETS.uid});}
+  else if(d.m==='SUB')f.subs[d.id]=DEV.sub(d.p,(t,x)=>re({ev:d.id,t,d:x}),f);
+  else if(d.m==='UNSUB'){if(f.subs[d.id])f.subs[d.id].close();delete f.subs[d.id];}
+  else if(['GET','PUT','PATCH','POST','DELETE'].includes(d.m))DEV.req(d.m,d.p,d.v).then(r=>re({id:d.id,r}));
+ });
+ async function room(){ // 방과 가상 친구를 새로 만들어요
+  big(null);say('방을 만드는 중…');if(NETS.on){if(NETS.playing)netQuit();netLeave();}
+  S.fr.forEach(f=>{Object.values(f.subs).forEach(s=>s.close());f.box.remove();});S.fr=[];
+  S.code='확인방'+(++S.seq);CFG.fm=S.mode;CFG.vs='fr';
+  await netJoin(S.code,S.mode);if(S.mode==='team')nPush({t:0},true);
+  const names=NM.filter(x=>x!==ME.n),url=location.href.split('#')[0].split('?')[0]+'?friend=1#check-';
+  for(let i=1;i<S.n;i++){
+   const b=document.createElement('div'),el=document.createElement('iframe'),c=KD[i-1],f={el,box:b,n:names[i-1],t:i%2,evo:c[1],ch:{k:c[0],h:i%6,f:i%3===2?1:0,i:0,b:i%3,c:0,n:i%4,u:1},subs:{}};
+   b.className='devw';b.innerHTML='<div class="devn"><span></span><em>크게 보기</em></div><div class="devv"></div>';el.title=f.n+' 화면';el.tabIndex=-1;el.setAttribute('scrolling','no');
+   b.querySelector('.devv').appendChild(el);b.onclick=()=>big(b.classList.contains('big')?null:f);
+   S.fr.push(f);$('#devl').appendChild(b);el.src=url+i;
+  }
+  size();label();
+ }
+ function label(){S.fr.forEach(f=>{const p=(nRoom().players||{})['u'+f.n],t=p&&p.t;const h=(t===0||t===1?'<i class="dot '+(t?'w':'b')+'"></i> ':'')+esc(f.n)+(t===0||t===1?' · '+esc(nTName(t)):'')+(p?p.lab&&NETS.playing?' · '+esc(p.lab):'':' · 들어오는 중…');const e=f.box.querySelector('.devn span');if(f.h!==h){f.h=h;e.innerHTML=h;}});}
+ setInterval(label,500);
+ const live=()=>{const r=nRoom(),g=r.game;return !!g&&nPlayers().some(p=>p.uid!==NETS.uid&&(p.joined||0)<=g.at&&!(p.res&&p.res.gid===g.gid));};
+ async function halt(){all({cmd:'quit'});if(NETS.playing)netQuit();for(let i=0;i<30&&live();i++)await wait(100);}
+ const once=f=>async()=>{if(S.busy){S.next=f;return;}S.busy=true;try{for(let j=f;j;j=S.next){S.next=null;await j();}}finally{S.busy=false;}}; // 바쁠 때 누른 단추는 기다렸다가 마지막 것만 해요
+ const ready=async()=>{for(let i=0;i<150&&!S.next&&nPlayers().length<S.n;i++){say('친구들이 들어오는 중… '+nPlayers().length+' / '+S.n);await wait(100);}say('');};
+ const run=once(async()=>{
+  if(!NETS.on||NETS.code!==S.code)await room();
+  await ready();await halt();const id=$('#devs').value;CFG.rg=id;await DB.patch(nPath(''),{rg:id});await wait(120);
+  if(!NETS.on)return;if(MODE!=='battle')go('battle');await netHostStart();const m=$('#rmsg');if(m&&m.textContent)say(m.textContent);
+ });
+ const fresh=once(async()=>{await room();await ready();});
+ $('#devr').onclick=run;$('#devq').onclick=once(halt);$('#devn').onclick=fresh;$('#devf').onclick=()=>fold(!box.classList.contains('fd'));back.onclick=()=>big(null);
+ $('#devm').onchange=e=>{S.me=e.target.checked;e.target.blur();};$('#devs').onchange=e=>e.target.blur();
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-s] button');if(!b)return;const s=b.closest('[data-s]'),k=s.dataset.s;S[k]=k==='mode'?b.dataset.v:+b.dataset.v;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(k==='cpm')all({cmd:'cpm',v:S.cpm});else fresh();});
+ document.addEventListener('keydown',e=>{if(e.code==='Escape'&&back.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();big(null);}},true);
+ window.addEventListener('resize',size);
+ devTyper(()=>S.me?S.cpm||200:0);fold(innerWidth<1180);await fresh();
+}
+if(DEV.bot)devBot();else if(DEV.on)devMain();else if(!restoreMe())showLogin();
 })();
 
 </script>
