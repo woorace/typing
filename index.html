@@ -7683,9 +7683,10 @@ sndBtn.addEventListener('click',()=>{SFX.toggle();sndPaint();});
 sndPaint();
 const kbw=document.querySelector('.kbwrap'),kbt=$('#kbt'),bgmB=$('#bgm');
 const TOUCH=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches); // 자판이 없는 태블릿·휴대폰은 대결에서도 화면 자판을 보여 줘요
-let kbShow=true;try{kbShow=localStorage.getItem('mtKb')!=='0';}catch(e){}
-function kbPaint(){const pr=['seat','word','sent','poem','prose'].includes(MODE);const tb=TOUCH&&MODE==='battle'&&!!GAME;document.body.classList.toggle('tkb',tb);kbw.style.display=(kbShow&&(pr||tb))?'':'none';kbt.style.display=pr||tb?'':'none';kbt.querySelector('span').textContent=kbShow?'자판 숨기기':'자판 보이기';kbt.setAttribute('aria-pressed',kbShow?'true':'false');}
-kbt.addEventListener('click',()=>{kbShow=!kbShow;try{localStorage.setItem('mtKb',kbShow?'1':'0');}catch(e){}kbPaint();});
+// 자리 연습은 자판을 보이고, 나머지는 숨긴 채 시작해요. 고른 것은 따로 기억해요 (화면 자판으로 치는 태블릿·휴대폰은 늘 보인 채 시작)
+const KBS={a:true,b:TOUCH},kbK=()=>MODE==='seat'?'a':'b';['a','b'].forEach(k=>{try{const v=localStorage.getItem('mtKb_'+k);if(v)KBS[k]=v==='1';}catch(e){}});
+function kbPaint(){const kbShow=KBS[kbK()];const pr=['seat','word','sent','poem','prose'].includes(MODE);const tb=TOUCH&&MODE==='battle'&&!!GAME;document.body.classList.toggle('tkb',tb);kbw.style.display=(kbShow&&(pr||tb))?'':'none';kbt.style.display=pr||tb?'':'none';kbt.querySelector('span').textContent=kbShow?'자판 숨기기':'자판 보이기';kbt.setAttribute('aria-pressed',kbShow?'true':'false');}
+kbt.addEventListener('click',()=>{const k=kbK();KBS[k]=!KBS[k];try{localStorage.setItem('mtKb_'+k,KBS[k]?'1':'0');}catch(e){}kbPaint();});
 bgmB.addEventListener('click',()=>{const on=SFX.bgm();bgmB.querySelector('span').textContent=on?'배경음 끄기':'배경음 켜기';bgmB.setAttribute('aria-pressed',on?'true':'false');});
 function setLang(l,silent){
  LANG=l==='en'?'en':'ko';LS.set('mtLang',LANG);kbLang();
