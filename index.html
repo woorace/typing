@@ -897,7 +897,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mb .ksvg .m1,.mb .ksvg .m2,.mb .ksvg .tr{display:none}
 .mbk.chew .m0{animation:chw .2s infinite}.mbk.cry .m0{display:none}.mbk.cry .m2{display:block}.mbk.cry .tr{display:block}.mbk.cry{animation:cry .15s 6}
 .mbk.grow{animation:kg .8s}
-.mb.walk .mbw{animation:mbw .32s infinite ease-in-out}@keyframes mbw{0%,100%{rotate:-8deg;translate:0 0}50%{rotate:8deg;translate:0 -5px}}
+.baby .mb.walk .mbw{animation-duration:.16s}.mb.tm .mbn{max-width:190px;font-size:13px}.byd1{position:absolute;transform:translate(-50%,-50%);font-size:22px;pointer-events:none;animation:byd1 .42s forwards}@keyframes byd1{to{opacity:0;scale:1.5}}
+.bqxr{column-gap:20px!important}.mb.walk .mbw{animation:mbw .32s infinite ease-in-out}@keyframes mbw{0%,100%{rotate:-8deg;translate:0 0}50%{rotate:8deg;translate:0 -5px}}
 .mb.eat .mbw{animation:mbe .24s infinite ease-in-out}@keyframes mbe{0%,100%{scale:1 1}50%{scale:1.07 .93}}
 .mb:not(.walk):not(.eat) .mbw{animation:mbi 2.2s infinite ease-in-out}@keyframes mbi{50%{translate:0 -2px}}
 .mbn{position:absolute;top:100%;margin-top:2px;white-space:nowrap;font-size:11px;font-weight:800;background:rgba(255,255,255,.94);color:#1b2236;border:2px solid var(--c);border-radius:999px;padding:0 8px;max-width:110px;overflow:hidden;text-overflow:ellipsis}.mbn u{text-decoration:none;color:var(--c)}
@@ -2312,7 +2313,7 @@ const GAMES=[
  {id:'gift',t:'선물 배달하기',d:'산타 썰매를 타고 마을 위를 날아요! 굴뚝 위 낱말을 치면 선물이 배달돼요. 황금 집 낱말을 치면 선물 폭탄이 쏟아져요!',m:['solo']},
  {id:'stack',t:'선물 쌓기',d:'선물 상자의 낱말을 쳐서 탑을 높이 쌓아요. 오타가 쌓이면 탑이 기울다가 와르르!',m:['solo']},
  {id:'monster',t:'몬스터 무찌르기',d:'화살·창·폭탄으로 무시무시한 몬스터를 공격해요! 몬스터의 XP를 먼저 0으로 만들면 승리! 게이지가 다 차면 필살 공격이 터지고, 팀전에서는 친구들과 힘을 모아 합동 공격을 해요.',m:['solo']},
- {id:'baby',t:'아기 키우기',d:'매트 위 음식 낱말을 치면 아기가 그 음식으로 걸어가요. 가장 먼저 도착한 아기가 먹고 쑥쑥 자라며 소품 선물도 받아요! 황금 젖병은 2배, 매운 고추는 조심해요!',m:['solo']},
+ {id:'baby',t:'아기 키우기',d:'매트 위 음식 낱말을 먼저 치면 아기가 쏜살같이 달려가 먹고 쑥쑥 자라며 소품 선물도 받아요! 황금 젖병은 2배, 매운 고추는 조심해요!',m:['solo']},
  {id:'worm',t:'지렁이 레이스',d:'낱말을 정확히 칠 때마다 지렁이가 꿈틀꿈틀 앞으로! 연속으로 칠수록 빨라져요. 🍎 사과에 먼저 도착하면 승리!',m:['solo']},
  {id:'trampoline',t:'방방이 타기',d:'낱말을 칠 때마다 방방이를 굴러 더 높이 날아올라요! 연속으로 칠수록 더 높이 날고, 오타가 나면 높이가 뚝 떨어져요. 구름과 성층권을 지나 달까지 올라가 봐요!',m:['solo']},
  {id:'rope',t:'단체 줄넘기',d:'줄이 돌아와요! 줄이 바닥에 닿기 직전에 낱말을 완성하면 점프! 타이밍을 놓치면 줄에 걸려요. 한 바퀴를 모두가 넘으면 ‘단체 연속’ 기록이 1씩 올라요.',m:['solo']},
@@ -2501,7 +2502,7 @@ function raceBarHTML(){
 // 개인전 목록: 자리는 판이 끝날 때까지 그대로이고 1등에게 🥇만 붙여요 (2.5초마다 한 번)
 let NBL={};
 // 팀전: 어느 팀이 이기고 있는지 바로바로 알려 줘요. 이기고 지는 기준은 결과 창과 같아요
-const TUN={gimbap:'원',jegi:'개',rope:'번',stack:'칸'},RLG=['poem','prose','worm','gift'],TNS=['ball','gift','swim','worm','climbing','siege','poem','prose'];
+const TUN={gimbap:'원',jegi:'개',rope:'번',stack:'칸'},RLG=['poem','prose','worm','gift','baby'],TNS=['baby','ball','gift','swim','worm','climbing','siege','poem','prose'];
 function teamVal(t){
  const id=NETS.curG.id,g=NETS.curG.gid,pl=nRoom().players||{},M=NETS.roster.filter(r=>r.t===t).map(r=>{const p=pl[r.uid]||{},q=p.res&&p.res.gid===g?p.res:null;return {p:+p.p||0,v:+p.v||0,q,bs:p.bs&&p.bs.g===g?+p.bs.s||0:0};}),sum=f=>M.reduce((a,x)=>a+(f(x)||0),0),top=f=>Math.max(0,...M.map(f));
  if(M.some(x=>x.q&&x.q.w))return 1e9+top(x=>x.q&&x.q.w?x.q.score:0);
@@ -2532,7 +2533,7 @@ function netBarHTML(){
 // ---------- 팀 파워: 팀원이 함께 낱말을 치면 게이지가 차고, 다 차면 8초 동안 팀 모두가 1.5배 ----------
 const TPG=['worm'],TPK=5,TPC=8,TPS=8000;
 let TPW={on:false,until:0};
-const TMB={poem:'한 작품을 나눠 이어달려요! 정한 순서대로 바통을 넘겨 먼저 도착한 팀이 이겨요.',prose:'한 작품을 나눠 이어달려요! 정한 순서대로 바통을 넘겨 먼저 도착한 팀이 이겨요.',fish:'같은 팀은 한 배에 타요! 팀 수조를 함께 채우고, 전설의 대물은 힘을 모아 끌어올려요.',ball:'대표끼리 일대일 눈싸움! 체력이 다 닳으면 다음 친구가 나와요. 기다리는 친구는 왕눈덩이를 뭉쳐 줘요. 상대 대표를 모두 이긴 팀이 이겨요.',monster:'한 몬스터를 함께 공격하고, 합동 공격을 터뜨려요.',swim:'차례로 헤엄치고, 쉬는 동안 응원으로 밀어줘요.',tugofwar:'팀원 모두의 힘이 한 밧줄에 더해져요.',rowing:'한 배를 함께 저어요.',siege:'한 성을 함께 지키고 함께 공격해요.',jegi:'차례로 나와 이어 차요. 한 사람당 기회는 방장이 1~3번 가운데 골라요. 팀이 찬 개수를 모두 더해 겨뤄요.',bak:'한 박을 함께 터뜨려요.',clean:'한 방을 함께 치우고 어질러요.',rope:'팀 모두가 같은 낱말을 동시에 쳐요. 모두 완성해야 함께 줄을 넘을 수 있어요. 더 많이 넘은 팀이 이겨요.',
+const TMB={baby:'팀마다 아기 한 명을 함께 키워요. 낱말을 먼저 친 팀 아기가 달려가 먹고, 아기를 먼저 다 키운 팀이 이겨요.',poem:'한 작품을 나눠 이어달려요! 정한 순서대로 바통을 넘겨 먼저 도착한 팀이 이겨요.',prose:'한 작품을 나눠 이어달려요! 정한 순서대로 바통을 넘겨 먼저 도착한 팀이 이겨요.',fish:'같은 팀은 한 배에 타요! 팀 수조를 함께 채우고, 전설의 대물은 힘을 모아 끌어올려요.',ball:'대표끼리 일대일 눈싸움! 체력이 다 닳으면 다음 친구가 나와요. 기다리는 친구는 왕눈덩이를 뭉쳐 줘요. 상대 대표를 모두 이긴 팀이 이겨요.',monster:'한 몬스터를 함께 공격하고, 합동 공격을 터뜨려요.',swim:'차례로 헤엄치고, 쉬는 동안 응원으로 밀어줘요.',tugofwar:'팀원 모두의 힘이 한 밧줄에 더해져요.',rowing:'한 배를 함께 저어요.',siege:'한 성을 함께 지키고 함께 공격해요.',jegi:'차례로 나와 이어 차요. 한 사람당 기회는 방장이 1~3번 가운데 골라요. 팀이 찬 개수를 모두 더해 겨뤄요.',bak:'한 박을 함께 터뜨려요.',clean:'한 방을 함께 치우고 어질러요.',rope:'팀 모두가 같은 낱말을 동시에 쳐요. 모두 완성해야 함께 줄을 넘을 수 있어요. 더 많이 넘은 팀이 이겨요.',
  worm:'십시일반으로 힘이 모이면 지렁이가 1.5배 빨라져요! 지렁이 한 마리를 차례로 이어 타고, 기다리는 친구는 응원 낱말로 힘을 보태요.',stack:'저마다 쌓은 선물을 마지막에 팀 탑 하나로 합쳐요. 합친 탑이 더 높은 팀이 이겨요.',gift:'두 팀이 같은 낱말을 봐요! 먼저 친 팀이 낱말을 가져가고, 낱말마다 우리 마을 집에 선물이 하나씩 배달돼요. 모든 집에 먼저 배달한 팀이 이겨요.',snow:'두 팀이 같은 낱말을 봐요! 먼저 친 팀이 낱말을 가져가고, 낱말마다 우리 팀 눈사람이 몸통 → 머리 → 올리기 → 꾸미기 차례로 자라요. 더 많이 만든 팀이 이겨요.'};
 const tpX=()=>TPW.on&&performance.now()<TPW.until?1.5:1;
 function tpHit(){NETS.hits=(NETS.hits||0)+1;if(TPW.on&&G.on){TPW.n++;nPush({tc:{g:TPW.g,n:TPW.n,x:TPW.x}});}}
@@ -2623,7 +2624,7 @@ function netKids(){
 }
 function netRandTeam(){const pl=nPlayers().filter(p=>p.uid!==NETS.uid),c=[0,0];pl.forEach(p=>{if(p.t===0||p.t===1)c[p.t]++;});return c[0]<c[1]?0:c[1]<c[0]?1:(Math.random()<.5?0:1);}
 // 차례대로 하는 게임은 팀마다 순서를 정해요. 판마다 저절로 섞이고, ▲▼나 🎲로 바꾸면 그 판만 바꾼 순서를 써요
-const ORDG=['poem','prose','worm','swim','jegi','ball'],NOTM=['malatang','baby','bungoppang','gimbap','acid','trampoline','climbing'],GML=t=>t?GAMES.filter(g=>!NOTM.includes(g.id)):GAMES,gmOf=(id,t)=>t&&NOTM.includes(id)?'poem':id, // NOTM: 팀전에서는 고를 수 없는 게임
+const ORDG=['poem','prose','worm','swim','jegi','ball'],NOTM=['malatang','bungoppang','gimbap','acid','trampoline','climbing'],GML=t=>t?GAMES.filter(g=>!NOTM.includes(g.id)):GAMES,gmOf=(id,t)=>t&&NOTM.includes(id)?'poem':id, // NOTM: 팀전에서는 고를 수 없는 게임
  ordKey=t=>((nRoom().game||{}).gid||0)+'/'+t, // 새 판이 시작되면 열쇠가 바뀌어 다음 판 순서가 새로 섞여요 (모든 화면이 같은 값)
  ordHash=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);return (h^(h>>>16))>>>0;},
  teamLine=(pl,t)=>{const k=ordKey(t),o=p=>p.og===k&&p.o!=null?+p.o:99,z=p=>ordHash(NETS.code+'|'+k+'|'+p.uid);return pl.filter(p=>p.t===t).sort((a,b)=>o(a)-o(b)||z(a)-z(b)||(a.uid<b.uid?-1:1));},
@@ -3458,22 +3459,22 @@ function babyGear(stage,n,from){
   w(2,'<path d="M'+f(50-hr+1)+' '+(hy-1)+'L'+f(50+hr-1)+' '+(hy-1)+'" stroke="#1b2236" stroke-width="3"/>'+[-1,1].map(d=>'<rect x="'+f(50+d*ex-lr)+'" y="'+f(hy-lr*.6)+'" width="'+f(lr*2)+'" height="'+f(lr*1.6)+'" rx="'+f(lr*.6)+'" fill="#1b2236"/><path d="M'+f(50+d*ex-lr*.5)+' '+f(hy+lr*.3)+'l'+f(lr*.5)+' -'+f(lr*.55)+'" stroke="#8fb4ff" stroke-width="2.4" stroke-linecap="round"/>').join(''))];
 }
 function gameBaby(){
- const mode=CFG.mode,DUR=80,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(5).slice().sort(),NF=170;
- const NEED=[6,9,12],EMO=['👶','🧒','🧑'],NAME=['아기','청소년','어른'],FOOD=['🍎','🍙','🍞','🍜','🥕','🍗','🥛','🍚','🍡','🥗','🍓','🐟','🍌','🥔'];
+ const mode=CFG.mode,DUR=80,R=arena.R(),rp=a=>a[Math.floor(R()*a.length)],pool=arena.pool(5).slice().sort(),NF=640,TM=mode==='net'&&nIsTeam(),myT=TM&&nTeamOf(NETS.uid)===1?1:0,F=TM?Math.max(1,...[0,1].map(t=>NETS.roster.filter(r=>(r.t===1?1:0)===t).length)):1; // 팀전은 팀마다 아기 한 명. 자라는 데 필요한 먹이는 두 팀이 같아요 (인원 보정 없음)
+ const NEED=[6,9,12].map(x=>x*F),EMO=['👶','🧒','🧑'],NAME=['아기','청소년','어른'],FOOD=['🍎','🍙','🍞','🍜','🥕','🍗','🥛','🍚','🍡','🥗','🍓','🐟','🍌','🥔'];
  const PC=['#2457f5','#e0483e','#2f9e6a','#d98a1f','#7a4e8a','#c2457a','#3a8f9e','#6b7a3a'];
- const CUM=[6,15,27],stOf=t=>t>=CUM[2]?3:t>=CUM[1]?2:t>=CUM[0]?1:0;
- const roster=mode==='net'?NETS.roster.slice():[{uid:'me',n:'나'},{uid:'ai',n:'AI '+CFG.lv}];
- const myUid=mode==='net'?NETS.uid:'me',N=roster.length,K=Math.min(8,5+N),COLS=K>6?4:3;
- const pls=roster.map((r,i)=>({i,uid:r.uid,name:r.uid===myUid?'나':r.n,me:r.uid===myUid,col:PC[i%PC.length],total:0,stage:0,x:0,y:0,q:[],dash:0,pub:-2,mode:'idle',cur:null,eT:0,hT:.2+Math.random()*.4,fx:1,sp:132+((i*37)%13)/13*40,sayT:0,crT:0,str:0,hap:false,noT:0,gear:0,dbl:0,hot:0}));
- const me=pls.find(p=>p.me)||pls[0],byUid={};pls.forEach(p=>{byUid[p.uid]=p;});
- const stg=arena.shell('아기 키우기',DUR,'<span>성장 <b id="gs">👶 0/'+NEED[0]+'</b></span><span>콤보 <b id="cb">0</b></span><span>순위 <b id="rk">1</b>/'+N+'</span>','baby',
+ const CUM=[6,15,27].map(x=>x*F),stOf=t=>t>=CUM[2]?3:t>=CUM[1]?2:t>=CUM[0]?1:0;
+ const roster=TM?[myT,1-myT].map(t=>({uid:'T'+t,n:nTName(t),t,m:NETS.roster.filter(r=>(r.t===1?1:0)===t)})):mode==='net'?NETS.roster.slice():[{uid:'me',n:'나'},{uid:'ai',n:'AI '+CFG.lv}];
+ const myUid=mode==='net'?NETS.uid:'me',babyU=TM?'T'+myT:myUid,N=roster.length,K=Math.min(8,5+(TM?NETS.roster.length:N)),COLS=K>6?4:3;
+ const pls=roster.map((r,i)=>({i,uid:r.uid,name:TM?r.n:r.uid===myUid?'나':r.n,me:r.uid===babyU,t:r.t,m:TM?r.m:[r],L:[],own:0,fin:0,tDone:0,strT:-9,yAt:-9,col:TM?PC[i]:PC[i%PC.length],total:0,stage:0,x:0,y:0,q:[],dash:0,mode:'idle',cur:null,eT:0,fx:1,sayT:0,crT:0,str:0,hap:false,noT:0,gear:0,dbl:0,hot:0}));
+ const me=pls.find(p=>p.me)||pls[0],byUid={};pls.forEach(p=>p.m.forEach(r=>{byUid[r.uid]=p;}));
+ const stg=arena.shell('아기 키우기',DUR,'<span>성장 <b id="gs">👶 0/'+NEED[0]+'</b></span><span>콤보 <b id="cb">0</b></span>'+(TM?'':'<span>순위 <b id="rk">1</b>/'+N+'</span>'),'baby',
   '<div class="mat"></div><div class="mfld" id="mat"></div><div class="gbar" id="gbar"></div>',
-  '모두 <b>같은 매트</b>에서 같은 음식을 봐요! 낱말을 치면 내 아기가 <b>그 음식을 향해 걸어가요</b>. 음식은 <b>가장 먼저 도착한 아기</b>가 먹어요! 내 아기와 가까운 음식, 다른 아기가 멀리 있는 음식을 고르면 먼저 도착할 수 있어요. 🍖 보양식은 3개 몫! 🍼 <b>황금 젖병</b>을 먹으면 젖병과 다음 음식 2개가 <b>2배</b>, 🌶️ <b>매운 고추</b>는 먹으면 2초 동안 느려져요. 먹을수록 쑥쑥 자라고 소품 선물도 받아요! <b>3번 이어서</b> 잘 먹이면 아기가 신나서 ♪ 조금 더 빨리 걸어요.');
- const GM=stOf(CUM[2])*50+CUM[2]*10,PCT=t=>Math.min(100,(t*10+stOf(t)*50)/GM*100),MK=CUM.map(PCT),HAP=3,GID=mode==='net'?NETS.curG.gid:0,TM=mode==='net'&&nIsTeam();
+  '모두 <b>같은 매트</b>에서 같은 음식을 봐요! 낱말을 <b>먼저 친 '+(TM?'팀':'사람')+'</b>이 음식을 차지하고, '+(TM?'<b>우리 팀 아기</b>':'내 아기')+'가 쏜살같이 달려가 먹어요. '+(TM?'팀원이 다 함께 아기 한 명을 키워요. ':'')+'🍖 보양식은 3개 몫! 🍼 <b>황금 젖병</b>을 먹으면 젖병과 다음 음식 2개가 <b>2배</b>, 🌶️ <b>매운 고추</b>를 고른 사람은 1.5초 동안 낱말을 칠 수 없어요. 먹을수록 쑥쑥 자라고 소품 선물도 받아요! '+(TM?'<b>아기를 먼저 다 키운 팀</b>이 이겨요.':''));
+ const GM=stOf(CUM[2])*50+CUM[2]*10,PCT=t=>Math.min(100,(t*10+stOf(t)*50)/GM*100),MK=CUM.map(PCT),HAP=3,GID=mode==='net'?NETS.curG.gid:0;
  {const tr=c=>'<div class="bqxb '+c+'"><i></i><u style="left:'+MK[0]+'%"></u><u style="left:'+MK[1]+'%"></u><q hidden></q><s>👶</s></div>';
  stg.insertAdjacentHTML('beforebegin','<div class="bqxc"><div class="bqxg" id="bqxg">접전!</div><div class="bqxr" id="bqxr"><b class="l"></b>'+tr('l')+'<em class="l">0%</em><b class="r"></b>'+tr('r')+'<em class="r">0%</em><div class="bqxm"><span style="left:'+MK[0]+'%">🧒 청소년</span><span style="left:'+MK[1]+'%">🧑 어른</span><span style="left:100%">🏆 완성</span></div></div></div>');}
  const st={over:false};let AF=[],combo=0,t0=0,typed=[],done=false,bonus=0,doneAt=0,sc=[0,0],el=0,lastSc=-1;
- const local={},lost={},win={},DONEBONUS=()=>100+Math.round(Math.max(0,DUR-el))*5;
+ const win={},EX=[],C=mode==='net'?netClaims('bb'):null;let lockT=0,fz=0;const DONEBONUS=()=>100+Math.round(Math.max(0,DUR-el))*5;
  const W=()=>stg.clientWidth,MT=104,MB=10,MH=()=>stg.clientHeight-MT-MB,ML=14,MW=()=>W()-ML*2;
  // 모두에게 똑같은 음식 (방 시드로 결정): 매트에 고정된 자리(슬롯)마다 차례로 새 음식이 나와요
  const SLOT=Array.from({length:K},(_,s)=>{const c=s%COLS,r=Math.floor(s/COLS),rows=Math.ceil(K/COLS);return{xf:Math.max(.13,Math.min(.87,(c+.5)/COLS+(R()-.5)*.08)),yf:.12+(r+.5)/rows*.62+(R()-.5)*.08};});
@@ -3487,39 +3488,35 @@ function gameBaby(){
  const lanes=SLOT.map((s,L)=>({L,next:L,at:.3+L*.3,cur:null,xf:s.xf,yf:s.yf}));
  pls.forEach(p=>{p.x=ML+MW()*(p.i+.5)/N;p.y=MT+MH()*.86;});
  const mat=$('#mat');mat.insertAdjacentHTML('beforeend','<svg class="rte"><path id="rtp"/></svg>');
- mat.innerHTML=pls.map(p=>'<div class="mb s0'+(p.me?' me':'')+'" id="mb'+p.i+'" style="--c:'+p.col+'"><div class="mbc"></div><div class="mbs"></div><div class="mbf"><div class="mbw"><div class="mbk">'+babySVG(0)+'</div></div></div><div class="mbn">'+avImg(uAv(p.uid),'mn',{mini:1})+esc(p.name)+' <u id="mt'+p.i+'">0</u></div></div>').join('');
+ mat.innerHTML=pls.map(p=>'<div class="mb s0'+(p.me?' me':'')+(TM?' tm':'')+'" id="mb'+p.i+'" style="--c:'+p.col+'"><div class="mbc"></div><div class="mbs"></div><div class="mbf"><div class="mbw"><div class="mbk">'+babySVG(0)+'</div></div></div><div class="mbn">'+p.m.map(r=>avImg(uAv(r.uid),'mn',{mini:1})).join('')+esc(p.name)+' <u id="mt'+p.i+'">0</u></div></div>').join('');
  pls.forEach(p=>{p.el=$('#mb'+p.i);p.k=p.el.querySelector('.mbk');p.sayEl=p.el.querySelector('.mbs');p.crEl=p.el.querySelector('.mbc');});
  // 소품 선물: 3 · 9 · 12 · 20개를 먹으면 하나씩 씌워져요
- const GEAR=[3,9,12,20],GN=['🎀 턱받이','👑 왕관','🕶️ 선글라스','🦸 망토'],GOAL=GEAR.map((n,k)=>[n,GN[k]]).concat([[CUM[0],'🧒 청소년'],[CUM[1],'🧑 어른'],[CUM[2],'🏆 완성']]).sort((a,b)=>a[0]-b[0]),gearOf=t=>GEAR.filter(n=>t>=n).length;
+ const GEAR=[3,9,12,20].map(x=>x*F),GN=['🎀 턱받이','👑 왕관','🕶️ 선글라스','🦸 망토'],GOAL=GEAR.map((n,k)=>[n,GN[k]]).concat([[CUM[0],'🧒 청소년'],[CUM[1],'🧑 어른'],[CUM[2],'🏆 완성']]).sort((a,b)=>a[0]-b[0]),gearOf=t=>GEAR.filter(n=>t>=n).length;
  stg.insertAdjacentHTML('beforeend','<div class="byx" id="byx"></div>');
  const dress=(p,from)=>{const v=Math.min(p.stage,2),q=babyGear(v,p.gear,from),h=babySVG(v),c=h.indexOf('>')+1;p.k.innerHTML=h.slice(0,c)+q[0]+h.slice(c).replace('</svg>',q[1]+'</svg>');};
- function sizeUp(p){const v=Math.min(p.stage,2),h=[62,76,90][v]+Math.min(11,p.total-(v?CUM[v-1]:0))*1.6;p.k.style.height=h.toFixed(1)+'px';p.k.style.width=(h*[44/62,54/76,64/90][v]).toFixed(1)+'px';} // 하나 먹을 때마다 키 1.6px
+ function sizeUp(p){const v=Math.min(p.stage,2),h=[62,76,90][v]+Math.min(11,(p.total-(v?CUM[v-1]:0))/F)*1.6;const zz=TM?1.35:1;p.k.style.height=(h*zz).toFixed(1)+'px';p.k.style.width=(h*zz*[44/62,54/76,64/90][v]).toFixed(1)+'px';} // 하나 먹을 때마다 키 1.6px
  const hop=(p,c)=>{const e=p.el.querySelector('.mbf');e.classList.remove('byh','byp');void e.offsetWidth;e.classList.add(c);};
  function yum(p,n,f,g){ // 먹는 순간 터지는 큰 말풍선
+  if(!g&&!f.d.sp&&!f.d.gold&&el-p.yAt<1){hop(p,'byp');return;}p.yAt=el; // 연달아 먹을 때는 말풍선을 줄여 정신없지 않게
   const o=p.el.querySelector('.bybb');if(o)o.remove();const e=document.createElement('div'),sp=f.d.sp;
   e.className='bybb'+(sp==='chili'?' x':f.d.gold||sp==='milk'||n>1?' g':'')+(g?' w':'');e.innerHTML=(sp==='chili'?'앗, 매워! +':sp==='milk'?'🍼 2배! +':f.d.gold?'꿀맛! +':'냠냠! +')+n+(g?'<small>'+g+' 선물!</small>':'');p.el.appendChild(e);
   const w=e.offsetWidth/2+6;e.style.setProperty('--bx',Math.max(w-p.x,Math.min(W()-w-p.x,0)).toFixed(0)+'px');
   p.el.classList.add('byt');clearTimeout(p.yT);p.yT=setTimeout(()=>{e.remove();p.el.classList.remove('byt');},g?1500:1050);hop(p,'byp');
  }
  function gift(){const q=GOAL.find(a=>a[0]>me.total),h=q?'다음 목표 <b>'+q[1]+'</b>까지 '+(q[0]-me.total)+'개'+(me.dbl?' <i>· 🍼 2배 '+me.dbl+'개 남음</i>':''):'🏆 다 자랐어요!',e=$('#byx');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}}
- let barS='';const sent=p=>{const x=((nRoom().players||{})[p.uid]||{}).bt;return x&&x.g===GID?x.n:-1;},tot=p=>mode==='net'&&!p.me?Math.max(0,sent(p)):p.total;
- const bon=p=>p.me?(done?bonus:0):p.ai?(p.done?p.bonus:0):+((((nRoom().players||{})[p.uid]||{}).bt||{}).b)||0,ptS=l=>l.reduce((x,p)=>x+tot(p)*10+stOf(tot(p))*50+(sent(p)>=0||p.me?bon(p):0),0);
+ let barS='';const tot=p=>p.total;
+ const bon=p=>p.me?(done?bonus:0):p.ai?(p.done?p.bonus:0):+((((nRoom().players||{})[p.uid]||{}).bt||{}).b)||0;
  function bar(){ // 성장 진행률: 결과 화면과 같은 점수(먹은 음식 + 자란 단계)를 백분율로 바꿔 비교해요
-  let a,b,an,bn,ea,eb,ba=0,bb=0,S=null;const bs=l=>l.reduce((x,p)=>x+bon(p),0),em=l=>EMO[Math.min(2,Math.max(...l.map(p=>stOf(tot(p)))))];
-  if(TM){const m=nTeamOf(myUid),g=[0,1].map(t=>pls.filter((p,i)=>roster[i].t===t)),mx=Math.max(1,g[0].length,g[1].length),av=l=>l.reduce((x,p)=>x+PCT(tot(p)),0)/mx;a=av(g[m]);b=av(g[1-m]);an=nTName(m);bn=nTName(1-m);ea=em(g[m].concat(me));eb=em(g[1-m].length?g[1-m]:[me]);ba=bs(g[m]);bb=bs(g[1-m]);S=g.map(ptS);S.push(S[m]-S[1-m]);}
-  else{const o=pls.filter(p=>p!==me).sort((x,y)=>tot(y)-tot(x))[0]||{me:1,total:0,stage:0,name:'친구'};a=PCT(me.total);b=PCT(tot(o));an='나';bn=o.name;ea=em([me]);eb=em([o]);ba=bon(me);bb=bon(o);}
-  a=Math.round(a);b=Math.round(b);const k=[a,b,ea,eb,bn,ba,bb,S].join('|');if(k===barS)return;barS=k;
+  let a,b,an,bn,ea,eb,ba=0,bb=0;const em=p=>EMO[Math.min(2,stOf(tot(p)))],o=pls.filter(p=>p!==me).sort((x,y)=>tot(y)-tot(x))[0]||{me:1,total:0,stage:0,name:'친구'};
+  a=PCT(me.total);b=PCT(tot(o));an=TM?me.name:'나';bn=o.name;ea=em(me);eb=em(o);if(!TM){ba=bon(me);bb=bon(o);}
+  a=Math.round(a);b=Math.round(b);const k=[a,b,ea,eb,bn,ba,bb].join('|');if(k===barS)return;barS=k;
   const R0=$('#bqxr'),set=(c,n,v,e,w)=>{R0.querySelector('b.'+c).textContent=n;R0.querySelector('em.'+c).textContent=v+'%';const t=R0.querySelector('.bqxb.'+c);t.querySelector('i').style.width=v+'%';const h=t.querySelector('s');h.style.left=v+'%';h.textContent=e;const q=t.querySelector('q');q.hidden=!w;q.textContent='🏆 완성 +'+w+'점';};
-  set('l',an,a,ea,ba);set('r',bn,b,eb,bb);const d=S?S[2]:a-b,e=$('#bqxg');e.textContent=!d?'🌱 접전!':S?(d>0?'🌱 우리 팀이 '+d+'점 앞서요':'🌱 '+-d+'점 따라잡아요!'):d>0?'🌱 내 아기가 '+d+'% 더 자랐어요':'🌱 '+-d+'% 따라잡아요!';e.className='bqxg'+(d>0?' up':d<0?' dn':'');
-  if(S){NETS.tv={g:GID,n:S};TRK.at=-1e9;if(NETS.hook)NETS.hook();} // 막대가 바뀌는 순간 위 팀 순위도 같은 점수로 함께 바꿔요
+  set('l',an,a,ea,ba);set('r',bn,b,eb,bb);const d=a-b,e=$('#bqxg');e.textContent=!d?'🌱 접전!':d>0?'🌱 '+(TM?'우리':'내')+' 아기가 '+d+'% 더 자랐어요':'🌱 '+-d+'% 따라잡아요!';e.className='bqxg'+(d>0?' up':d<0?' dn':'');
  }
- // 신난 아기: 3번 이어서 잘 먹으면 ♥♪가 떠오르고 15% 빨리 걸어요
+ // 신난 아기: 쉬지 않고 3번 이어서 먹으면 ♥♪가 떠올라요
  function mood(p){
-  // 친구 아기가 화면에서 뒤처지면, 친구가 직접 보낸 먹은 개수에 맞춰요
-  if(mode==='net'&&!p.me&&p.mode!=='eat'&&!p.dash){const n=sent(p);if(n>p.total)setTotal(p,n-p.total);}
-  const on=mode==='net'&&!p.me?(x=>!!(x&&x.g===GID&&x.h))(((nRoom().players||{})[p.uid]||{}).bh):p.str>=HAP;
-  if(on===p.hap)return;p.hap=on;p.noT=0;p.el.classList.toggle('bqxf',on);if(on)say(p,'기분 최고! ♪',1);
-  if(p.me){if(on)SFX.done();if(mode==='net')nPush({bh:{g:GID,h:on?1:0}});}
+  if(p.str&&el-p.strT>4)p.str=0;const on=p.str>=HAP;
+  if(on===p.hap)return;p.hap=on;p.noT=0;p.el.classList.toggle('bqxf',on);if(on){say(p,'기분 최고! ♪',1);if(p.me)SFX.done();}
  }
  const NOTE=[['♥','#ff4d7d'],['♪','#7a4ee0'],['♥','#ff7a59'],['♫','#1f8fd6']];
  function notes(p,dt){
@@ -3539,8 +3536,8 @@ function gameBaby(){
  }
  const score=p=>p.total*10+stOf(p.total)*50;
  function scoresNow(){sc[0]=score(me)+(done?bonus:0);if(mode==='solo'){const a=pls.find(p=>p.uid==='ai');sc[1]=score(a)+(a.done?a.bonus:0);}}
- function rank(){const m=score(me),r=1+pls.filter(p=>p!==me&&score(p)>m).length;$('#rk').textContent=r;const mx=Math.max(...pls.map(p=>p.total));pls.forEach(p=>{const on=mx>0&&p.total===mx;p.crEl.textContent=on?'👑 1등':'';p.crEl.classList.toggle('on',on);});}
- function drawG(){const s=Math.min(me.stage,3);$('#gs').textContent=(s<3?EMO[s]+' '+(me.total-(s?CUM[s-1]:0))+'/'+NEED[s]:'🏆 완성!');$('#cb').textContent=combo;gift();scoresNow();$('#s1').textContent=Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1]);
+ function rank(){if(TM)return;const m=score(me),r=1+pls.filter(p=>p!==me&&score(p)>m).length;$('#rk').textContent=r;const mx=Math.max(...pls.map(p=>p.total));pls.forEach(p=>{const on=mx>0&&p.total===mx;p.crEl.textContent=on?'👑 1등':'';p.crEl.classList.toggle('on',on);});}
+ function drawG(){if(TM)me.total=Math.min(me.total,me.own);const s=Math.min(me.stage,3);$('#gs').textContent=(s<3?EMO[s]+' '+(me.total-(s?CUM[s-1]:0))+'/'+NEED[s]:'🏆 완성!');$('#cb').textContent=combo;gift();scoresNow();$('#s1').textContent=TM?mine():Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1]);
   const gb=$('#gbar');if(gb)gb.innerHTML=[0,1,2].map(i=>'<span class="'+(i<s?'ok':i===s?'on':'')+'">'+EMO[i]+' '+NAME[i]+'</span>').join('<i>›</i>')+'<span class="'+(s>=3?'ok':'')+'">🏆</span>';}
  function say(p,txt,sec){p.sayEl.textContent=txt;p.sayEl.classList.remove('on');void p.sayEl.offsetWidth;p.sayEl.classList.add('on');p.sayT=sec;}
  function setTotal(p,d){
@@ -3549,7 +3546,7 @@ function gameBaby(){
    p.stage=ns;const v=Math.min(ns,2);dress(p,g0);p.el.classList.remove('s0','s1','s2');p.el.classList.add('s'+v);
    p.k.classList.remove('grow');void p.k.offsetWidth;p.k.classList.add('grow');
    growFx(p,ns);
-   if(ns>=3){if(p.me){done=true;bonus=DONEBONUS();doneAt=el;confetti(false);}else if(p.ai){p.done=true;p.bonus=DONEBONUS();}}
+   if(ns>=3){if(p.me){done=true;bonus=TM?0:DONEBONUS();doneAt=el;confetti(false);}else if(p.ai){p.done=true;p.bonus=DONEBONUS();}}
   }else if(ng>g0)dress(p,g0);
   sizeUp(p);if(ng>g0){if(ns<3)sparkle(p,p.me?9:5,p.me?62:40);if(p.me)SFX.ready();return GN.slice(g0,ng).join(' ');}
  }
@@ -3566,107 +3563,51 @@ function gameBaby(){
   if(f.gone)return;f.gone=true;f.el.classList.add('out');setTimeout(()=>f.el.remove(),260);
   f.lane.cur=null;f.lane.at=el+.3+Math.random()*.4;
  }
- // 누가 가장 먼저 쳤는지 (서버 시각이 빠른 사람)
- function winnerOf(k){
-  if(mode!=='net')return win[k]||null;
-  const e=(nRoom().ev||{})['b'+k]||{};
-  const c=Object.keys(e).filter(u=>e[u]&&typeof e[u]==='object').map(u=>({u,t:typeof e[u].t==='number'?e[u].t:Infinity}));
-  if(local[k]&&!c.some(x=>x.u===NETS.uid))c.push({u:NETS.uid,t:Infinity});
-  if(!c.length)return null;c.sort((a,b)=>a.t-b.t||(a.u<b.u?-1:1));return c[0];
- }
- const wt=f=>f.d.gold?3:1;
- function lostCheck(f,w){
-  if(mode==='net'&&local[f.d.id]&&!lost[f.d.id]&&w.u!==NETS.uid){
-   const e=((nRoom().ev||{})['b'+f.d.id]||{})[NETS.uid];
-   if(w.u!==NETS.uid&&((e&&typeof e.t==='number')||!e)){lost[f.d.id]=1;combo=0;me.str=0;drawG();arena.pop(stg,f.x-40,f.y-80,(byUid[w.u]?byUid[w.u].name:'친구')+'님이 먼저 도착!','#ff8f86');}
-  }
- }
- function tag(f,w){const p=byUid[w.u];f.el.classList.add('cl');f.bub.textContent=(p?p.name:'?')+(p&&p.me?' 선점! ✋':' 선점!');f.bub.parentNode.style.setProperty('--c',p?p.col:'#888');}
- function dashTo(p,f){ // 먼저 도착한 쪽이 정해지면 그 아기는 서둘러 가서 먹어요
-  if(!p||p.me||(p.cur===f&&p.mode==='eat'))return;
-  p.cur=f;p.dash=1;p.mode='walk';p.el.classList.add('walk');p.el.classList.remove('eat');p.k.classList.remove('chew');
- }
- function resolve(f,w){
-  f.res=w;f.tRes=el;f.n=1;tag(f,w);dashTo(byUid[w.u],f);
-  if(w.u===myUid){f.d.gold?SFX.gold():SFX.fishCatch();}
-  else{SFX.soft();lostCheck(f,w);
-   buf.sync();}
+ const wt=f=>f.d.gold?3:1,mine=()=>me.L.reduce((a,x)=>a+(x.u===myUid?x.n:0),0);
+ // 차지한 음식을 시각 순서로 다시 세서, 모든 화면이 같은 개수를 봐요
+ function calc(p){p.L.sort((a,b)=>a.t-b.t||a.f.d.id-b.f.d.id);let d=0,q=0;p.fin=0;p.L.forEach(x=>{const m=x.f.d.sp==='milk';x.n=x.f.n=wt(x.f)*(m||d>0?2:1);d=m?2:Math.max(0,d-1);q+=x.n;if(!p.fin&&q>=CUM[2])p.fin=x.t||1;});p.own=q;p.dbl=d;if(p.fin&&!p.tDone)p.tDone=performance.now();}
+ function resolve(f,w,late){
+  const p=byUid[w.u];f.res=w;if(!p){if(!late)removeFood(f);return;}
+  p.L.push({f,u:w.u,t:w.t||performance.now()});calc(p);if(late)return;
+  f.P=p;p.q.push(f);f.el.classList.add('cl');f.bub.textContent=(w.u===myUid?'나':w.u==='ai'?p.name:nameOfUid(w.u))+'!';f.bub.parentNode.style.setProperty('--c',p.col);
+  if(w.u===myUid){f.d.gold?SFX.gold():SFX.fishCatch();if(f.d.sp==='chili'){lockT=performance.now()+1500;buf.clear();arena.pop(stg,W()/2-90,70,'🌶️ 앗, 매워! 잠깐 쉬어요','#e5392b');SFX.bad();}}
+  else{SFX.soft();buf.sync();}
   drawG();
  }
  function slot(p,f){
-  const sd=p.x<f.x?-1:1,tx=Math.max(ML+22,Math.min(ML+MW()-22,f.x+sd*30)),ty=Math.max(MT+54,Math.min(MT+MH()-4,f.y+18));
+  const sd=p.x<f.x?-1:1,tx=Math.max(ML+22,Math.min(ML+MW()-22,f.x+sd*(TM?40:30))),ty=Math.max(MT+54,Math.min(MT+MH()-4,f.y+18));
   return[tx,ty];
  }
  const FACE=['우물우물~','오물오물~','쩝쩝!','아~암!'];
- function heart(p){const h=document.createElement('div');h.className='mh';h.textContent='💕';h.style.left=(p.x+(Math.random()-.5)*16)+'px';h.style.top=(p.y-70)+'px';h.style.zIndex=999;mat.appendChild(h);setTimeout(()=>h.remove(),900);}
+ function puff(x,y){const h=document.createElement('div');h.className='byd1';h.textContent='💨';h.style.left=x+'px';h.style.top=(y-16)+'px';mat.appendChild(h);setTimeout(()=>h.remove(),420);}
+ const rush=p=>1+p.q.length*.6; // 기다리는 음식이 많을수록 더 서둘러요
  function startEat(p,f){
-  p.mode='eat';p.eT=f.d.gold?1.3:.85;p.el.classList.remove('walk');p.el.classList.add('eat');p.k.classList.add('chew');
+  p.mode='eat';p.eT=(f.d.gold||f.d.sp==='milk'?.5:.32)/rush(p);p.el.classList.remove('walk');p.el.classList.add('eat');p.k.classList.add('chew');
   const dx=f.x-p.x;if(Math.abs(dx)>3&&(dx<0?-1:1)!==p.fx){p.fx=dx<0?-1:1;p.el.style.setProperty('--fx',p.fx);}
-  say(p,f.d.gold?'꿀꺽! 보양식!':f.d.sp==='milk'?'꿀꺽꿀꺽~':f.d.sp==='chili'?'어? 이 맛은…':FACE[(f.d.id+p.i)%FACE.length],p.eT);
-  f.arr++;f.el.style.setProperty('--sc',Math.max(.4,1-f.arr/f.n*.6));
+  f.el.style.setProperty('--sc',.5);
  }
  function finishEat(p){
-  const f=p.cur;p.mode='idle';p.cur=null;p.dash=0;p.el.classList.remove('eat');p.k.classList.remove('chew');
-  if(f){
-   if(f.res&&f.res.u===p.uid&&!f.eaten){f.eaten=true;p.str++;
-    // 황금 젖병: 젖병과 다음 음식 2개가 2배. 친구 아기는 친구가 보낸 개수에 맞춰요
-    const milk=f.d.sp==='milk',n=wt(f)*(milk||p.dbl>0?2:1)+(p.me&&tpX()>1?1:0),rm=mode==='net'&&!p.me;p.dbl=milk?2:Math.max(0,p.dbl-1);p.el.classList.toggle('byd',p.dbl>0);
-    const gf=setTotal(p,rm?Math.max(wt(f),sent(p)-p.total):n);if(f.d.sp==='chili'){p.hot=2;p.noT=0;p.el.classList.add('byo');if(p.me)SFX.soft();}
-    yum(p,n,f,gf);if(p.me)drawG();}
-   removeFood(f);
-  }
- }
- function lose(p,f,txt){ // 다른 아기가 먼저 도착했어요
-  p.mode='idle';p.cur=null;p.dash=0;p.el.classList.remove('walk','eat');p.k.classList.remove('chew');
-  p.str=0;if(p.me){combo=0;drawG();}
-  // 멈칫하지 않고 같은 순간에 다음 음식으로 방향을 바꿔요
-  if(!(mode==='net'&&!p.me)&&pickNext(p)){p.mode='walk';p.el.classList.add('walk');say(p,'괜찮아, 다음!',.7);return;}
-  say(p,txt||'앗, 늦었다!',.7);
-  if(p.me){const c=AF.filter(x=>!x.res&&!x.gone&&!x.mine).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(c){c.el.classList.add('bqxn');setTimeout(()=>c.el.classList.remove('bqxn'),2000);}}
- }
- function arrive(p,f){ // 내(또는 AI) 아기가 음식 앞에 도착: 먼저 닿은 쪽이 먹어요
-  const id=f.d.id;
-  if(mode==='solo'){if(win[id]&&win[id].u!==p.uid){lose(p,f);return;}if(!win[id])win[id]={u:p.uid};}
-  else if(p.me){local[id]=1;DB.put(nPath('ev/b'+id+'/'+NETS.uid),{t:TS}).catch(()=>{DB.err=true;});}
-  startEat(p,f);
- }
- function pickNext(p){
-  while(p.q.length&&(p.q[0].gone||(p.q[0].res&&p.q[0].res.u!==p.uid)))p.q.shift();
-  if(p.q.length){p.cur=p.q.shift();return true;}return false;
+  const f=p.cur;p.mode='idle';p.cur=null;p.el.classList.remove('eat');p.k.classList.remove('chew');if(!f)return;
+  p.str++;p.strT=el;p.el.classList.toggle('byd',p.dbl>0);
+  const gf=setTotal(p,p.q.length?Math.min(f.n,p.own-p.total):p.own-p.total);
+  if(f.d.sp==='chili'){p.hot=1.5;p.noT=0;p.el.classList.add('byo');}
+  yum(p,f.n,f,gf);if(p.me)drawG();removeFood(f);
  }
  function stepBaby(p,dt){
   if(p.sayT>0){p.sayT-=dt;if(p.sayT<=0)p.sayEl.classList.remove('on');}
   if(p.crT>0){p.crT-=dt;if(p.crT<=0)p.crEl.classList.remove('on');}
-  const remote=mode==='net'&&!p.me;
-  if(p.mode==='eat'){
-   const f=p.cur;if(f&&f.res&&f.res.u!==p.uid){lose(p,f,'앗, 먼저 먹혔다!');return;}
-   p.eT-=dt;if(p.eT<=0)finishEat(p);return;
+  if(p.mode==='eat'){p.eT-=dt;if(p.eT<=0)finishEat(p);return;}
+  if(p.mode==='idle'){
+   while(p.q.length&&p.q[0].gone)p.q.shift();
+   if(!p.q.length){if(p.total<p.own){setTotal(p,p.own-p.total);if(p.me)drawG();}return;}
+   const f=p.cur=p.q.shift(),[tx,ty]=slot(p,f);p.mv=[p.x,p.y,tx,ty];p.u=0;p.mT=Math.max(.14,Math.min(.4,Math.hypot(tx-p.x,ty-p.y)/900))/rush(p);p.mode='walk';p.el.classList.add('walk');puff(p.x,p.y);
+   const nf=tx<p.x?-1:1;if(Math.abs(tx-p.x)>3&&nf!==p.fx){p.fx=nf;p.el.style.setProperty('--fx',nf);}
   }
-  let f=p.cur;
-  if(remote){ // 친구 아기: 친구가 정한 목표(ev/bq)를 따라가요
-   if(!(f&&f.res&&f.res.u===p.uid)){
-    const t=((nRoom().ev||{}).bq||{})[p.uid];
-    f=t&&typeof t.id==='number'?AF.find(x=>x.d.id===t.id&&!x.gone&&(!x.res||x.res.u===p.uid)):null;p.cur=f||null;
-   }
-   if(!f){p.mode='idle';p.el.classList.remove('walk');return;}
-  }else{
-   if(p.mode==='idle'){if(!pickNext(p))return;p.mode='walk';p.el.classList.add('walk');f=p.cur;}
-   if(!f||f.gone||(f.res&&f.res.u!==p.uid)){if(f&&!f.gone)lose(p,f,'앗, 뺏겼다!');else{p.mode='idle';p.cur=null;p.el.classList.remove('walk');}return;}
-  }
-  const [tx,ty]=slot(p,f),dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),sc2=Math.max(.55,Math.min(1.05,W()/1100)),sp=p.sp*sc2*(p.dash?2.4:1)*(p.hap?1.15:1)*(p.hot>0?.6:1)*(1+Math.sin(performance.now()/260+p.i)*.06);
-  if(Math.abs(dx)>3){const nf=dx<0?-1:1;if(nf!==p.fx){p.fx=nf;p.el.style.setProperty('--fx',nf);}}
-  const stp=sp*dt;
-  if(d<=stp+1.5){
-   p.x=tx;p.y=ty;
-   if(remote){if(f.res&&f.res.u===p.uid)startEat(p,f);else{p.mode='wait';p.el.classList.remove('walk');}}
-   else{p.el.classList.remove('walk');arrive(p,f);}
-  }else{p.mode='walk';p.el.classList.add('walk');p.x+=dx/d*stp;p.y+=dy/d*stp;p.hT-=dt;if(p.hT<=0){if(!p.hap)heart(p);p.hT=.45+Math.random()*.3;}}
+  p.u=Math.min(1,p.u+dt/p.mT);const e=p.u*p.u*(3-2*p.u),m=p.mv;p.x=m[0]+(m[2]-m[0])*e;p.y=m[1]+(m[3]-m[1])*e-Math.sin(p.u*3.14)*14;
+  if(p.u>=1){p.y=m[3];startEat(p,p.cur);}
  }
  function routeUI(){
-  const lst=(me.cur?[me.cur]:[]).concat(me.q.filter(x=>!x.gone&&!(x.res&&x.res.u!==myUid)));
-  AF.forEach(f=>{const n=lst.indexOf(f)+1;if(n!==f.qn){f.qn=n;f.mq.textContent=n||'';f.mq.classList.toggle('on',n>0);}});
-  const pa=$('#rtp');if(pa)pa.setAttribute('d',lst.length?'M'+me.x.toFixed(0)+' '+(me.y-6).toFixed(0)+lst.map(f=>' L'+f.x.toFixed(0)+' '+(f.y+8).toFixed(0)).join(''):'');
-  if(mode==='net'){const id=me.cur?me.cur.d.id:-1;if(id!==me.pub){me.pub=id;DB.put(nPath('ev/bq/'+NETS.uid),{id}).catch(()=>{});}}
+  const lst=(me.cur?[me.cur]:[]).concat(me.q),pa=$('#rtp');if(pa)pa.setAttribute('d',lst.length?'M'+me.x.toFixed(0)+' '+(me.y-6).toFixed(0)+lst.map(f=>' L'+f.x.toFixed(0)+' '+(f.y+8).toFixed(0)).join(''):'');
  }
  function place(p){p.el.style.left=p.x.toFixed(1)+'px';p.el.style.top=p.y.toFixed(1)+'px';p.el.style.zIndex=Math.round(p.y)+(p.me?1:0);}
  // 솔로: AI가 같은 매트에서 음식 하나를 골라 쳐요
@@ -3676,45 +3617,55 @@ function gameBaby(){
   if(A.tgt&&(A.tgt.res||A.tgt.gone))A.tgt=null;
   if(!A.tgt){
    if(A.wait>0){A.wait-=dt;return;}
-   if(ai.q.length+(ai.cur?1:0)>=2)return;
    const last=ai.q.length?ai.q[ai.q.length-1]:ai.cur,ox=last?last.x:ai.x,oy=last?last.y:ai.y;
    const c=AF.filter(f=>!f.res&&!f.gone&&f!==ai.cur&&!ai.q.includes(f));if(!c.length)return;
    c.forEach(f=>{f.aiS=Math.hypot(f.x-ox,f.y-oy)-(f.d.gold?170:0)+Math.random()*90;});
    const f=c.sort((a,b)=>a.aiS-b.aiS)[0];
    A.tgt=f;A.t=0;A.dur=aiTime(f.d.w,CFG.lv)/1000;return;
   }
-  A.t+=dt;if(A.t>=A.dur){const f=A.tgt;A.tgt=null;A.wait=.15+Math.random()*.3;if(!f.res&&!f.gone)ai.q.push(f);}
+  A.t+=dt;if(A.t>=A.dur){const f=A.tgt;A.tgt=null;A.wait=.15+Math.random()*.3;if(!f.res&&!f.gone&&!win[f.d.id])win[f.d.id]={u:'ai'};}
  }
- const buf=makeBuf({el:$('#ib'),get:()=>done?[]:AF.filter(f=>!f.res&&!f.gone&&!f.mine).map(f=>f.d.w),onMiss:()=>{combo=0;me.str=0;drawG();},hit:s=>{
-  const f=AF.find(x=>!x.res&&!x.gone&&!x.mine&&x.d.w===s);if(!f||done)return false;
-  combo++;typed.push(s);f.mine=1;me.q.push(f);f.el.classList.add('mine');hop(me,'byh');SFX.soft();drawG();return true;}});
+ const buf=makeBuf({el:$('#ib'),get:()=>done||fz?[]:AF.filter(f=>!f.res&&!f.gone&&!f.mine).map(f=>f.d.w),onMiss:()=>{combo=0;me.str=0;drawG();},hit:s=>{
+  const f=AF.find(x=>!x.res&&!x.gone&&!x.mine&&x.d.w===s);if(!f||done||fz)return false;
+  if(C){if(!C.take(f.d.id,f))return false;}else if(win[f.d.id])return false;else win[f.d.id]={u:'me'};
+  combo++;typed.push(s);f.mine=1;f.el.classList.add('mine');hop(me,'byh');drawG();return true;}});
+ // 고추를 고르면 1.5초 동안 쉬어요
+ function keysOn(){arena.keys(buf,st);const hk=H.key,hn=H.next;H.key=u=>{if(performance.now()<lockT)return;hk(u);};H.next=()=>performance.now()<lockT?null:hn();}
+ function endTeam(){
+  if(st.over)return;st.over=true;const o=pls.find(p=>!p.me),won=me.fin&&(!o.fin||me.fin<o.fin),sec=(me.tDone-t0)/1000,c=Math.round(buf.keys/Math.max(.2,Math.min(DUR,el)/60)),k=mine();if(buf.keys>=30)record(c,100);buf.clear();stopGame();GAME='baby';
+  netReport({score:won?Math.round(10000-sec*10):Math.round(Math.min(1,me.own/CUM[2])*700),w:won?1:0,tt:won?sec.toFixed(1)+'초에 다 키웠어요':NAME[Math.min(2,stOf(me.own))]+' · 먹은 음식 '+me.own+'개',txt:'먹이 '+k+'개 · '+c+'타',ct:k});
+ }
  function end(){
   if(st.over)return;st.over=true;const sec=Math.min(DUR,(performance.now()-t0)/1000);scoresNow();
   arena.end('baby',sc,buf.keys,sec,Array.from(new Set(typed)),'점',[['자란 단계',(me.stage>=3?'어른 완성!':NAME[Math.min(me.stage,2)]+' 단계')],['먹은 음식',me.total+'개']]);
  }
  function start(){
-  t0=performance.now();drawG();bar();arena.keys(buf,st);
+  t0=performance.now();drawG();bar();keysOn();
   frames((dt,n)=>{
    el=(n-t0)/1000;$('#tm').textContent=Math.max(0,Math.ceil(DUR-el));
    if(!done)lanes.forEach(l=>{if(!l.cur&&l.next<NF&&el>=l.at)spawnFood(l);});
    if(mode==='solo')aiAct(dt);
-   AF.forEach(f=>{
-    if(f.gone)return;
-    const w=winnerOf(f.d.id);
-    if(w&&!f.res)resolve(f,w);
-    else if(w&&f.res&&w.u!==f.res.u){f.res=w;tag(f,w);lostCheck(f,w);dashTo(byUid[w.u],f);drawG();}
-    if(f.res&&el-f.tRes>25)removeFood(f);
-    // 아무도 고르지 않은 고추는 10초 뒤 사라져서 매트가 막히지 않아요
-    else if(f.d.sp==='chili'&&!f.res&&!f.mine&&el-f.born>10&&!buf.text()&&!local[f.d.id]&&!pls.some(p=>p.cur===f||p.q.includes(f)))removeFood(f);
-   });
+   const wOf=f=>C?C.winner(f.d.id):win[f.d.id];
+   AF.filter(f=>!f.gone&&!f.res).map(f=>[f,wOf(f)]).filter(x=>x[1]).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(x=>resolve(x[0],x[1]));
+   for(let i=EX.length-1;i>=0;i--){const f=EX[i],w=wOf(f);if(w){EX.splice(i,1);resolve(f,w,true);}else if(el-f.born>18)EX.splice(i,1);}
+   if(C)C.step(()=>{},(id,f,w)=>{f.mine=0;arena.pop(stg,f.x-40,f.y-80,nameOfUid(w.u)+'님이 먼저!','#ff8f86');});
+   // 아무도 고르지 않은 고추는 10초 뒤 사라져서 매트가 막히지 않아요
+   AF.forEach(f=>{if(!f.gone&&f.d.sp==='chili'&&!f.res&&!f.mine&&el-f.born>10&&!buf.text()){removeFood(f);if(C)EX.push(f);}});
    AF=AF.filter(f=>!f.gone);
    const tx=buf.text();AF.forEach(f=>f.el.classList.toggle('tg',!f.res&&!!tx&&f.d.w.startsWith(tx)));
    pls.forEach(p=>{stepBaby(p,dt);place(p);mood(p);notes(p,dt);});
    bar();
    routeUI();
    if(n%6===0)rank();
-   scoresNow();if(sc[0]!==lastSc){lastSc=sc[0];$('#s1').textContent=Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1]);nLive(sc[0],EMO[Math.min(me.stage,2)]+' '+me.total+'개',{p:me.total,bt:{g:GID,n:me.total,b:done?bonus:0}});}
+   scoresNow();if(TM){const k=mine();NETS.tv={g:GID,n:[0,1].map(t=>{const p=pls.find(p=>p.t===t),o=pls.find(p=>p.t!==t);return p.fin&&(!o.fin||p.fin<o.fin)?2:Math.min(1,p.own/CUM[2]);})};if(n-(st.hk||0)>300){st.hk=n;if(NETS.hook)NETS.hook();}if(k!==lastSc){lastSc=k;$('#s1').textContent=k;nLive(k*10,'먹이 '+k+'개',{p:k});}}
+   else if(sc[0]!==lastSc){lastSc=sc[0];$('#s1').textContent=Math.round(sc[0]);if($('#s2'))$('#s2').textContent=Math.round(sc[1]);nLive(sc[0],EMO[Math.min(me.stage,2)]+' '+me.total+'개',{p:me.total,bt:{g:GID,n:me.total,b:done?bonus:0}});}
    else if($('#s2'))$('#s2').textContent=Math.round(sc[1]);
+   if(TM){
+    if(!fz&&(pls.some(p=>p.fin)||el>=DUR)){fz=n;C.shut=true;buf.clear();refresh();}
+    if(fz&&n-fz>700&&!C.waiting()&&pls.every(p=>p.mode==='idle'&&!p.q.length&&p.total>=p.own)&&!st.zz)st.zz=n;
+    if((st.zz&&n-st.zz>(pls.some(p=>p.fin)?1500:500))||(fz&&n-fz>6000)||(!fz&&arena.othersDone())){endTeam();return false;}
+    return;
+   }
    const ai=pls.find(p=>p.uid==='ai');
    if((done&&el-doneAt>1.1)||el>=DUR||(mode==='solo'&&ai&&ai.done)||(mode==='net'&&arena.othersDone())){end();return false;}
   });
@@ -7779,7 +7730,7 @@ async function devMain(){
   '<p>가상 친구들과 실제 방처럼 겨뤄요. 실제 서버와 학생 기록에는 아무것도 저장되지 않아요.</p>'+
   '<label>방식</label>'+sg('mode',[['team','팀전'],['ind','개인전']],S.mode)+
   '<label>사람 수 (나 포함)</label>'+sg('n',[[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']],S.n)+
-  '<label>친구 빠르기</label>'+sg('cpm',[[0,'멈춤'],[100,'100타'],[200,'200타'],[350,'350타']],S.cpm)+
+  '<label>친구 빠르기</label>'+sg('cpm',[[0,'멈춤'],[100,'100타'],[200,'200타'],[350,'350타'],[750,'750타']],S.cpm)+
   '<label class="devc"><input type="checkbox" id="devm"> 내 낱말도 자동으로 치기</label>'+
   '<label>게임 바로 열기</label><div class="devg"><select class="tsel" id="devs" aria-label="게임">'+GAMES.map(g=>'<option value="'+g.id+'">'+esc(g.t)+'</option>').join('')+'</select><button class="btn" id="devr">시작</button></div>'+
   '<div class="devg"><button class="btn ghost" id="devq">판 멈추기</button><button class="btn ghost" id="devn">방 새로 만들기</button></div><p class="devmsg" id="devt"></p>'+
